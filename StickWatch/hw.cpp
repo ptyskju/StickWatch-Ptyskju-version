@@ -33,17 +33,20 @@ void pm1BeforeSleep(){
 }
 // ---- Aan/uit-knop --------------------------------------------------------
 // De knop hangt aan de voedingschip en die reageert zelf: klik = herstart, dubbelklik = uit, vasthouden = downloadstand.
-// Wakker zetten we dat alle drie uit en lezen we de knop zelf. Nieuwe firmware kan dan nog gewoon via USB; slapend en uit geldt het fabrieksgedrag.
+// Bij de knoppenset "default" blijft dat zo, net als in het oorspronkelijke project. Anders zetten we dat wakker alle drie uit en lezen we de knop zelf. Nieuwe firmware kan dan nog gewoon via USB; slapend en uit geldt het fabrieksgedrag.
 // Register 0x48 (knopstand) bestaat pas vanaf chipfirmware 6. Oudere chips melden alleen een klik, via 0x42, en alleen als G1 een onderbreking is.
 // Vasthouden is daar niet te zien, dus daar blijft dubbelklikken = uit.
-static bool pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t pwrT0; static uint8_t pwrHw, pwrSw, pwrLast; static uint16_t pwrN;
+static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t pwrT0; static uint8_t pwrHw, pwrSw, pwrLast; static uint16_t pwrN;
 static bool pwrRead(uint8_t& v){ return bus.readRegister(PM1,0x48,&v,1,F1); }   // bit 0: nu ingedrukt, bit 7: ingedrukt geweest (wist zichzelf)
-void pwrAwake(){ uint8_t v; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
+bool pwrHolds(){ return !pwrOld; }
+void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
+  if(!own){ rmw(0x16,0b00001100,0b00000100); pwrAsleep(); return; }   // G1 weer een onderbreking, zoals pm1Setup
   if(!pwrOld) rmw(0x16,0b00001100,0);                    // G1 geen onderbreking: samen met een uitgeschakelde herstart laat de chip anders zijn led knipperen
   wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die het horloge aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
 void pwrAsleep(){ wr(0x49,0x2A); wr(0x4A,0x00); }
 int pwrPoll(){
+  if(!pwrOwn) return PWR_NONE;
   static uint32_t last=0; uint32_t t=millis(); if(t-last<20) return PWR_NONE; last=t; uint8_t v;
   if(pwrOld){ if(!bus.readRegister(PM1,0x42,&v,1,F1)||!(v&1)) return PWR_NONE; wr(0x42,0); pwrLast=v; pwrN++; return PWR_CLICK; }
   if(!pwrRead(v)) return PWR_NONE; if(v) pwrLast=v; bool p=(v&1)&&!pwrFlag;

@@ -12,10 +12,11 @@ void     pm1Wake();
 void     pm1Setup();                       // bewegingssignaal doorgeven aan GPIO13
 void     pm1ClearIrq();
 void     pm1BeforeSleep();                 // scherm- en geluidsvoeding uit, voedingschip laten slapen
-void     pwrAwake();                       // aan/uit-knop zelf afhandelen zolang het horloge wakker is
+void     pwrAwake(bool own);               // wakker: aan/uit-knop zelf afhandelen, of (own=false) het fabrieksgedrag houden
 void     pwrAsleep();                      // fabrieksgedrag terug: klik = herstart, dubbelklik = uit, 2 s = downloadstand
 enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
-int      pwrPoll();                        // elke lus aanroepen
+int      pwrPoll();                        // elke lus aanroepen; altijd PWR_NONE bij fabrieksgedrag
+bool     pwrHolds();                       // false: oude chip die vasthouden niet kan melden, daar is dubbelklik = uit
 const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek
 void     pwrOff();                         // wacht op loslaten en schakelt de voeding uit
 uint16_t batteryMv();

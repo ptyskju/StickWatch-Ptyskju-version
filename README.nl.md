@@ -19,7 +19,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
 | **Menu** | Altijd alle functies | Zet uit wat je niet gebruikt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
-| **Aan/uit-knop, horloge wakker** | Drukken herstart, dubbel drukken zet uit, vasthouden start de downloadstand | Drukken gaat een scherm terug, 1 seconde vasthouden en loslaten zet uit (dubbel drukken op oudere StickS3's) |
+| **Knoppen** | Een vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
 | **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
 | **Firmware bouwen** | Met de hand | Door GitHub Actions, die ook de installatiepagina publiceert |
 
@@ -54,6 +54,15 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 - Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
 
 ## Knoppen
+KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In beide sets gaat **lang KEY2** vanuit elk ander scherm naar de klok.
+
+**`ptyskju-variation`**
+- **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.
+- **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Trackers: tag negeren.
+- **Aan/uit-knop** gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten.
+
+**`default`** werkt zoals het hoofdproject. De aan/uit-knop herstart dan het horloge, dubbel drukken zet het uit en 2 seconden vasthouden start de downloadstand.
+
 | Waar | KEY1 | Lang KEY1 | KEY2 |
 |---|---|---|---|
 | Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: ander lettertype) |
@@ -69,16 +78,14 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
 
-Lang KEY2 gaat vanuit elk ander scherm naar de klok.
-
-**Aan/uit-knop:** kort drukken gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten. Wakker gaat het horloge nooit naar de downloadstand; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
+**Aan/uit-knop bij `ptyskju-variation`:** wakker gaat het horloge nooit naar de downloadstand; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop in beide sets het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
 
 ## Pomodoro
 ![De Pomodoro-timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** start en stopt. Na een stop gaat hij verder waar hij was.
-- **Lang KEY1** kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
-- **KEY2** gaat terug naar het menu.
+- **Lang KEY1** (`ptyskju-variation`: **KEY2** als hij stilstaat) kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
+- **KEY2** (`ptyskju-variation`: de aan/uit-knop) gaat terug naar het menu.
 - De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De balk toont links het werk en rechts de pauze.
 - De drie keuzes wijzig je op de instellingenpagina bij **Pomodoro**: 1 tot 99 minuten.
 
