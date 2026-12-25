@@ -33,29 +33,31 @@ void pm1BeforeSleep(){
 }
 // ---- Aan/uit-knop --------------------------------------------------------
 // De knop hangt aan de voedingschip en die reageert zelf: klik = herstart, dubbelklik = uit, vasthouden = downloadstand.
-// Bij de knoppenset "default" blijft dat zo, net als in het oorspronkelijke project. Anders zetten we dat wakker alle drie uit en lezen we de knop zelf. Nieuwe firmware kan dan nog gewoon via USB; slapend en uit geldt het fabrieksgedrag.
+// Bij de knoppenset "default" blijft dat zo, net als in het oorspronkelijke project. Anders zetten we dat wakker alle drie uit en lezen we de knop zelf. Nieuwe firmware kan dan nog gewoon via USB; slapend en uit geldt het fabrieksgedrag, op de downloadstand na.
+// Bij de andere set staat de downloadstand via de knop altijd op slot (0x49 bit 7), ook slapend en uit. Volgens M5Stack gaat dat slot pas open als de chip helemaal zonder stroom zit.
 // Register 0x48 (knopstand) bestaat pas vanaf chipfirmware 6. Oudere chips melden alleen een klik, via 0x42, en alleen als G1 een onderbreking is.
 // Vasthouden is daar niet te zien, dus daar blijft dubbelklikken = uit.
 static bool pwrOwn, pwrDown, pwrLong, pwrSkip, pwrOld, pwrFlag; static uint32_t pwrT0; static uint8_t pwrHw, pwrSw, pwrLast; static uint16_t pwrN;
 static bool pwrRead(uint8_t& v){ return bus.readRegister(PM1,0x48,&v,1,F1); }   // bit 0: nu ingedrukt, bit 7: ingedrukt geweest (wist zichzelf)
 bool pwrHolds(){ return !pwrOld; }
+bool pwrHeld(){ return pwrOwn&&pwrDown&&!pwrLong; }
 void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); pwrOld=pwrSw&&pwrSw<6;
-  if(!own){ rmw(0x16,0b00001100,0b00000100); pwrAsleep(); return; }   // G1 weer een onderbreking, zoals pm1Setup
+  if(!own){ rmw(0x16,0b00001100,0b00000100); pwrAsleep(false); return; }   // G1 weer een onderbreking, zoals pm1Setup
   if(!pwrOld) rmw(0x16,0b00001100,0);                    // G1 geen onderbreking: samen met een uitgeschakelde herstart laat de chip anders zijn led knipperen
   wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die het horloge aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
-void pwrAsleep(){ wr(0x49,0x2A); wr(0x4A,0x00); }
+void pwrAsleep(bool own){ wr(0x49,own?0xAA:0x2A); wr(0x4A,0x00); }
 int pwrPoll(){
   if(!pwrOwn) return PWR_NONE;
   static uint32_t last=0; uint32_t t=millis(); if(t-last<20) return PWR_NONE; last=t; uint8_t v;
   if(pwrOld){ if(!bus.readRegister(PM1,0x42,&v,1,F1)||!(v&1)) return PWR_NONE; wr(0x42,0); pwrLast=v; pwrN++; return PWR_CLICK; }
   if(!pwrRead(v)) return PWR_NONE; if(v) pwrLast=v; bool p=(v&1)&&!pwrFlag;
   if(pwrSkip){ if(!p) pwrSkip=false; else if(t-pwrT0>10000){ pwrSkip=false; pwrFlag=true; } return PWR_NONE; }   // 10 s onafgebroken "ingedrukt" kan niet kloppen: dan alleen bit 7 gebruiken
-  if(p){ if(!pwrDown){ pwrDown=true; pwrLong=false; pwrT0=t; } else if(!pwrLong&&t-pwrT0>=1000){ pwrLong=true; return PWR_HOLD; } return PWR_NONE; }
+  if(p){ if(!pwrDown){ pwrDown=true; pwrLong=false; pwrT0=t; } else if(!pwrLong&&t-pwrT0>=PWR_HOLD_MS){ pwrLong=true; return PWR_HOLD; } return PWR_NONE; }
   bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
 void pwrOff(){
   uint8_t v=1; for(int i=0;i<1500&&!pwrOld&&!pwrFlag;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
-  delay(300); pwrAsleep(); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
+  delay(300); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
 bool usbPower(){ return rd16(0x24)>4000; }

@@ -13,8 +13,10 @@ void     pm1Setup();                       // bewegingssignaal doorgeven aan GPI
 void     pm1ClearIrq();
 void     pm1BeforeSleep();                 // scherm- en geluidsvoeding uit, voedingschip laten slapen
 void     pwrAwake(bool own);               // wakker: aan/uit-knop zelf afhandelen, of (own=false) het fabrieksgedrag houden
-void     pwrAsleep();                      // fabrieksgedrag terug: klik = herstart, dubbelklik = uit, 2 s = downloadstand
+void     pwrAsleep(bool own);              // klik = herstart, dubbelklik = uit, 2 s = downloadstand; own: die laatste op slot
 enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
+enum { PWR_HOLD_MS = 3000 };              // zo lang vasthouden = uit; staat ook in web/settings.html en de README's
+bool     pwrHeld();                        // wordt nu ingedrukt, nog geen PWR_HOLD: dan niet gaan slapen, anders gaat het horloge niet uit
 int      pwrPoll();                        // elke lus aanroepen; altijd PWR_NONE bij fabrieksgedrag
 bool     pwrHolds();                       // false: oude chip die vasthouden niet kan melden, daar is dubbelklik = uit
 const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek

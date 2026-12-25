@@ -58,6 +58,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <tr><th scope="row">Menu</th><td data-l="Main project">All functions always shown</td><td data-l="This version">Turn off functions you don't use</td></tr>
 <tr><th scope="row">Chromecast</th><td data-l="Main project">Not available</td><td data-l="This version">Play, pause, skip and stop over Wi-Fi, in the Chromecast build</td></tr>
 <tr><th scope="row">Pomodoro</th><td data-l="Main project">Not available</td><td data-l="This version">Work and break timer with three presets you can change in the browser</td></tr>
+<tr><th scope="row">Dice</th><td data-l="Main project">Not available</td><td data-l="This version">One die, two dice, a coin or a number from 1 to 100</td></tr>
 <tr><th scope="row">Buttons</th><td data-l="Main project">One fixed layout</td><td data-l="This version">Two button sets: the original, or KEY1 to select, KEY2 for next and the power button for back</td></tr>
 <tr><th scope="row">Watch faces and themes</th><td data-l="Main project">Nine faces, eight themes</td><td data-l="This version">Two more faces, Twin console and Systems, and an LCARS theme</td></tr>
 <tr><th scope="row">Wi-Fi pairing page</th><td data-l="Main project">Also asks for alarm, step goal, language, clock and location</td><td data-l="This version">Only asks for the network, the rest is on the settings page</td></tr>
@@ -84,15 +85,16 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <figure><img loading="lazy" src="img/channels.png" width="720" height="405" alt="Airtime per Wi-Fi channel"><figcaption>Finds the quietest Wi-Fi channel</figcaption></figure>
 <figure><img loading="lazy" src="img/tracker.png" width="720" height="405" alt="Tracker warning"><figcaption>Spots tags that travel with you</figcaption></figure>
 <figure><img loading="lazy" src="img/pomodoro-timeline.png" width="720" height="405" alt="Pomodoro timer with three presets"><figcaption>Pomodoro with three presets</figcaption></figure>
+<figure><img loading="lazy" src="img/dice.png" width="720" height="405" alt="Dice with two dice rolled"><figcaption>Dice, coin flip and 1 to 100</figcaption></figure>
 <figure><img loading="lazy" src="img/memo.png" width="720" height="405" alt="Voice memo recording"><figcaption>Voice memos up to 5 minutes</figcaption></figure>
 </div></section>
 <section class="help"><h2>If something goes wrong</h2><dl>
-<dt>The StickS3 isn't in the list</dt><dd>Turn the watch off, hold the power button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
+<dt>The StickS3 isn't in the list</dt><dd>If the watch uses the button set <code>ptyskju-variation</code>: plug it in, wake it with KEY1 or turn it on with the power button, then try again. Otherwise: turn it off, hold the power button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
 <dt>I chose the wrong TV remote</dt><dd>Install the other one and leave erase unticked. Your settings stay.</dd>
 <dt>I want the original firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
 <dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd></dl></section>
 </main>
-<footer>StickWatch Ptyskju version 1.1.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
+<footer>StickWatch Ptyskju version 1.2.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
 <script>document.getElementById('pick').addEventListener('change',e=>document.getElementById('install').setAttribute('manifest','manifest-'+e.target.value+'.json'))</script>
 </body>
 </html>

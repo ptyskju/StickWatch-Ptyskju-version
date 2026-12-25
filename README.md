@@ -20,6 +20,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Menu** | All functions always shown | Turn off functions you don't use |
 | **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
+| **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
 | **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
@@ -38,7 +39,14 @@ Everything else is the same, including Infrared. To switch, install the other bu
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
-If the StickS3 isn't found, hold the power button on the side for about 2 seconds until the green LED blinks. That works while the watch is off or asleep. It is then in download mode. If the screen stays black after installing, press the power button once. What the power button does while the watch is awake depends on the button set, see [Power button](#power-button).
+If the StickS3 isn't found:
+
+- **With the button set `ptyskju-variation`:** wake the watch with KEY1, or turn it on with the power button, while it is on the USB cable. It stays awake on USB. Try again.
+- **With the button set `default`, or other firmware:** hold the power button on the side for about 2 seconds until the green LED blinks. That works while the watch is off or asleep. It is then in download mode.
+
+`ptyskju-variation` locks download mode on the power button. According to M5Stack, the power chip keeps that lock until it has no power at all, so also after you switch to `default` or install other firmware. If the firmware ever fails to start and USB doesn't find the watch, unplug it, let the battery run completely empty, and then hold the power button as above.
+
+If the screen stays black after installing, press the power button once. What the power button does while the watch is awake depends on the button set, see [Power button](#power-button).
 
 ## Builds and releases
 
@@ -96,6 +104,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
 | **Pomodoro** | Work and break timer with three presets of your own |
+| **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
 
 ![Moving backgrounds](docs/img/motion.gif)
@@ -132,6 +141,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
+| Dice | roll | one die, two dice, coin, 1 to 100 |
 | Trackers | scan | ignore this tag |
 | Wi-Fi guard, Channels | start again | |
 
@@ -154,6 +164,7 @@ The same as the main project, including the power button.
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
+| Dice | roll | one die, two dice, coin, 1 to 100 | back |
 | Trackers | scan | ignore this tag | back |
 | Settings | change | back | next |
 
@@ -164,18 +175,18 @@ While the watch is awake:
 | Button set | Press | Double press | Hold |
 |---|---|---|---|
 | `default` | restarts the watch | off | 2 seconds: download mode |
-| `ptyskju-variation` | back one screen | | 1 second, then release: off |
+| `ptyskju-variation` | back one screen | | 3 seconds, then release: off |
 
 In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, press is back too, a **double press** turns the watch off, and holding does nothing.
 
-While the watch is asleep or off, both sets are the same:
+While the watch is asleep or off, both sets are the same, except for holding:
 
-| Watch is | Press | Hold |
-|---|---|---|
-| Asleep (screen off) | restarts the watch, a running Pomodoro continues | 2 seconds: download mode |
-| Off | on | 2 seconds: download mode |
+| Watch is | Press | Hold, `default` | Hold, `ptyskju-variation` |
+|---|---|---|---|
+| Asleep (screen off) | restarts the watch, a running Pomodoro continues | 2 seconds: download mode | nothing |
+| Off | on | 2 seconds: download mode | nothing |
 
-While the watch is awake in `ptyskju-variation`, holding never enters download mode; the web flasher starts that over USB by itself. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+In `ptyskju-variation`, holding never starts download mode; the web flasher does that over USB by itself, see [Install](#install). To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
 
 ## Chromecast
 
@@ -188,7 +199,7 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
 - **Stop casting** closes the app on the Chromecast.
 - Connecting takes a few seconds, because the watch turns Wi-Fi on only for this screen. After 45 seconds without a button press it goes back to sleep.
-- It hasn't been tried on a real Chromecast yet, only against a simulated one.
+- Tested on a real Chromecast.
 - For the home button, arrows and volume on a Google TV, install the Google TV build, which works over Bluetooth.
 
 ## Pomodoro
@@ -202,9 +213,17 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
 
+## Dice
+
+![Dice, with two dice rolled](docs/img/dice.png)
+
+- **KEY1** rolls. A result is bright; while it rolls, and before your first roll, it is dimmed.
+- **Hold KEY1** (`ptyskju-variation`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
+- The watch remembers the option and the last result until it restarts or turns off.
+
 ## Good to know
 
-- **Tested on** one StickS3, with a Samsung UE47ES7200 (infrared, up to about 3 m) and a Google TV. The other TV brands use known codes but have not been tried.
+- **Tested on** one StickS3, with a Samsung UE47ES7200 (infrared, up to about 3 m), an LG TV (infrared), a Google TV and a Chromecast. The other TV brands use known codes but have not been tried.
 - **Wearing it:** if the infrared LED points at your arm, turn the StickS3 around in its holder and set **Rotate screen** to the other value. This also turns raise to wake, which only works when the screen is the right way up.
 - **Raise to wake** has three levels: normal, sensitive and extra (the default). It is off at night while Night mode is on. Choose a lower level if it wakes too often.
 - **Steps** are counted from about 8 steps in a row, also while the watch sleeps.

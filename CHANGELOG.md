@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (25 December 2026)
+- Dice: one die, two dice, a coin flip or a random number from 1 to 100. After Pomodoro in the menu.
+- With `ptyskju-variation`, holding the power button no longer starts download mode, also when the watch is asleep or off. To update, connect it over USB while it is awake. `default` is unchanged.
+- Tested on a real Chromecast, and the infrared remote on an LG TV.
 - Two new watch faces in the style of the LCARS panels from Star Trek: Twin console and Systems. They follow the colour theme and digit style.
 - New colour theme: LCARS. It works on every face that follows the theme, and in the menu.
 - The project is now called StickWatch Ptyskju version. A paired Google TV may keep showing the old name.
@@ -9,7 +12,7 @@
 - The firmware is about a third smaller: fonts, Nixie digits and web pages are stored compressed.
 - Pomodoro: work and break timer with three presets you can change on the settings page.
 - Two button sets, under Settings, Buttons and on the settings page with a picture: `default` works like the main project, `ptyskju-variation` uses KEY1 to select, KEY2 for the next option and the power button for back.
-- With `ptyskju-variation` the power button goes back one screen. Hold it for 1 second and release to turn the watch off. With `default`, the set you start with, it does what it does in the main project: press restarts, double press turns off.
+- With `ptyskju-variation` the power button goes back one screen. Hold it for 3 seconds and release to turn the watch off. With `default`, the set you start with, it does what it does in the main project: press restarts, double press turns off.
 - New settings page in the browser, next to the Wi-Fi page: all settings, watch face, alarm days and step goal.
 - Settings, Web: turn the settings page on over your own Wi-Fi. The watch shows its IP address.
 - The Wi-Fi page only asks for the network. Alarm, step goal, language, clock and location are on the settings page.
