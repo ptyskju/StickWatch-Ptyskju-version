@@ -22,14 +22,14 @@ Wordt de StickS3 niet gevonden? Houd de resetknop aan de zijkant ongeveer 2 seco
 ## Eerste keer starten
 1. Scan de QR-code op het horloge met je telefoon.
 2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in.
-3. Het horloge zet de tijd goed. Tijdzone, 12- of 24-uursklok en taal komen van je telefoon.
+3. Het horloge zet de tijd goed. Tijdzone, 12- of 24-uursklok, taal en een globale plaats komen van je telefoon.
 
 De taal wijzig je later bij Instellingen, Taal.
 
 ## Instellen in je browser
 Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
 
-- Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, en je stappendoel. Wijzigingen gelden meteen.
+- Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, je stappendoel en je plaats voor zonsopkomst en -ondergang. Wijzigingen gelden meteen.
 - Bij **Menu** zet je functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Trackers verbergen stopt het zoeken op de achtergrond niet, daarvoor is de schakelaar Trackers bij Systeem.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 

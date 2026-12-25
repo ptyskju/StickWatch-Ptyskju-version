@@ -22,14 +22,12 @@ If the StickS3 isn't found, hold the reset button on the side for about 2 second
 
 1. The watch shows a QR code. Scan it with your phone to join the watch's own Wi-Fi.
 2. Pick your network on the page that opens and enter the password.
-3. The watch sets the time. It takes the time zone, 12 or 24 hour clock and language from your phone.
-
-On the same page you can set the alarm, your step goal and your location for the Horizon face.
+3. The watch sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
 
 ## Settings in your browser
 On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 
-- Everything from the Settings menu is there, plus the watch face, alarm time and days, and step goal. Changes are saved and applied right away.
+- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise and sunset. Changes are saved and applied right away.
 - Under **Menu** you can turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Hiding Trackers doesn't stop the background scan, that is the separate Trackers switch under System.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
