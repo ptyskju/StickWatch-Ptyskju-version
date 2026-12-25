@@ -39,7 +39,8 @@ extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio
 bool wifiConnectKnown(uint32_t ms, char* name);
 bool timeSync(uint32_t ms);
 // koppelen
-struct PairCfg { bool alarmOn; uint8_t h, m, days; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48]; };
+struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48];   // zelfde namen als in Cfg
+  uint8_t light, off, wrist, rightArm, sound, trackers, sync, night, tv, face, theme, font, bg, motion, nred; uint16_t hide; };
 void pairStart(Ui& u, const PairCfg& c);
 bool pairTick(Ui& u, PairCfg& c, bool& cfgChanged);   // false als het koppelen klaar of verlopen is
 void pairStop();

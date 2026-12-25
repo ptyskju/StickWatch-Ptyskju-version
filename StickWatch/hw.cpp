@@ -89,6 +89,7 @@ static uint16_t pw[200]; static int pn; static bool plast;
 static void lev(bool m,uint16_t us){ if(!pn){ if(!m) return; pw[pn++]=us; plast=m; } else if(m==plast) pw[pn-1]+=us; else { pw[pn++]=us; plast=m; } }
 static void bits(uint64_t v,int n,uint16_t m1,uint16_t s1,uint16_t m0,uint16_t s0){ for(int i=n-1;i>=0;i--){ bool b=v>>i&1; lev(true,b?m1:m0); lev(false,b?s1:s0); } }
 // Merken: 0 Samsung 1 LG 2 Sony 3 Philips 4 Panasonic 5 Toshiba 6 Hisense.  Toetsen: aan/uit, volume +, volume -, dempen, bron
+const char* tvBrand(uint8_t b){ static const char* const n[TV_BRANDS]={"Samsung","LG","Sony","Philips","Panasonic","Toshiba","Hisense"}; return n[b%TV_BRANDS]; }
 bool irSendKey(uint8_t brand,uint8_t key){
   static const uint64_t code[TV_BRANDS][5]={{0xE0E040BF,0xE0E0E01F,0xE0E0D02F,0xE0E0F00F,0xE0E0807F},{0x20DF10EF,0x20DF40BF,0x20DFC03F,0x20DF906F,0x20DFD02F},{0xA90,0x490,0xC90,0x290,0xA50},{0x0C,0x10,0x11,0x0D,0x38},
     {0x40040100BCBDULL,0x400401000405ULL,0x400401008485ULL,0x400401004C4DULL,0x40040100A0A1ULL},{0x02FD48B7,0x02FD58A7,0x02FD7887,0x02FD08F7,0x02FDF00F},{0x00FDB04F,0x00FD22DD,0x00FDC23D,0x00FD708F,0x00FD48B7}};

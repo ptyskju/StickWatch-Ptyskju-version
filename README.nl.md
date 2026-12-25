@@ -26,6 +26,13 @@ Wordt de StickS3 niet gevonden? Houd de resetknop aan de zijkant ongeveer 2 seco
 
 De taal wijzig je later bij Instellingen, Taal.
 
+## Instellen in je browser
+Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
+
+- Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, en je stappendoel. Wijzigingen gelden meteen.
+- Bij **Menu** zet je functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Trackers verbergen stopt het zoeken op de achtergrond niet, daarvoor is de schakelaar Trackers bij Systeem.
+- De pagina werkt alleen zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
+
 ## Knoppen
 | Waar | KEY1 | Lang KEY1 | KEY2 |
 |---|---|---|---|

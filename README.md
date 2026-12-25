@@ -26,6 +26,13 @@ If the StickS3 isn't found, hold the reset button on the side for about 2 second
 
 On the same page you can set the alarm, your step goal and your location for the Horizon face.
 
+## Settings in your browser
+On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
+
+- Everything from the Settings menu is there, plus the watch face, alarm time and days, and step goal. Changes are saved and applied right away.
+- Under **Menu** you can turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Hiding Trackers doesn't stop the background scan, that is the separate Trackers switch under System.
+- The page only works while the watch shows the pairing screen. It closes 5 minutes after your last change.
+
 ## What it does
 
 | | |
