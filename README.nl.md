@@ -70,6 +70,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 | Lijsten | volgende regel | details (wifi) | terug |
 | Infrarood | versturen | terug | volgende functie |
 | Google TV | versturen | terug (niet verbonden: opnieuw koppelen) | volgende functie |
+| Chromecast | versturen, apparaat kiezen | terug | volgende functie, volgend apparaat |
 | Knop leren | volgende knop | volgende knop | terug |
 | Memo | opnemen / stop | afspelen | terug |
 | Stopwatch | start / stop | ronde / wissen | terug |
@@ -79,6 +80,18 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 | Instellingen | wijzigen | terug | volgende |
 
 **Aan/uit-knop bij `ptyskju-variation`:** wakker gaat het horloge nooit naar de downloadstand; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop in beide sets het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
+
+## Chromecast
+![Het scherm Chromecast](docs/img/chromecast.png)
+
+Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: start/pauze, 10 seconden terug, 30 seconden verder en stoppen met casten. Met de laatste knop kies je een ander apparaat.
+
+- Het horloge moet gekoppeld zijn met hetzelfde wifi-netwerk als de Chromecast.
+- Bij een enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er een; de volgende keer gaat het horloge daar meteen naartoe.
+- Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
+- **Stop casten** sluit de app op de Chromecast.
+- Verbinden duurt een paar seconden. Na 45 seconden zonder knopdruk gaat het horloge slapen.
+- Nog niet op een echte Chromecast geprobeerd, alleen tegen een nagebootste.
 
 ## Pomodoro
 ![De Pomodoro-timer](docs/img/pomodoro-timeline.png)

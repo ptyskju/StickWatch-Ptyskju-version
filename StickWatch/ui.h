@@ -1,6 +1,7 @@
 // Tekenwerk. Bevat geen hardware-aanroepen, zodat het ook op een pc te testen is.
 #pragma once
 #include <stdint.h>
+#include "castproto.h"
 #include <time.h>
 #ifdef HOST_TEST
   #include "host_gfx.h"
@@ -14,9 +15,9 @@ extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define SW_VERSION "1.1.0"
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
-                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO };
+                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_COUNT };
-enum { MENU_COUNT = 15, SET_NEW = 5, SET_COUNT = 15 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { MENU_COUNT = 16, SET_NEW = 5, SET_COUNT = 15 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_LANG, SET_KEYS, SET_WEB, SET_PAIR };
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
@@ -25,6 +26,9 @@ enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX
 struct Net  { char ssid[33]; uint8_t bssid[6]; int8_t rssi; uint8_t ch; uint8_t auth; }; // auth: 0 open 1 WEP 2 WPA 3 WPA2 4 WPA2/3 5 WPA3 6 bedrijf 7 onbekend
 struct Dev  { char name[24]; char kind[26]; int8_t rssi; bool warn; };
+
+enum { CS_WIFI, CS_SEARCH, CS_LIST, CS_CONNECT, CS_ON, CS_NOWIFI, CS_NONE, CS_LOST };   // stand van het scherm Chromecast; vanaf CS_NOWIFI is het mislukt
+enum { CAST_LIST = 12 };
 
 struct Ui {
   tm now; bool timeOk, h12, trackOn;
@@ -42,6 +46,9 @@ struct Ui {
   // ir
   uint8_t fn; uint8_t irFlash; const char* tvName; uint16_t learned; uint8_t learnState; uint8_t learnFn; const uint16_t* raw; uint16_t rawLen;
   uint8_t gfn, gtvState, gtvFlash; bool gtvSlow;                               // google tv: 0 koppelen 1 verbinden 2 verbonden
+  // chromecast
+  uint8_t castState, castFn, castFlash, castCount, castSel, castCan; bool castMedia, castPlaying; uint32_t castPos, castDur;
+  char castList[CAST_LIST][32], castDev[32], castApp[32], castTitle[64];
   // geluid
   uint8_t db, dbPeak, dbHist[20];
   uint8_t memoState; uint32_t memoSecs, memoMax; uint8_t memoHist[24]; bool memoHas; // 0 klaar 1 opnemen 2 afspelen 3 opslaan

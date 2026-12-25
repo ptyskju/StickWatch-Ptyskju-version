@@ -130,10 +130,11 @@ int bleFollowRssi(uint32_t age){ return folT&&millis()-folT<age?folR:-127; }
 void bleStop(){ if(!bleOn) return; NimBLEDevice::getScan()->stop(); NimBLEDevice::deinit(true); bleOn=false; fol=false; }
 
 // ---- Tijd ----------------------------------------------------------------
-static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms){ if(WiFi.status()==WL_CONNECTED) return true; delay(50); } return false; }
+std::atomic<bool> wifiStop{false};
+static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms&&!wifiStop){ if(WiFi.status()==WL_CONNECTED) return true; delay(50); } return false; }
 bool wifiConnectKnown(uint32_t ms,char* name){
   if(!knownCount) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,true,false,150); int best=-1,br=-127; for(int i=0;i<n;i++) for(int k=0;k<knownCount;k++) if(WiFi.SSID(i)==known[k].ssid&&WiFi.RSSI(i)>br){ br=WiFi.RSSI(i); best=k; } WiFi.scanDelete();
-  if(best<0) best=0; WiFi.begin(known[best].ssid,known[best].pass[0]?known[best].pass:nullptr); if(name) strlcpy(name,known[best].ssid,33); return waitConn(ms);
+  if(wifiStop) return false; if(best<0) best=0; WiFi.begin(known[best].ssid,known[best].pass[0]?known[best].pass:nullptr); if(name) strlcpy(name,known[best].ssid,33); return waitConn(ms);
 }
 bool timeSync(uint32_t ms){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); uint32_t t=millis(); while(millis()-t<ms){ if(sntp_get_sync_status()==SNTP_SYNC_STATUS_COMPLETED){ esp_sntp_stop(); return true; } delay(50); } esp_sntp_stop(); return false; }
 

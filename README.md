@@ -18,6 +18,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 |---|---|---|
 | **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu** | All functions always shown | Turn off functions you don't use |
+| **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
@@ -83,6 +84,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **BT scan** | Nearby Bluetooth LE devices |
 | **Trackers** | Warns when the same Find My, SmartTag, Tile or Google tag keeps moving with you, and helps you find it |
 | **Google TV** | Bluetooth remote |
+| **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi. See [Chromecast](#chromecast) |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
 | **Pomodoro** | Work and break timer with three presets of your own |
@@ -116,6 +118,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Wi-Fi scan | details | next network, also in the details |
 | BT scan | scan again | next device |
 | Infrared, Google TV | send | next button (Google TV not connecting for 8 seconds: pair again) |
+| Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
 | Stopwatch | start / stop | lap / reset |
@@ -137,6 +140,7 @@ The same as the main project, including the power button.
 | Lists | next row | details (Wi-Fi) | back |
 | Infrared | send | back | next button |
 | Google TV | send | back (not connected: pair again) | next button |
+| Chromecast | send, choose device | back | next button, next device |
 | Learn | next button | next button | back |
 | Memo | record / stop | play | back |
 | Stopwatch | start / stop | lap / reset | back |
@@ -164,6 +168,20 @@ While the watch is asleep or off, both sets are the same:
 | Off | on | 2 seconds: download mode |
 
 While the watch is awake in `ptyskju-variation`, holding never enters download mode; the web flasher starts that over USB by itself. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+
+## Chromecast
+
+![The Chromecast screen](docs/img/chromecast.png)
+
+Controls whatever is being cast, whichever phone or app started it: play/pause, back 10 seconds, forward 30 seconds and stop casting. The last button chooses another device.
+
+- The watch must be [paired with the same Wi-Fi network](#first-start) as the Chromecast.
+- With one device it connects by itself. With more, you choose one and the watch goes straight to it next time.
+- A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
+- **Stop casting** closes the app on the Chromecast.
+- Connecting takes a few seconds, because the watch turns Wi-Fi on only for this screen. After 45 seconds without a button press it goes back to sleep.
+- It hasn't been tried on a real Chromecast yet, only against a simulated one.
+- For the home button, arrows and volume on a Google TV, use **Google TV**, which works over Bluetooth.
 
 ## Pomodoro
 

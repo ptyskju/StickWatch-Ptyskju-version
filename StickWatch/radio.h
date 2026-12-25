@@ -1,6 +1,7 @@
 // Wifi, bluetooth, koppelen en tijd. De scanners luisteren alleen; er wordt niets verstoord.
 #pragma once
 #include "ui.h"
+#include <atomic>
 struct Known { char ssid[33]; char pass[65]; };
 #define MAX_KNOWN 5
 extern Known known[MAX_KNOWN]; extern uint8_t knownCount;
@@ -37,6 +38,7 @@ void bleStop();
 // tijd
 extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio: 0 onbekend, 1 kanaal 1-13, 2 Noord-Amerika
 bool wifiConnectKnown(uint32_t ms, char* name);
+extern std::atomic<bool> wifiStop;         // true: wifiConnectKnown moet er meteen mee ophouden (andere taak)
 bool timeSync(uint32_t ms);
 // koppelen
 struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48];   // zelfde namen als in Cfg

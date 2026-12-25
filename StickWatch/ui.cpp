@@ -27,13 +27,13 @@ static const Theme* th=&THEMES[0]; static uint8_t zf=0;
 #define GRY (th->m[4])
 const char* themeName(int i){ return gLang?THEMES[i%THEME_COUNT].nl:THEMES[i%THEME_COUNT].en; }
 static uint32_t mix(uint32_t a,uint32_t b,int p){ uint32_t o=0; for(int k=0;k<24;k+=8) o|=(uint32_t)((((a>>k)&255)*(100-p)+((b>>k)&255)*p)/100)<<k; return o; }
-enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE, I_SW, I_TIMER, I_BAT, I_SET, I_POWER, I_VP, I_VM, I_MUTE, I_BRON, I_LEER, I_HOME, I_BACK, I_OK, I_PLAY, I_LEFT, I_UP, I_DOWN, I_RIGHT, I_GTV, I_POMO };   // I_POMO staat niet in het lettertype, zie tomato()
+enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE, I_SW, I_TIMER, I_BAT, I_SET, I_POWER, I_VP, I_VM, I_MUTE, I_BRON, I_LEER, I_HOME, I_BACK, I_OK, I_PLAY, I_LEFT, I_UP, I_DOWN, I_RIGHT, I_GTV, I_POMO, I_CAST };   // de laatste twee staan niet in het lettertype, zie tomato() en castIcon()
 
 uint8_t gLang=0;
 const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[2][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden"}}; return n[gLang][i%FACE_COUNT]; }
-static const char* const MENU_T[2][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Infrared","Sound","Memo","Steps","Stopwatch","Timer","Pomodoro","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Infrarood","Geluid","Memo","Stappen","Stopwatch","Timer","Pomodoro","Batterij","Instellingen"}};
+static const char* const MENU_T[2][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Steps","Stopwatch","Timer","Pomodoro","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Stappen","Stopwatch","Timer","Pomodoro","Batterij","Instellingen"}};
 static const char* const SET_T[2][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Language","Buttons","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijd sync","Nachtrust","Tv-merk","Klok","Taal","Knoppen","Web","Wifi koppelen"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
@@ -45,8 +45,8 @@ const char* setOpt(int set,int v){                        // de tekst bij stand 
   static const char* const WR[2][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"}}; static const char* const SN[2][3]={{"off","soft","normal"},{"uit","zacht","normaal"}};
   switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
     case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: return v?"180°":"0°"; case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h"):TR("24 uur","24 h"); case SET_LANG: return v?"Nederlands":"English"; case SET_KEYS: return v==KEYS_PTYSKJU?"ptyskju-variation":"default"; default: return ""; } }
-static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,3,3,3,3,4,4};
-static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_REMOTE,I_EAR,I_MIC,I_SHOE,I_SW,I_TIMER,I_POMO,I_BAT,I_SET};
+static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,4,4};
+static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_SHOE,I_SW,I_TIMER,I_POMO,I_BAT,I_SET};
 static const char* const DAY_T[2][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"}};
 #define DAY DAY_T[gLang]
 static const char* const MON_T[2][12]={{"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},{"jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"}};
@@ -90,7 +90,10 @@ static void R(Cv& c,int x,int y,int w,int h,uint32_t v){ if(w>0&&h>0) c.fillRect
 static void tomato(Cv& c,float x,float y,float s,uint32_t v){ uint32_t k=K(c,v); auto p=[&](float q){ return s*q/70; };   // s = hoogte en breedte
   c.fillSmoothCircle((int)(x+p(25)),(int)(y+p(44)),(int)p(21),k); c.fillSmoothCircle((int)(x+p(45)),(int)(y+p(44)),(int)p(21),k); c.fillRect((int)(x+p(25)),(int)(y+p(25)),(int)p(21),(int)p(40),k);
   auto leaf=[&](float dx,float dy){ c.fillTriangle((int)(x+p(35-dy/3)),(int)(y+p(20+dx/6)),(int)(x+p(35+dy/3)),(int)(y+p(20-dx/6)),(int)(x+p(35+dx)),(int)(y+p(20-dy)),k); }; leaf(-19,8); leaf(19,8); leaf(3,17); }
-static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(&f.f); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
+static void castIcon(Cv& c,float x,float y,float s,uint32_t v){ uint32_t k=K(c,v); auto p=[&](float q){ return s*q/70; }; float w=p(2.6f);   // scherm met golven linksonder
+  auto l=[&](float a,float b,float d,float e){ c.drawWideLine(x+p(a),y+p(b),x+p(d),y+p(e),w,k); }; l(6,22,6,13); l(6,13,64,13); l(64,13,64,57); l(64,57,43,57); c.fillSmoothCircle((int)(x+p(8)),(int)(y+p(55)),(int)(p(4)+.5f),k);
+  for(int r=16;r<=28;r+=12) for(int i=0;i<8;i++){ float a=i*(float)M_PI/16,b=(i+1)*(float)M_PI/16; l(6+r*sinf(a),57-r*cosf(a),6+r*sinf(b),57-r*cosf(b)); } }
+static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(&f.f); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
 static void bar(Cv& c,int x,int y,int w,int h,float p,uint32_t col){ if(p<0)p=0; if(p>1)p=1; R(c,x,y,w,h,LINE); R(c,x,y,(int)(w*p+.5f),h,col); }
 static void seg(Cv& c,float x0,float y0,float x1,float y1,float r,uint32_t col){ c.drawWideLine(x0,y0,x1,y1,r,K(c,col)); }
 static void thou(char* b,uint32_t v){ if(v>=1000) sprintf(b,TR("%u.%03u","%u,%03u"),(unsigned)(v/1000),(unsigned)(v%1000)); else sprintf(b,"%u",(unsigned)v); }
@@ -186,7 +189,7 @@ static void horizon(Cv& c,const Ui& u){
   bool nextSet=t<u.sunsetMin&&t>=u.sunriseMin; int v=(nextSet||(mode==1&&abs(ds)<50))?u.sunsetMin:u.sunriseMin; v=(v+1440)%1440; sprintf(b,"%s %d:%02d",nextSet||v==(u.sunsetMin+1440)%1440?TR("Zon onder","Sunset"):TR("Zon op","Sunrise"),H12(u,v/60),v%60); T(c,9,130,b,F18,0xFFE0A0); batTxt(b,u); T(c,231,130,b,F20,batCol(u,0xFFFFFF),R_);
 }
 static void menu(Cv& c,const Ui& u){ int i=u.menu; c.fillScreen(K(c,th->m[MENU_COL[i]])); I(c,9,32,(Ico)MENU_ICO[i],IC70,INK);
-  T(c,92,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,INK); T(c,W(c,MENU_NAMES[i],M36)>126?83:92,79,MENU_NAMES[i],M36,INK); T(c,92,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,INK);
+  T(c,92,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,INK); const int mw=W(c,MENU_NAMES[i],M36); if(mw>155) T(c,92,77,MENU_NAMES[i],F25,INK); else T(c,mw>126?83:92,79,MENU_NAMES[i],M36,INK); T(c,92,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,INK);
   seg(c,222,28,228,22,1.2f,INK); seg(c,228,22,234,28,1.2f,INK); seg(c,222,111,228,117,1.2f,INK); seg(c,228,117,234,111,1.2f,INK); }
 
 static const char* const AUTH_T[2][8]={{"open","WEP","WPA","WPA2","WPA2/3","WPA3","enterprise","unknown"},{"open","WEP","WPA","WPA2","WPA2/3","WPA3","bedrijf","onbekend"}};
@@ -229,6 +232,24 @@ static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,PNK);
   if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?"),F18,MUT); T(c,45,126,u.keys?TR("KEY2: opnieuw koppelen","KEY2: pair again"):TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again"),F16,YEL); } return; }
   static const uint8_t ic[12]={I_POWER,I_VP,I_VM,I_MUTE,I_HOME,I_BACK,I_OK,I_PLAY,I_LEFT,I_UP,I_DOWN,I_RIGHT}; T(c,45,21,"Google TV",F18,MUT); T(c,232,22,GFN[u.gfn%12],F20,u.gtvFlash?OK:PNK,R_);
   for(int i=0;i<12;i++){ int x=44+i%4*48,y=30+i/4*35; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,45,32,5,K(c,s?PNK:0x262A31)); I(c,x+10,y+4,(Ico)ic[i],IC25,s?INK:FG); } }
+static void mmss(char* b,uint32_t s){ if(s>=3600) sprintf(b,"%u:%02u:%02u",(unsigned)(s/3600),(unsigned)(s/60%60),(unsigned)(s%60)); else sprintf(b,"%u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
+static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,PNK); char b[48];
+  switch(u.castState){
+    case CS_WIFI: wait(c,TR("Verbinden…","Connecting…"),TR("met je wifi","to your Wi-Fi")); return;
+    case CS_SEARCH: wait(c,TR("Zoeken…","Searching…"),TR("naar Chromecasts","for Chromecasts")); return;
+    case CS_CONNECT: T(c,45,64,TR("Verbinden…","Connecting…"),F25); TF(c,45,90,u.castDev,F18,MUT,187); return;
+    case CS_NOWIFI: case CS_NONE: case CS_LOST: T(c,45,48,u.castState==CS_NOWIFI?TR("Geen wifi","No Wi-Fi"):u.castState==CS_NONE?TR("Niets gevonden","Nothing found"):TR("Geen verbinding","No connection"),F25);
+      if(u.castState==CS_LOST) TF(c,45,74,u.castDev,F18,MUT,187); else T(c,45,74,u.castState==CS_NONE?TR("Zelfde wifi als de tv?","Same Wi-Fi as the TV?"):TR("Instellingen, Wifi koppelen","See Settings, Pair Wi-Fi"),F18,MUT); T(c,45,110,TR("KEY1: opnieuw","KEY1: try again"),F18,YEL); return;
+    case CS_LIST: { int n=u.castCount,a=u.castSel>1&&n>3?(u.castSel>n-2?n-3:u.castSel-1):0; T(c,45,22,TR("Kies een apparaat","Choose a device"),F20,PNK);
+      for(int i=a;i<n&&i<a+3;i++){ int y=32+(i-a)*34; bool s=i==u.castSel; c.fillSmoothRoundRect(44,y,188,31,5,K(c,s?PNK:0x262A31)); TF(c,53,y+22,u.castList[i],F20,s?INK:FG,170); } return; }
+    default: break; }
+  static const char* const FT[2][CAST_FN]={{"Play","Back 10 s","Forward 30 s","Stop casting","Device"},{"Start","10 s terug","30 s verder","Stop casten","Apparaat"}}; int f=u.castFn%CAST_FN; auto can=[&](int i){ return u.castCan>>i&1; };
+  const char* fn=f==CAST_PLAY&&u.castPlaying?TR("Pauze","Pause"):FT[gLang][f]; T(c,232,21,fn,F20,!can(f)?MUT:u.castFlash?OK:PNK,R_); TF(c,45,21,u.castDev,F18,MUT,180-W(c,fn,F20));
+  const char* app=u.castApp[0]?u.castApp:TR("Er speelt niets","Nothing playing"); TF(c,45,47,u.castMedia&&u.castTitle[0]?u.castTitle:app,F20,FG,187);
+  if(u.castMedia){ char p[12],d[12]; mmss(p,u.castPos); mmss(d,u.castDur); if(u.castDur) sprintf(b,"%s / %s",p,d); else strcpy(b,p); T(c,232,67,b,F18,MUT,R_); if(u.castTitle[0]) TF(c,45,67,app,F18,MUT,180-W(c,b,F18)); if(u.castDur) bar(c,45,74,187,3,(float)u.castPos/u.castDur,PNK); }
+  for(int i=0;i<CAST_FN;i++){ int x=44+i*38; bool s=i==f; uint32_t k=can(i)?s?INK:FG:s?mix(PNK,INK,45):DIM; c.fillSmoothRoundRect(x,86,36,42,5,K(c,s?PNK:0x262A31)); const int m=x+18,y=107;
+    switch(i){ case CAST_PLAY: if(u.castPlaying){ R(c,m-8,y-9,6,19,k); R(c,m+2,y-9,6,19,k); } else c.fillTriangle(m-6,y-10,m-6,y+10,m+10,y,K(c,k)); break;
+      case CAST_BACK: T(c,m,y+7,"−10",F20,k,C_); break; case CAST_FWD: T(c,m,y+7,"+30",F20,k,C_); break; case CAST_STOP: c.fillSmoothRoundRect(m-9,y-9,18,18,2,K(c,k)); break; default: I(c,m-14,y-14,I_CAST,IC28,k); } } }
 static void learn(Cv& c,const Ui& u){ rail(c,u,I_LEER,PNK); char b[40]; sprintf(b,TR("Leren: %s","Learn: %s"),FN[u.learnFn%5]); T(c,45,24,b,F20,PNK);
   if(u.rawLen){ uint32_t tot=0; for(int i=0;i<u.rawLen;i++) tot+=u.raw[i]; float x=45; if(!tot)tot=1; for(int i=0;i<u.rawLen;i++){ float x2=x+187.f*u.raw[i]/tot; if(!(i&1)) R(c,(int)x,44,x2-x<1?1:(int)(x2-x),30,FG); x=x2; } R(c,45,74,187,1,DIM); } else R(c,45,60,187,1,DIM);
   const char *a=TR("Druk op de knop","Press the button"),*d=TR("Vanaf 30 cm, kort drukken","From 30 cm, short press"); uint32_t col=FG; if(u.learnState==1){a=TR("Code ontvangen","Code received");d=TR("Druk nog 1 keer","Press once more");col=OK;} else if(u.learnState==2){a=TR("Opgeslagen","Saved");d=u.keys?TR("KEY2: volgende knop","KEY2: next button"):TR("KEY1: volgende knop","KEY1: next button");col=OK;} else if(u.learnState==3){a=TR("Klopt niet, opnieuw","No match, try again");d=TR("Druk op dezelfde knop","Press the same button");col=CRED;}
@@ -275,6 +296,6 @@ void uiDraw(Cv& c,Screen s,const Ui& u){
     case S_MENU: menu(c,u); break; case S_WIFI: wifi(c,u); break; case S_WDETAIL: wdetail(c,u); break; case S_GUARD: guard(c,u); break; case S_CHAN: chan(c,u); break;
     case S_BLE: ble(c,u); break; case S_TRACK: track(c,u); break; case S_REMOTE: remote(c,u); break; case S_LEARN: learn(c,u); break; case S_SOUND: sound(c,u); break; case S_MEMO: memo(c,u); break;
     case S_STEPS: steps(c,u); break; case S_STOPW: stopw(c,u); break; case S_TIMER: timer_(c,u); break; case S_BATT: batt(c,u); break; case S_SETTINGS: settings(c,u); break; case S_PAIR: pair(c,u); break;
-    case S_ALARM: alarm_(c,u); break; case S_GTV: gtv(c,u); break; case S_POMO: pomodoro(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
+    case S_ALARM: alarm_(c,u); break; case S_GTV: gtv(c,u); break; case S_CAST: cast(c,u); break; case S_POMO: pomodoro(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
   }
 }
