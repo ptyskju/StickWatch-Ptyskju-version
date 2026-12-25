@@ -121,6 +121,8 @@ KEY1 is the big front button. With the StickS3 held upright, KEY2 is on the righ
 
 There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen.
 
+**Shortcut:** on the clock, **hold KEY2** can open an app of your choice, in both sets. Hold it again to go back to the clock. Choose the app on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
+
 ### ptyskju-variation
 
 - **KEY1** selects, switches, starts and stops. On the clock it opens the menu. Holding it does nothing.
@@ -153,7 +155,7 @@ The same as the main project, including the power button.
 
 | Where | KEY1 | Hold KEY1 | KEY2 |
 |---|---|---|---|
-| Clock | menu | next colour theme | next watch face (hold: next digit style) |
+| Clock | menu | next colour theme | next watch face (hold: shortcut, or next digit style without one) |
 | Menu | open | open | next |
 | Lists | next row | details (Wi-Fi) | back |
 | Infrared | send | back | next button |

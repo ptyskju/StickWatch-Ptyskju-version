@@ -65,6 +65,8 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 ## Knoppen
 KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en de aan/uit-knop links. Kies een knoppenset bij **Instellingen, Knoppen** of op de instellingenpagina, waar een tekening laat zien wat elke knop doet. In beide sets gaat **lang KEY2** vanuit elk ander scherm naar de klok.
 
+**Sneltoets:** op de klok kan **lang KEY2** in beide sets een app naar keuze openen. Nog eens lang drukken gaat terug naar de klok. Kies de app op de instellingenpagina bij **Knoppen**; het horloge toont alleen de huidige keuze, bij **Instellingen, Sneltoets**. Een app die je in het menu hebt uitgezet kan ook.
+
 **`ptyskju-variation`**
 - **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Dobbelen: volgende keuze. Trackers: tag negeren.
@@ -74,7 +76,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 
 | Waar | KEY1 | Lang KEY1 | KEY2 |
 |---|---|---|---|
-| Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: ander lettertype) |
+| Klok | menu | volgend kleurenthema | volgende wijzerplaat (lang: sneltoets, of zonder sneltoets een ander lettertype) |
 | Menu | openen | openen | volgende |
 | Lijsten | volgende regel | details (wifi) | terug |
 | Infrarood | versturen | terug | volgende functie |

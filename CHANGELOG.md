@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Shortcut: hold KEY2 on the clock to open an app of your choice. Choose it on the settings page, under Buttons. Without a shortcut nothing changes.
+
 ## 1.2.0 (25 December 2026)
 - Dice: one die, two dice, a coin flip or a random number from 1 to 100. After Pomodoro in the menu.
 - With `ptyskju-variation`, holding the power button no longer starts download mode, also when the watch is asleep or off. To update, connect it over USB while it is awake. `default` is unchanged.
