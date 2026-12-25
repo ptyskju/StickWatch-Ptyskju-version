@@ -2,11 +2,11 @@
 
 # StickWatch Ptyskju version
 
-Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met negen wijzerplaten, acht kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, een tv-afstandsbediening en meer. In het Nederlands en Engels.
+Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met elf wijzerplaten, negen kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, een tv-afstandsbediening en meer. In het Nederlands en Engels.
 
 [English](README.md)
 
-![De negen wijzerplaten](docs/img/faces.gif)
+![De elf wijzerplaten](docs/img/faces.gif)
 
 ![Bewegende achtergronden](docs/img/motion.gif)
 
@@ -21,6 +21,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
 | **Knoppen** | Een vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
 | **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
+| **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
 | **Firmware bouwen** | Met de hand | Door GitHub Actions, die ook de installatiepagina publiceert |
 
 ## Installeren
@@ -91,6 +92,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 
 ## Uiterlijk
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Nixie en Horizon houden hun eigen kleuren.
+- **LCARS:** de wijzerplaten Dubbele console en Systemen lijken op de panelen uit Star Trek. Ze werken met elk thema; het thema LCARS geeft ze de kleuren uit de serie.
 - **Achtergrond:** Sterren, Golven, Sneeuw, Coderegen of Noorderlicht, op Toeren, Digitaal, Ringen en Woorden.
 - **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf.
 - **Nachtrood** maakt het scherm van 23 tot 7 uur rood. Kies je 's nachts zelf een thema, dan blijft het uit tot de volgende nacht.
