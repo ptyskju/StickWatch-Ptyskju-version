@@ -12,7 +12,7 @@
 extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define TR(nl,en) (gLang?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.1.0"
+#define SW_VERSION "1.2.0"
 // Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
 #ifndef SW_GTV
 #define SW_GTV 1

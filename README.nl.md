@@ -40,7 +40,7 @@ Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickW
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als het horloge uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `ptyskju-variation` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die set zet de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `default` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als het horloge uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
 
 ## Eerste keer starten
 1. Scan de QR-code op het horloge met je telefoon.
@@ -67,7 +67,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 **`ptyskju-variation`**
 - **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.
 - **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Trackers: tag negeren.
-- **Aan/uit-knop** gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten.
+- **Aan/uit-knop** gaat een scherm terug. Houd hem 3 seconden vast en laat los om het horloge uit te zetten.
 
 **`default`** werkt zoals het hoofdproject. De aan/uit-knop herstart dan het horloge, dubbel drukken zet het uit en 2 seconden vasthouden start de downloadstand.
 
@@ -87,7 +87,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
 
-**Aan/uit-knop bij `ptyskju-variation`:** wakker gaat het horloge nooit naar de downloadstand; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop in beide sets het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
+**Aan/uit-knop bij `ptyskju-variation`:** vasthouden start nooit de downloadstand, ook niet als het horloge slaapt of uit staat; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop in beide sets het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
 
 ## Chromecast
 ![Het scherm Chromecast](docs/img/chromecast.png)
@@ -99,7 +99,7 @@ Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke tele
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
 - Verbinden duurt een paar seconden. Na 45 seconden zonder knopdruk gaat het horloge slapen.
-- Nog niet op een echte Chromecast geprobeerd, alleen tegen een nagebootste.
+- Getest op een echte Chromecast.
 
 ## Pomodoro
 ![De Pomodoro-timer](docs/img/pomodoro-timeline.png)
@@ -123,6 +123,7 @@ Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke tele
 - **Stappen** tellen vanaf ongeveer 8 stappen achter elkaar, ook als het horloge slaapt.
 
 ## Infrarood
+- Getest met een Samsung UE47ES7200 en een LG-tv. De andere merken gebruiken bekende codes, maar zijn nog niet geprobeerd.
 - Tv-merk wijzigen (Instellingen) stuurt meteen aan/uit van dat merk. Gaat je tv aan of uit, dan is dat het goede merk.
 - Richt de kant met de IR-led (waar je het licht ziet) op de tv.
 - Leren: houd de afstandsbediening op ongeveer 30 cm en druk kort. Bij Samsung, LG en de meeste andere merken is één keer genoeg, bij de rest twee keer.
