@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 (25 December 2026)
 - Start screen with a progress bar when the watch turns on or restarts, instead of a black screen. Waking from sleep is as fast as before.
 - On the first start, the message that the watch is looking for networks is now visible. It was drawn with the backlight off.
 
