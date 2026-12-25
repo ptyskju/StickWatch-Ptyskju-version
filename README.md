@@ -16,7 +16,6 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 
 | | Main project | This version |
 |---|---|---|
-| **Name** | StickWatch | StickWatch Ptyskju version, on the watch, the web pages and over Bluetooth |
 | **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu** | All functions always shown | Turn off functions you don't use |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |

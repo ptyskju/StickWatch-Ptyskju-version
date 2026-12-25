@@ -16,7 +16,6 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 
 | | Hoofdproject | Deze versie |
 |---|---|---|
-| **Naam** | StickWatch | StickWatch Ptyskju version, op het horloge, de webpagina's en via bluetooth |
 | **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
 | **Menu** | Altijd alle functies | Zet uit wat je niet gebruikt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
