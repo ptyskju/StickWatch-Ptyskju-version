@@ -120,7 +120,7 @@ While the watch is awake, holding never enters download mode; the web flasher st
 
 - **KEY1** starts and stops. After a stop it continues where it was.
 - **Hold KEY1** for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
-- **KEY2** switches between the views: Ring, Fill and Timeline.
+- **KEY2** switches between the views: Timeline (the default), Ring and Fill.
 - The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The dots on Ring and Fill count today's work rounds, per four.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.

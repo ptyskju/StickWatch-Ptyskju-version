@@ -65,7 +65,7 @@ Lang KEY2 gaat vanuit elk ander scherm naar de klok.
 
 - **KEY1** start en stopt. Na een stop gaat hij verder waar hij was.
 - **Lang KEY1** kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
-- **KEY2** wisselt de weergave: Ring, Vulling of Tijdlijn.
+- **KEY2** wisselt de weergave: Tijdlijn (standaard), Ring of Vulling.
 - De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De bolletjes bij Ring en Vulling tellen de werkrondes van vandaag, per vier.
 - De drie keuzes wijzig je op de instellingenpagina bij **Pomodoro**: 1 tot 99 minuten.
 

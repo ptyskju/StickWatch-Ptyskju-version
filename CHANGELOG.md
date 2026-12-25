@@ -2,7 +2,7 @@
 
 ## Unreleased
 - The project is now called StickWatch Ptyskju version. A paired Google TV may keep showing the old name.
-- Pomodoro: work and break timer with three views (Ring, Fill, Timeline) and three presets you can change on the settings page.
+- Pomodoro: work and break timer with three views (Timeline, Ring, Fill) and three presets you can change on the settings page.
 - The power button goes back one screen. Hold it for 1 second and release to turn the watch off. A double press no longer turns it off while it is awake.
 - New settings page in the browser, next to the Wi-Fi page: all settings, watch face, alarm days and step goal.
 - Settings, Web: turn the settings page on over your own Wi-Fi. The watch shows its IP address.
