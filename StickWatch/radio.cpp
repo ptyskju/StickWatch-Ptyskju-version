@@ -171,9 +171,9 @@ static const char SETPAGE[] PROGMEM=R"HTML(<!doctype html><html lang="en"><head>
 h1{margin-bottom:0}h2{margin:28px 0 8px}.g{border-radius:14px;overflow:hidden;display:grid;gap:2px}.r{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:11px 16px;min-height:58px;background:#fff;font-weight:600}.r small{display:block;font-weight:400}.r select,.r input{width:auto;max-width:52%;flex:none;padding:9px}.r input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:52px;height:31px;margin:0;padding:0;border:0;border-radius:16px;background:#7C8A92}.r input[type=checkbox]:checked{background:#14161A}.r input[type=checkbox]:before{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff}.r input[type=checkbox]:checked:before{left:24px}
 .d{display:flex;gap:5px;padding:11px 16px;background:#fff}.d button{flex:1;padding:10px 0;border:0;border-radius:8px;background:#E4EAEC;color:#14161A;font:600 14px system-ui}.d button[aria-pressed=true]{background:#14161A;color:#fff}#m{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 16px;background:#14161A;color:#fff;text-align:center;font-weight:600}#m:empty{display:none}#m.e{background:#A32A12}:focus-visible{outline:3px solid #1F6FB5;outline-offset:2px}</style></head><body><main><nav><a href="/" id="w">Wi-Fi</a><a href="/settings" id="s" aria-current="page">Settings</a></nav><h1 id="h">Settings</h1><div id="b"></div><p style="margin-top:28px"><small id="ve"></small></p></main><div id="m" role="status"></div>
 <script>const $=i=>document.getElementById(i),el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.append(e);return e};
-const TX=[{s:'Settings',w:'Wi-Fi',g:['Clock face','Screen and wrist','Sound and alarm','System'],t:'Alarm time',d:'Alarm days',go:'Step goal',dn:['Su','Mo','Tu','We','Th','Fr','Sa'],m:'Menu',mh:'Turn off what you never use. It disappears from the menu on the watch.',ok:'Saved',no:'Not saved. Is your phone still on the watch\'s Wi-Fi?',ld:'Cannot reach the watch. Start Pair Wi-Fi on the watch again.',bad:'Enter a step goal from 1000 to 50000.',
+const TX=[{s:'Settings',w:'Wi-Fi',g:['Clock face','Screen and wrist','Sound and alarm','System'],t:'Alarm time',d:'Alarm days',go:'Step goal',dn:['Su','Mo','Tu','We','Th','Fr','Sa'],m:'Menu',mh:'Turn off what you never use. It disappears from the menu on the watch.',ok:'Saved',no:'Not saved. Is the page still turned on on the watch?',ld:'Cannot reach the watch. Turn the page on again on the watch.',bad:'Enter a step goal from 1000 to 50000.',
 h:{motion:'Costs extra battery',nred:'From 11 pm to 7 am',night:'No raise to wake or tracker scans from 11 pm to 7 am',trackers:'Looks for tags every 15 minutes',sync:'Sets the time over Wi-Fi once a day',rightArm:'Turns raise to wake too'}},
-{s:'Instellingen',w:'Wifi',g:['Wijzerplaat','Scherm en pols','Geluid en wekker','Systeem'],t:'Wektijd',d:'Wekdagen',go:'Stappendoel',dn:['zo','ma','di','wo','do','vr','za'],m:'Menu',mh:'Zet uit wat je nooit gebruikt. Het verdwijnt uit het menu op het horloge.',ok:'Opgeslagen',no:'Niet opgeslagen. Zit je telefoon nog op de wifi van het horloge?',ld:'Het horloge is niet bereikbaar. Start Wifi koppelen op het horloge opnieuw.',bad:'Vul een stappendoel in van 1000 tot 50000.',
+{s:'Instellingen',w:'Wifi',g:['Wijzerplaat','Scherm en pols','Geluid en wekker','Systeem'],t:'Wektijd',d:'Wekdagen',go:'Stappendoel',dn:['zo','ma','di','wo','do','vr','za'],m:'Menu',mh:'Zet uit wat je nooit gebruikt. Het verdwijnt uit het menu op het horloge.',ok:'Opgeslagen',no:'Niet opgeslagen. Staat de pagina nog aan op het horloge?',ld:'Het horloge is niet bereikbaar. Zet de pagina op het horloge opnieuw aan.',bad:'Vul een stappendoel in van 1000 tot 50000.',
 h:{motion:'Kost extra accu',nred:'Van 23 tot 7 uur',night:'Van 23 tot 7 uur geen pols optillen en geen trackerscans',trackers:'Zoekt elke 15 minuten naar tags',sync:'Zet de tijd elke dag gelijk via wifi',rightArm:'Pols optillen draait mee'}}];
 let D,X=TX[/^nl/i.test(navigator.language)?1:0],q=Promise.resolve(),tm;
 function say(t,bad){clearTimeout(tm);$('m').textContent=t;$('m').className=bad?'e':'';if(!bad)tm=setTimeout(()=>$('m').textContent='',1500)}
@@ -182,7 +182,7 @@ function row(p,name,hint,e){const l=el('label',p),t=el('span',l,name);l.classNam
 function sw(p,name,hint,on,cb){const e=document.createElement('input');e.type='checkbox';e.checked=on;e.onchange=()=>cb(e.checked);return row(p,name,hint,e)}
 function inp(p,name,a,cb){const e=Object.assign(document.createElement('input'),a);e.onchange=()=>cb(e);return row(p,name,'',e)}
 function group(t){el('h2',$('b'),t);const g=el('div',$('b'));g.className='g';return g}
-function draw(){const y=scrollY;X=TX[D.la];document.documentElement.lang=D.la?'nl':'en';$('h').textContent=$('s').textContent=X.s;$('w').textContent=X.w;$('ve').textContent='StickWatch '+D.v;$('b').textContent='';
+function draw(){const y=scrollY;X=TX[D.la];document.documentElement.lang=D.la?'nl':'en';$('h').textContent=$('s').textContent=X.s;$('w').textContent=X.w;$('w').parentNode.style.display=D.home?'none':'';$('ve').textContent='StickWatch '+D.v;$('b').textContent='';
 X.g.forEach((t,i)=>{const g=group(t);D.rows.filter(r=>r.g==i).forEach(r=>{if(!r.o)return sw(g,r.n,X.h[r.k],!!r.v,v=>save({[r.k]:v?1:0}));const e=document.createElement('select');r.o.forEach((n,j)=>{el('option',e,n).value=j});e.value=r.v;e.onchange=()=>save({[r.k]:e.value});row(g,r.n,X.h[r.k],e)});
 if(i==2){inp(g,X.t,{type:'time',value:D.t,required:true},e=>e.value?save({t:e.value}):e.value=D.t);const d=el('div',g);d.className='d';d.setAttribute('role','group');d.setAttribute('aria-label',X.d);[1,2,3,4,5,6,0].forEach(n=>{const b=el('button',d,X.dn[n]);b.setAttribute('aria-pressed',!!(D.d>>n&1));b.onclick=()=>{const v=D.d^1<<n;if(!v)return;D.d=v;b.setAttribute('aria-pressed',!!(v>>n&1));save({d:v})}});
 inp(g,X.go,{type:'number',min:1000,max:50000,step:500,value:D.goal},e=>{const v=+e.value;Number.isInteger(v)&&v>=1000&&v<=50000?save({goal:v}):say(X.bad,1)})}});
@@ -203,10 +203,11 @@ static void common(){                                      // taal, klok, tijdzo
   String z=web->arg("z"); bool ok=z.length()>3&&z.length()<sizeof pc.tz; for(size_t i=0;ok&&i<z.length();i++) if(!isalnum(z[i])&&!strchr("<>+-,./:",z[i])) ok=false; if(ok) strlcpy(pc.tz,z.c_str(),sizeof pc.tz);
   if(web->hasArg("la")) pc.lang=web->arg("la")=="1"; if(web->hasArg("h")) pc.h12=web->arg("h")=="1"; if(web->hasArg("rg")) pc.region=web->arg("rg")=="2"?2:1;
   if(web->hasArg("lat")&&web->hasArg("lon")){ float a=web->arg("lat").toFloat(),o=web->arg("lon").toFloat(); if(fabsf(a)<=90&&fabsf(o)<=180){ pc.lat=a; pc.lon=o; pc.locSet=1; } } cfgNew=true; }
+static bool home=false; static uint32_t lostT;             // home: de pagina loopt via het eigen wifi-netwerk
 static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key); if(!s.length()||s.length()>6) return false; for(char c:s) if(!isdigit((uint8_t)c)) return false; v=s.toInt(); return v>=lo&&v<=hi; }
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(3072); o="{\"v\":\"" SW_VERSION "\",\"la\":"; o+=pc.lang?1:0; o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(3072); o="{\"v\":\"" SW_VERSION "\",\"la\":"; o+=pc.lang?1:0; o+=",\"home\":"; o+=home?1:0; o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
   char b[80]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,menuName(i)); } o+="]}";
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
@@ -218,6 +219,19 @@ static void saveSettings(){                                // alleen de meegestu
   if(web->hasArg("goal")){ got++; if(num("goal",1000,50000,v)) c.goal=v; else ok=false; }
   if(web->hasArg("hide")){ got++; if(num("hide",0,(1<<(MENU_COUNT-1))-1,v)) c.hide=v; else ok=false; }
   if(!ok||!got){ web->send(400,"text/plain","error"); return; } pc=c; cfgNew=true; pairT0=millis(); web->send(200,"text/plain","ok"); }
+static bool allowed(){                                     // via thuiswifi: alleen onze eigen pagina, niet een andere website die op de achtergrond verzoeken stuurt
+  if(!home) return true; String ip=WiFi.localIP().toString(); if(web->hostHeader()==ip&&(!web->hasHeader("Origin")||web->header("Origin")=="http://"+ip)) return true; web->send(403,"text/plain","error"); return false; }
+static void setRoutes(){
+  web->on("/style.css",HTTP_GET,[]{ web->sendHeader("Cache-Control","no-store"); web->send_P(200,"text/css",CSS); });
+  web->on("/settings",HTTP_GET,[]{ web->sendHeader("Cache-Control","no-store"); web->send_P(200,"text/html; charset=utf-8",SETPAGE); });
+  web->on("/set.json",HTTP_GET,[]{ if(allowed()) sendSettings(); }); web->on("/set",HTTP_POST,[]{ if(allowed()) saveSettings(); }); }
+void homeStop(){ if(!home) return; home=false; web->stop(); delete web; web=nullptr; radioOff(); }
+bool homeStart(char* ip){
+  homeStop(); if(!wifiConnectKnown(9000,nullptr)){ radioOff(); return false; } home=true; cfgNew=false; pairT0=lostT=millis(); strlcpy(ip,WiFi.localIP().toString().c_str(),16);
+  web=new WebServer(80); static const char* hdr[]={"Origin"}; web->collectHeaders(hdr,1); setRoutes(); web->onNotFound([]{ web->sendHeader("Location","/settings"); web->send(302,"text/plain",""); }); web->begin(); return true; }
+bool homeTick(char* ip,PairCfg& c,bool& ch){
+  if(!home) return false; pc=c; web->handleClient(); if(cfgNew){ cfgNew=false; c=pc; ch=true; } uint32_t t=millis();
+  if(WiFi.status()==WL_CONNECTED){ lostT=t; strlcpy(ip,WiFi.localIP().toString().c_str(),16); } return t-lostT<15000&&t-pairT0<300000; }
 void pairStart(Ui& u,const PairCfg& c){
   pc=c; cfgNew=false; radioOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,false,false,200); netJson="["; int put=0; for(int i=0;i<n&&put<15;i++){ String s=WiFi.SSID(i); if(!s.length()) continue; bool dup=false; for(int k=0;k<i;k++) if(WiFi.SSID(k)==s) dup=true; if(dup) continue; if(put++) netJson+=','; netJson+="{\"s\":"; jstr(netJson,s.c_str()); netJson+=",\"r\":"+String(WiFi.RSSI(i))+",\"o\":"+(WiFi.encryptionType(i)==WIFI_AUTH_OPEN?"1":"0")+"}"; } netJson+="]"; WiFi.scanDelete();
   uint8_t mac[6]; esp_read_mac(mac,ESP_MAC_WIFI_STA); sprintf(u.apSsid,"StickWatch-%02X%02X",mac[4],mac[5]); static const char A[]="abcdefghjkmnpqrstuvwxyz23456789"; for(int i=0;i<10;i++) u.apPass[i]=A[esp_random()%31]; u.apPass[10]=0; sprintf(u.qr,"WIFI:T:WPA;S:%s;P:%s;;",u.apSsid,u.apPass);
@@ -227,9 +241,7 @@ void pairStart(Ui& u,const PairCfg& c){
   web->on("/status",HTTP_GET,[]{ web->send(200,"text/plain",String(pairSt)); });
   web->on("/wifi",HTTP_POST,[]{ common(); String s=web->arg("s"),p=web->arg("p"); if(!s.length()||s.length()>32||p.length()>64||(p.length()&&p.length()<8)){ pairSt=4; web->send(400,"text/plain","error"); return; } strlcpy(wantS,s.c_str(),33); strlcpy(wantP,p.c_str(),65); web->send(200,"text/plain","ok"); pairSt=2; connT0=0; });
   web->on("/cfg",HTTP_POST,[]{ common(); PairCfg c=pc; long d,g; if(!clock_(c)||!num("d",1,127,d)||!num("g",1000,50000,g)){ web->send(400,"text/plain","error"); return; } c.alarmOn=web->arg("on")=="1"; c.alarmDays=d; c.goal=g; pc=c; cfgNew=true; web->send(200,"text/plain","ok"); });
-  web->on("/style.css",HTTP_GET,[]{ web->sendHeader("Cache-Control","no-store"); web->send_P(200,"text/css",CSS); });
-  web->on("/settings",HTTP_GET,[]{ web->sendHeader("Cache-Control","no-store"); web->send_P(200,"text/html; charset=utf-8",SETPAGE); });
-  web->on("/set.json",HTTP_GET,sendSettings); web->on("/set",HTTP_POST,saveSettings);
+  setRoutes();
   web->onNotFound([]{ web->sendHeader("Location","http://192.168.4.1/"); web->send(302,"text/plain",""); }); web->begin(); pairT0=millis(); pairSt=0; u.pairState=0; u.pairLeft=300; u.pairNet[0]=0;
 }
 bool pairTick(Ui& u,PairCfg& c,bool& ch){

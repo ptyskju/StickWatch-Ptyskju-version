@@ -44,3 +44,7 @@ struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint
 void pairStart(Ui& u, const PairCfg& c);
 bool pairTick(Ui& u, PairCfg& c, bool& cfgChanged);   // false als het koppelen klaar of verlopen is
 void pairStop();
+// instellingenpagina via het eigen wifi-netwerk; zonder de koppelpagina, dus wifi-gegevens zijn daar niet te wijzigen
+bool homeStart(char* ip);                 // verbindt (duurt enkele seconden) en geeft het adres, minstens 16 tekens
+bool homeTick(char* ip, PairCfg& c, bool& cfgChanged);   // c = huidige instellingen; false na 5 minuten stilte of als wifi wegvalt
+void homeStop();

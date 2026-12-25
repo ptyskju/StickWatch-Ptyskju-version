@@ -31,7 +31,12 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 
 - Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, en je stappendoel. Wijzigingen gelden meteen.
 - Bij **Menu** zet je functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Trackers verbergen stopt het zoeken op de achtergrond niet, daarvoor is de schakelaar Trackers bij Systeem.
-- De pagina werkt alleen zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
+- De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
+
+**Via je eigen wifi:** is het horloge gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de regel verschijnt het IP-adres van het horloge; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de regel weer op KEY1 om het uit te zetten.
+
+- Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde, en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. Het horloge blijft zolang wakker en dat kost accu.
+- Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
 
 ## Knoppen
 | Waar | KEY1 | Lang KEY1 | KEY2 |

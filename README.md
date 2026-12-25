@@ -31,7 +31,12 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 
 - Everything from the Settings menu is there, plus the watch face, alarm time and days, and step goal. Changes are saved and applied right away.
 - Under **Menu** you can turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Hiding Trackers doesn't stop the background scan, that is the separate Trackers switch under System.
-- The page only works while the watch shows the pairing screen. It closes 5 minutes after your last change.
+- The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
+
+**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The row shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
+
+- It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. The watch stays awake while it is on, which costs battery.
+- There is no password: while it is on, anyone on your Wi-Fi can change the watch's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
 
 ## What it does
 

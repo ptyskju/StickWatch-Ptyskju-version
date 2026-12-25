@@ -2,6 +2,7 @@
 
 ## Unreleased
 - New settings page in the browser, next to the Wi-Fi page: all settings, watch face, alarm days and step goal.
+- Settings, Web: turn the settings page on over your own Wi-Fi. The watch shows its IP address.
 - Turn off functions you don't use, so they disappear from the menu.
 
 ## 1.1.0 (25 December 2026)
