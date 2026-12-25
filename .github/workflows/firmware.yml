@@ -33,7 +33,12 @@ jobs:
           arduino-cli lib install --no-deps M5Unified@0.3.1
 
       - name: Compile
-        run: arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build" StickWatch
+        run: |
+          build() {   # name, flags; -MMD -c is what the ESP32 core has here itself
+            arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build-$1" --build-property "compiler.cpp.extra_flags=-MMD -c $2" StickWatch
+          }
+          build googletv "-DSW_CAST=0"
+          build chromecast "-DSW_GTV=0"
 
       - name: Assemble the install page
         env:
@@ -41,12 +46,13 @@ jobs:
           SITE: ${{ runner.temp }}/site
         run: |
           cp -r docs "$SITE"
-          cp "$BUILD/StickWatch.ino.bin" "$SITE/firmware/stickwatch.bin"
-          cp "$BUILD/StickWatch.ino.bootloader.bin" "$SITE/firmware/bootloader.bin"
-          cp "$BUILD/StickWatch.ino.partitions.bin" "$SITE/firmware/partitions.bin"
+          rm -f "$SITE/firmware/stickwatch.bin"   # the old single build in the repository
+          for name in googletv chromecast; do cp "$BUILD-$name/StickWatch.ino.bin" "$SITE/firmware/stickwatch-$name.bin"; done
+          cp "$BUILD-googletv/StickWatch.ino.bootloader.bin" "$SITE/firmware/bootloader.bin"   # the same for both builds
+          cp "$BUILD-googletv/StickWatch.ino.partitions.bin" "$SITE/firmware/partitions.bin"
           cp "$(arduino-cli config get directories.data)/packages/esp32/hardware/esp32/$CORE/tools/partitions/boot_app0.bin" "$SITE/firmware/"
           version="$(sed -n 's/^#define SW_VERSION "\(.*\)"/\1/p' StickWatch/ui.h)+${GITHUB_SHA::7}"
-          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE/manifest.json"
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE"/manifest-*.json
 
       - name: Keep the firmware as a download
         uses: actions/upload-artifact@v7

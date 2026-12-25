@@ -19,11 +19,15 @@ bool guardTick(Ui& u);                    // elke lus aanroepen; true als er een
 void chanStart();
 bool chanTick(Ui& u);
 // Google TV: het horloge is een gewone bluetooth-afstandsbediening
+#if SW_GTV
 void gtvStart(Ui& u);
 bool gtvTick(Ui& u);                      // true als de toestand verandert
 bool gtvKey(uint8_t fn);
 void gtvForget();
 void gtvStop();
+#else
+inline void gtvStart(Ui&){} inline bool gtvTick(Ui&){ return false; } inline bool gtvKey(uint8_t){ return false; } inline void gtvForget(){} inline void gtvStop(){}
+#endif
 // bluetooth
 enum { TAG_NONE, TAG_FINDMY, TAG_SMART, TAG_TILE, TAG_GOOGLE, TAG_OTHER };
 struct Seen { uint8_t addr[6]; uint8_t tag; int8_t rssi; };

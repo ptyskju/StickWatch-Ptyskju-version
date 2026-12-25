@@ -13,6 +13,14 @@ extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define TR(nl,en) (gLang?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
 #define SW_VERSION "1.1.0"
+// Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
+#ifndef SW_GTV
+#define SW_GTV 1
+#endif
+#ifndef SW_CAST
+#define SW_CAST 1
+#endif
+#define SW_BUILD (SW_GTV&&SW_CAST?"":SW_GTV?" · Google TV":SW_CAST?" · Chromecast":"")
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST };
@@ -68,6 +76,7 @@ typedef lgfx::LGFX_Sprite Cv;
 enum { THEME_COUNT = 8, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
 const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op het horloge en op de webpagina
+enum { MENU_GTV = 5, MENU_CAST = 6, MENU_MISSING = (SW_GTV ? 0 : 1 << MENU_GTV) | (SW_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
 int menuStep(uint16_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
 bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);

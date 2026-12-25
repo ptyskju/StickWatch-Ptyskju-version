@@ -10,7 +10,9 @@
 #include <DNSServer.h>
 #include <Preferences.h>
 #include <NimBLEDevice.h>
+#if SW_GTV
 #include <NimBLEHIDDevice.h>
+#endif
 
 char gTz[48]="UTC0"; uint8_t gRegion=0;
 static void region(){ esp_wifi_set_country_code(gRegion==2?"US":gRegion==1?"NL":"01",true); }   // geldt voor zenden; meeluisteren mag op alle kanalen
@@ -84,6 +86,7 @@ bool chanTick(Ui& u){                                  // 150 ms per kanaal, hel
   if(++cCh>12){ cCh=0; if(cSweep<200) cSweep++; } listen(cCh+1); airUs=0; cT=micros(); return cSweep>0; }
 
 // ---- Google TV (bluetooth HID) ---------------------------------------------
+#if SW_GTV
 static bool gtvOn=false; static volatile bool gUp=false,gPair=false,gNew=false; static NimBLEHIDDevice* hid; static NimBLECharacteristic* hin; static uint16_t gConn=0xFFFF;
 static uint8_t HMAP[]={0x05,0x0C,0x09,0x01,0xA1,0x01,0x85,0x01,0x15,0x00,0x26,0xFF,0x03,0x19,0x00,0x2A,0xFF,0x03,0x75,0x10,0x95,0x01,0x81,0x00,0xC0};
 class GtvCb: public NimBLEServerCallbacks {
@@ -100,6 +103,7 @@ bool gtvTick(Ui& u){ uint8_t st=gUp?2:gPair?0:1; bool ch=gNew||st!=u.gtvState; g
 bool gtvKey(uint8_t f){ static const uint16_t us[12]={0x30,0xE9,0xEA,0xE2,0x223,0x224,0x41,0xCD,0x44,0x42,0x43,0x45}; if(!gUp||f>11) return false; uint8_t r[2]={(uint8_t)us[f],(uint8_t)(us[f]>>8)}; bool ok=hin->notify(r,2); delay(f==0?120:35); r[0]=r[1]=0; return hin->notify(r,2)&&ok; }
 void gtvForget(){ if(!gtvOn) return; NimBLEDevice::deleteAllBonds(); gPair=true; gUp=false; gNew=true; auto* s=NimBLEDevice::getServer(); if(s->getConnectedCount()) s->disconnect(gConn); else NimBLEDevice::getAdvertising()->start(); }
 void gtvStop(){ if(!gtvOn) return; gtvOn=false; auto* s=NimBLEDevice::getServer(); s->advertiseOnDisconnect(false); NimBLEDevice::getAdvertising()->stop(); if(s->getConnectedCount()){ s->disconnect(gConn); delay(80); } NimBLEDevice::deinit(true); delete hid; hid=nullptr; hin=nullptr; gUp=false; }
+#endif
 
 // ---- Bluetooth LE --------------------------------------------------------
 const char* tagName(uint8_t t){ switch(t){ case TAG_FINDMY: return TR("Find My-tag","Find My tag"); case TAG_SMART: return "SmartTag"; case TAG_TILE: return "Tile"; case TAG_GOOGLE: return TR("Google-tag","Google tag"); case TAG_OTHER: return TR("Volgtag","Tracker tag"); default: return ""; } }
@@ -207,7 +211,7 @@ if(i==0){const e=Object.assign(document.createElement('input'),{type:'text',valu
 if(i==2){inp(g,X.t,{type:'time',value:D.t,required:true},e=>e.value?save({t:e.value}):e.value=D.t);const d=el('div',g);d.className='d';d.setAttribute('role','group');d.setAttribute('aria-label',X.d);[1,2,3,4,5,6,0].forEach(n=>{const b=el('button',d,X.dn[n]);b.setAttribute('aria-pressed',!!(D.d>>n&1));b.onclick=()=>{const v=D.d^1<<n;if(!v)return;D.d=v;b.setAttribute('aria-pressed',!!(v>>n&1));save({d:v})}});
 inp(g,X.go,{type:'number',min:1000,max:50000,step:500,value:D.goal},e=>{const v=+e.value;Number.isInteger(v)&&v>=1000&&v<=50000?save({goal:v}):say(X.bad,1)})}
 if(i==4){const h=document.createElement('p');h.id='ph';h.textContent=X.ph[D.rows.find(r=>r.k=='keys').v];g.before(h);D.pomo.forEach((o,j)=>{const r=el('div',g);r.className='r';el('span',r,X.pw+' '+(j+1));const s=el('span',r);s.className='p';['w','b'].forEach((k,n)=>{if(n)el('span',s,'/');const e=Object.assign(document.createElement('input'),{type:'number',min:1,max:99,value:o[n],inputMode:'numeric'});e.setAttribute('aria-label',X.pw+' '+(j+1)+', '+(n?X.br:X.wk));e.onchange=()=>{const v=+e.value;Number.isInteger(v)&&v>=1&&v<=99?(o[n]=v,save({[k+j]:v})):(e.value=o[n],say(X.pbad,1))};s.append(e);el('small',s,n?X.br:X.wk)})})}});
-const g=group(X.m);const p=document.createElement('p');p.textContent=X.mh;g.before(p);D.menu.forEach((n,i)=>sw(g,n,'',!(D.hide>>i&1),on=>{D.hide=on?D.hide&~(1<<i):D.hide|1<<i;save({hide:D.hide})}));scrollTo(0,y)}
+const g=group(X.m);const p=document.createElement('p');p.textContent=X.mh;g.before(p);D.menu.forEach((n,i)=>n&&sw(g,n,'',!(D.hide>>i&1),on=>{D.hide=on?D.hide&~(1<<i):D.hide|1<<i;save({hide:D.hide})}));scrollTo(0,y)}
 async function load(){const r=await fetch('/set.json');if(!r.ok)throw 0;D=await r.json();draw()}
 load().catch(()=>say(X.ld,1))</script></body></html>)HTML";
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
@@ -231,9 +235,9 @@ static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key)
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(3584); o="{\"v\":\"" SW_VERSION " · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(3584); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
-  char b[80]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="]}";
+  char b[80]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="]}";
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
   PairCfg c=pc; long v; int got=0; bool ok=true;

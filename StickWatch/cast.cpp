@@ -1,4 +1,5 @@
 #include "cast.h"
+#if SW_CAST
 #include "radio.h"
 #include <Arduino.h>
 #include <WiFi.h>
@@ -73,3 +74,4 @@ bool castTick(Ui& u){
 bool castKey(uint8_t fn){ return running&&xQueueSend(keys,&fn,0)==pdTRUE; }
 void castPick(uint8_t i){ castKey(PICK|i); }
 void castStop(){ quit=true; wifiStop=true; while(running) delay(5); wifiStop=false; radioOff(); }
+#endif

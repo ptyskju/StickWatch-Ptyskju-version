@@ -1,4 +1,5 @@
-#include "castproto.h"
+#include "ui.h"
+#if SW_CAST
 #include <cJSON.h>
 #include <math.h>
 #include <stdio.h>
@@ -92,3 +93,4 @@ void castFold(char* out,size_t size,const char* s){
         else if((c>=0x300&&c<0x370)||(c>=0x200B&&c<=0x200F)||c==0xFE0F) b[0]=0; else b[0]='?'; } }
     size_t k=strlen(b); if(n+k>=size) break; memcpy(out+n,b,k); n+=k; p+=len; }
   out[n]=0; }
+#endif
