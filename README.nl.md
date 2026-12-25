@@ -11,9 +11,11 @@ Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met negen wijzer
 ![Bewegende achtergronden](docs/img/motion.gif)
 
 ## Installeren
-Open **https://badwordz.github.io/StickWatch/** in Chrome of Edge op een computer en kies Install.
+Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer en kies Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
 
-StickWatch staat ook op [M5Burner](https://burner.m5stack.com/firmwares?keyword=StickWatch). Bijwerken via M5Burner wist je instellingen, via de webpagina hierboven blijven ze bewaard.
+De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met de hand via **Actions, Firmware, Run workflow**. Zie [Builds and releases](README.md#builds-and-releases).
+
+Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch).
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
@@ -22,9 +24,21 @@ Wordt de StickS3 niet gevonden? Houd de resetknop aan de zijkant ongeveer 2 seco
 ## Eerste keer starten
 1. Scan de QR-code op het horloge met je telefoon.
 2. Kies je wifi-netwerk op de pagina die opent en vul het wachtwoord in.
-3. Het horloge zet de tijd goed. Tijdzone, 12- of 24-uursklok en taal komen van je telefoon.
+3. Het horloge zet de tijd goed. Tijdzone, 12- of 24-uursklok, taal en een globale plaats komen van je telefoon.
 
 De taal wijzig je later bij Instellingen, Taal.
+
+## Instellen in je browser
+Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
+
+- Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, je stappendoel en je plaats voor zonsopkomst en -ondergang. Wijzigingen gelden meteen.
+- Bij **Menu** zet je functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Trackers verbergen stopt het zoeken op de achtergrond niet, daarvoor is de schakelaar Trackers bij Systeem.
+- De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
+
+**Via je eigen wifi:** is het horloge gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de regel verschijnt het IP-adres van het horloge; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de regel weer op KEY1 om het uit te zetten.
+
+- Het gaat vanzelf uit 5 minuten nadat je de pagina voor het laatst opende of iets wijzigde, en als je een functie opent die de radio nodig heeft, zoals Wifi-scan. Het horloge blijft zolang wakker en dat kost accu.
+- Er is geen wachtwoord: zolang het aan staat kan iedereen op je wifi de instellingen wijzigen. Je wifi-netwerken en wachtwoorden zijn daar niet te zien of te wijzigen.
 
 ## Knoppen
 | Waar | KEY1 | Lang KEY1 | KEY2 |

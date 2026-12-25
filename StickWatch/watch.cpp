@@ -14,10 +14,10 @@
 SET_LOOP_TASK_STACK_SIZE(24*1024);        // de letters en netwerkfuncties hebben meer nodig dan de standaard 8 kB
 
 // ---- Blijvende gegevens ---------------------------------------------------
-struct Cfg { uint8_t ver, light, off, wrist, rightArm, sound, alarmOn, alarmH, alarmM, alarmDays, trackers, sync, night, tv, face; uint32_t goal; /* vanaf versie 3: */ uint8_t lang, h12, region, locSet; float lat, lon; char tz[48]; /* vanaf versie 5: */ uint8_t theme, font, bg, motion, nred; };
-static Cfg cfg={5,1,0,3,0,1,0,7,0,0x3E,0,1,1,0,FACE_TOEREN,8000,0,0,0,0,52.1f,5.3f,"UTC0",0,0,0,1,1};
+struct Cfg { uint8_t ver, light, off, wrist, rightArm, sound, alarmOn, alarmH, alarmM, alarmDays, trackers, sync, night, tv, face; uint32_t goal; /* vanaf versie 3: */ uint8_t lang, h12, region, locSet; float lat, lon; char tz[48]; /* vanaf versie 5: */ uint8_t theme, font, bg, motion, nred; /* vanaf versie 6: */ uint16_t hide; };
+static Cfg cfg={6,1,0,3,0,1,0,7,0,0x3E,0,1,1,0,FACE_TOEREN,8000,0,0,0,0,52.1f,5.3f,"UTC0",0,0,0,1,1,0};
 static constexpr size_t CFG_V2=20, CFG_V4=80;
-static_assert(offsetof(Cfg,theme)==CFG_V4,"oude instellingen passen niet meer");
+static_assert(offsetof(Cfg,theme)==CFG_V4&&sizeof(Cfg)==88,"oude instellingen passen niet meer");   // hide staat in de opvulling van versie 5, dus even groot
 struct Trk { uint8_t addr[6]; uint8_t tag, n; uint32_t first, last, steps0, steps1; bool ignored; };
 RTC_DATA_ATTR struct Rtc { uint32_t magic, stepRaw, steps; uint16_t hist[24]; int16_t yday; uint8_t lastHour; float mScreen, mRadio, mSleep, mTotal, hours; int64_t sleepAt, lastSync; float ppm; bool syncTry;
   uint32_t timerEnd, timerTotal, timerLeft; bool timerRun; int64_t swBase; uint32_t swMs; bool swRun; uint32_t laps[3], lapFrom; uint8_t lapCount; int32_t alarmDone; Trk trk[12]; uint8_t trkN; uint32_t trkNext; int8_t trkAlert; bool trkShown, imuOk; uint8_t bat; } rt;
@@ -26,13 +26,12 @@ struct Learned { uint16_t n; uint16_t us[132]; }; static Learned learned[5];
 
 static Ui u; static Cv canvas(&M5.Display); static Screen scr=S_FACE; static uint32_t lastTouch, lastDraw, scrT0; static uint32_t bootMs=0, tm_[4]; RTC_DATA_ATTR static uint32_t wakeMs=0; static bool coldBoot=false, dirty=true, dark=false, onUsb=false, displayOn=false;
 static const uint8_t LIGHT[4]={40,95,160,255}; static const uint8_t OFFS[3]={5,10,20};
-static const char* const LIGHT_T[4]={"20%","40%","70%","100%"}; static const char* const OFF_T[3]={"5 s","10 s","20 s"};  static const char* const TV_T[TV_BRANDS]={"Samsung","LG","Sony","Philips","Panasonic","Toshiba","Hisense"}; 
 
 static uint32_t nowS(){ return (uint32_t)time(nullptr); }
 static int64_t nowMs(){ timeval t; gettimeofday(&t,nullptr); return (int64_t)t.tv_sec*1000+t.tv_usec/1000; }
 static void cfgSave(){ Preferences p; p.begin("watch",false); p.putBytes("cfg",&cfg,sizeof cfg); p.end(); }
-static void cfgLoad(){ Preferences p; p.begin("watch",true); size_t n=p.getBytesLength("cfg"); if(n==sizeof cfg||n==CFG_V4||n==CFG_V2){ p.getBytes("cfg",&cfg,n); cfg.tz[47]=0; if(cfg.ver<2&&cfg.wrist) cfg.wrist=2; if(n==CFG_V2){ cfg.lang=1; cfg.region=1; cfg.locSet=1; strcpy(cfg.tz,"CET-1CEST,M3.5.0,M10.5.0/3"); } if(cfg.ver<4&&cfg.wrist==2) cfg.wrist=3; cfg.ver=5; cfg.theme%=THEME_COUNT; cfg.font%=fontCount(); cfg.bg%=BG_COUNT; if(cfg.motion>2) cfg.motion=1; cfg.nred=cfg.nred?1:0; cfg.lang=cfg.lang?1:0; if(cfg.tv>=TV_BRANDS) cfg.tv=0; if(cfg.wrist>3) cfg.wrist=3; } if(p.getBytesLength("ir")==sizeof learned) p.getBytes("ir",learned,sizeof learned); p.end(); for(auto& q:learned) if(q.n>132||!irValid(q.us,q.n)) q.n=0; }
-static void cfgApply(){ gLang=cfg.lang; gRegion=cfg.region; strlcpy(gTz,cfg.tz,sizeof gTz); setenv("TZ",cfg.tz,1); tzset(); u.h12=cfg.h12; }
+static void cfgLoad(){ Preferences p; p.begin("watch",true); size_t n=p.getBytesLength("cfg"); if(n==sizeof cfg||n==CFG_V4||n==CFG_V2){ p.getBytes("cfg",&cfg,n); cfg.tz[47]=0; if(cfg.ver<2&&cfg.wrist) cfg.wrist=2; if(n==CFG_V2){ cfg.lang=1; cfg.region=1; cfg.locSet=1; strcpy(cfg.tz,"CET-1CEST,M3.5.0,M10.5.0/3"); } if(cfg.ver<4&&cfg.wrist==2) cfg.wrist=3; if(cfg.ver<6) cfg.hide=0; cfg.ver=6; cfg.hide&=(1u<<(MENU_COUNT-1))-1; cfg.face%=FACE_COUNT; cfg.light&=3; cfg.off%=3; cfg.sound%=3; cfg.theme%=THEME_COUNT; cfg.font%=fontCount(); cfg.bg%=BG_COUNT; if(cfg.motion>2) cfg.motion=1; cfg.nred=cfg.nred?1:0; cfg.lang=cfg.lang?1:0; if(cfg.tv>=TV_BRANDS) cfg.tv=0; if(cfg.wrist>3) cfg.wrist=3; } if(p.getBytesLength("ir")==sizeof learned) p.getBytes("ir",learned,sizeof learned); p.end(); for(auto& q:learned) if(q.n>132||!irValid(q.us,q.n)) q.n=0; }
+static void cfgApply(){ gLang=cfg.lang; gRegion=cfg.region; strlcpy(gTz,cfg.tz,sizeof gTz); setenv("TZ",cfg.tz,1); tzset(); u.h12=cfg.h12; u.hide=cfg.hide; }
 RTC_DATA_ATTR static bool redPause=false;               // zelf een thema gekozen tijdens Nachtrood: pas morgennacht weer rood
 static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(!n) redPause=false; return n&&cfg.nred&&!redPause; }
 static void look(){ u.theme=redNow()?THEME_RED:cfg.theme; u.font=cfg.font; u.bg=cfg.bg; }
@@ -127,19 +126,33 @@ static void soundTick(){ static uint32_t sec=0; static float pk=0; static uint32
 
 // ---- Schermen --------------------------------------------------------------
 static uint8_t capN; static Learned cap; static bool follow; static uint32_t radioT0; static bool radioBusy;
-static void setVals(){ const char *on=TR("aan","on"),*off=TR("uit","off"); const char* wr[4]={off,TR("normaal","normal"),TR("gevoelig","sensitive"),"extra"}; const char* sn[3]={off,TR("zacht","soft"),TR("normaal","normal")};
-  look(); static const char* const M[2][3]={{"off","on","on charger"},{"uit","aan","aan de lader"}}; const char** v=u.setVal; v[0]=themeName(cfg.theme); v[1]=fontName(cfg.font); v[2]=bgName(cfg.bg); v[3]=M[gLang][cfg.motion]; v[4]=cfg.nred?(cfg.h12?TR("11–7 u","11pm–7am"):TR("23–7 u","23–7 h")):off; v+=SET_NEW;
-  v[0]=LIGHT_T[cfg.light]; v[1]=OFF_T[cfg.off]; v[2]=wr[cfg.wrist]; v[3]=cfg.rightArm?"180°":"0°"; v[4]=sn[cfg.sound]; v[5]=cfg.alarmOn?on:off; v[6]=cfg.trackers?"15 min":off; v[7]=cfg.sync?TR("1× dag","daily"):off; v[8]=cfg.night?(cfg.h12?TR("11–7 u","11pm–7am"):TR("23–7 u","23–7 h")):off; v[9]=TV_T[cfg.tv]; v[10]=cfg.h12?TR("12 uur","12 h"):TR("24 uur","24 h"); v[11]=TR("Nederlands","English"); v[12]="start";
-  u.trackOn=cfg.trackers; u.tvName=TV_T[cfg.tv]; u.learned=0; for(int i=0;i<5;i++) if(learned[i].n) u.learned|=1<<i; u.alarmOn=cfg.alarmOn; u.alarmH=cfg.alarmH; u.alarmM=cfg.alarmM; u.alarmDays=cfg.alarmDays; }
-static PairCfg pairCfg(){ PairCfg c={(bool)cfg.alarmOn,cfg.alarmH,cfg.alarmM,cfg.alarmDays,cfg.goal,cfg.lang,cfg.h12,cfg.region,cfg.locSet,cfg.lat,cfg.lon,""}; strlcpy(c.tz,cfg.tz,sizeof c.tz); return c; }
+static char webIp[16]; static uint32_t webT0; static enum : uint8_t { WEB_OFF, WEB_ON, WEB_FAIL } webSt;   // instellingenpagina via het eigen wifi-netwerk
+static void setVals(){ const char *on=TR("aan","on"),*off=TR("uit","off"),*night=cfg.h12?TR("11–7 u","11pm–7am"):TR("23–7 u","23–7 h"); const char** v=u.setVal; look();
+  const struct { uint8_t set,val; } opt[]={{SET_THEME,cfg.theme},{SET_FONT,cfg.font},{SET_BG,cfg.bg},{SET_MOTION,cfg.motion},{SET_LIGHT,cfg.light},{SET_OFF,cfg.off},{SET_WRIST,cfg.wrist},{SET_ROT,cfg.rightArm},{SET_SOUND,cfg.sound},{SET_CLOCK,cfg.h12},{SET_LANG,cfg.lang}}; for(auto& o:opt) v[o.set]=setOpt(o.set,o.val);
+  v[SET_NRED]=cfg.nred?night:off; v[SET_NIGHT]=cfg.night?night:off; v[SET_ALARM]=cfg.alarmOn?on:off; v[SET_TRACK]=cfg.trackers?"15 min":off; v[SET_SYNC]=cfg.sync?TR("1× dag","daily"):off; v[SET_TV]=tvBrand(cfg.tv); v[SET_WEB]=webSt==WEB_ON?webIp:webSt==WEB_FAIL?TR("geen wifi","no Wi-Fi"):off; v[SET_PAIR]="start";
+  u.trackOn=cfg.trackers; u.tvName=tvBrand(cfg.tv); u.learned=0; for(int i=0;i<5;i++) if(learned[i].n) u.learned|=1<<i; u.alarmOn=cfg.alarmOn; u.alarmH=cfg.alarmH; u.alarmM=cfg.alarmM; u.alarmDays=cfg.alarmDays; }
+// Velden die het horloge en de webpagina delen; alleen hier opsommen.
+#define PAIR_FIELDS(X) X(alarmOn) X(alarmH) X(alarmM) X(alarmDays) X(goal) X(lang) X(h12) X(region) X(locSet) X(lat) X(lon) X(light) X(off) X(wrist) X(rightArm) X(sound) X(trackers) X(sync) X(night) X(tv) X(face) X(theme) X(font) X(bg) X(motion) X(nred) X(hide)
+static PairCfg pairCfg(){ PairCfg c={};
+#define X(f) c.f=cfg.f;
+  PAIR_FIELDS(X)
+#undef X
+  strlcpy(c.tz,cfg.tz,sizeof c.tz); return c; }
 static void radioBill(){ if(radioBusy){ account((millis()-radioT0)/1000.f,95,rt.mRadio); radioBusy=false; } }
 static void radioStart(){ radioBill(); radioT0=millis(); radioBusy=true; }
+static void webStop(){ if(webSt==WEB_ON){ homeStop(); account((millis()-webT0)/1000.f,95,rt.mRadio); } webSt=WEB_OFF; }
+static void webToggle(){
+  if(webSt==WEB_ON){ webStop(); return; } strcpy(u.msg1,"Web"); strcpy(u.msg2,TR("verbinden met wifi…","connecting to Wi-Fi…")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0);
+  webT0=millis(); bool ok=homeStart(webIp); webSt=ok?WEB_ON:WEB_FAIL; if(!ok) account((millis()-webT0)/1000.f,95,rt.mRadio); lastTouch=millis(); }
 static void leave(){
   switch(scr){ case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); break; default: break; }
   radioBill(); u.busy=false; }
 static void go(Screen s){
-  if(!((scr==S_WIFI&&s==S_WDETAIL)||(scr==S_WDETAIL&&s==S_WIFI))) leave(); Screen from=scr; scr=s; dirty=true; lastTouch=scrT0=millis(); setVals();
+  if(!((scr==S_WIFI&&s==S_WDETAIL)||(scr==S_WDETAIL&&s==S_WIFI))) leave(); Screen from=scr; scr=s; dirty=true; lastTouch=scrT0=millis();
+  switch(s){ case S_WIFI: case S_WDETAIL: case S_GUARD: case S_CHAN: case S_BLE: case S_TRACK: case S_GTV: case S_PAIR: webStop(); break; default: if(webSt==WEB_FAIL) webSt=WEB_OFF; }   // deze schermen hebben de radio zelf nodig
+  setVals();
   switch(s){
+    case S_MENU: if(u.hide>>u.menu&1) u.menu=menuStep(u.hide,u.menu,1); break;
     case S_WIFI: if(from!=S_WDETAIL){ u.sel=0; u.netCount=0; u.busy=true; radioStart(); wifiScanStart(); } break;
     case S_CHAN: u.busy=true; u.chanBest=0; memset(u.chanLoad,0,13); memset(u.chanAps,0,13); radioStart(); chanStart(); break;
     case S_GTV: u.gtvState=255; u.gtvFlash=0; radioStart(); gtvStart(u); gtvTick(u); break;
@@ -156,11 +169,19 @@ static void go(Screen s){
 }
 static void alarmNow(const char* t){ go(S_ALARM); u.alarmText=t; }
 static void sendIr(){ bool ok; if(learned[u.fn].n){ ok=true; for(int i=0;i<3;i++){ if(i) delay(46); ok=irSendRaw(learned[u.fn].us,learned[u.fn].n)&&ok; } } else ok=irSendKey(cfg.tv,u.fn); u.irFlash=ok?6:0; }
+static void imuRedo(){ if(!rt.imuOk){ stepsUpdate(); rt.imuOk=imuSetup(cfg.wrist,cfg.rightArm); rt.stepRaw=0; } }
+static void pairApply(const PairCfg& c){                   // instellingen van de webpagina overnemen
+  bool turn=c.rightArm!=cfg.rightArm,imu=turn||c.wrist!=cfg.wrist,snd=c.sound!=cfg.sound; if(c.theme!=cfg.theme&&redNow()) redPause=true; if(c.nred!=cfg.nred) redPause=false;
+#define X(f) cfg.f=c.f;
+  PAIR_FIELDS(X)
+#undef X
+  strlcpy(cfg.tz,c.tz,sizeof cfg.tz); u.face=cfg.face; if(turn) M5.Display.setRotation(cfg.rightArm?3:1); if(imu) rt.imuOk=false; if(snd&&scr!=S_MEMO&&scr!=S_SOUND) beep(1800,60);   // niet door een opname heen
+ 
+  cfgApply(); imuRedo(); cfgSave(); setVals(); dirty=true; }
 static void setChange(){
   switch(u.setSel){ case 0: nextTheme(); break; case 1: cfg.font=(cfg.font+1)%fontCount(); break; case 2: cfg.bg=(cfg.bg+1)%BG_COUNT; break; case 3: cfg.motion=(cfg.motion+1)%3; break; case 4: cfg.nred^=1; redPause=false; break; }
-  switch(u.setSel-SET_NEW){ case 0: cfg.light=(cfg.light+1)%4; M5.Display.setBrightness(LIGHT[cfg.light]); break; case 1: cfg.off=(cfg.off+1)%3; break; case 2: cfg.wrist=(cfg.wrist+3)%4; rt.imuOk=false; break; case 3: cfg.rightArm^=1; M5.Display.setRotation(cfg.rightArm?3:1); rt.imuOk=false; break; case 4: cfg.sound=(cfg.sound+1)%3; beep(1800,60); break; case 5: cfg.alarmOn^=1; break; case 6: cfg.trackers^=1; break; case 7: cfg.sync^=1; break; case 8: cfg.night^=1; break; case 9: cfg.tv=(cfg.tv+1)%TV_BRANDS; irPower(true); irSendKey(cfg.tv,0); irPower(false); break; /* stuurt meteen aan/uit, zodat je merkt welk merk past */ case 10: cfg.h12^=1; break; case 11: cfg.lang^=1; break; case 12: go(S_PAIR); return; }
-  cfgApply();
-  if(!rt.imuOk){ stepsUpdate(); rt.imuOk=imuSetup(cfg.wrist,cfg.rightArm); rt.stepRaw=0; } cfgSave(); setVals(); }
+  switch(u.setSel-SET_NEW){ case 0: cfg.light=(cfg.light+1)%4; M5.Display.setBrightness(LIGHT[cfg.light]); break; case 1: cfg.off=(cfg.off+1)%3; break; case 2: cfg.wrist=(cfg.wrist+3)%4; rt.imuOk=false; break; case 3: cfg.rightArm^=1; M5.Display.setRotation(cfg.rightArm?3:1); rt.imuOk=false; break; case 4: cfg.sound=(cfg.sound+1)%3; beep(1800,60); break; case 5: cfg.alarmOn^=1; break; case 6: cfg.trackers^=1; break; case 7: cfg.sync^=1; break; case 8: cfg.night^=1; break; case 9: cfg.tv=(cfg.tv+1)%TV_BRANDS; irPower(true); irSendKey(cfg.tv,0); irPower(false); break; /* stuurt meteen aan/uit, zodat je merkt welk merk past */ case 10: cfg.h12^=1; break; case 11: cfg.lang^=1; break; case 12: webToggle(); setVals(); return; case 13: go(S_PAIR); return; }
+  cfgApply(); imuRedo(); cfgSave(); setVals(); }
 static uint32_t swNow(){ return rt.swMs+(rt.swRun?(uint32_t)(nowMs()-rt.swBase):0); }
 static void lapAdd(){ uint32_t m=swNow(); rt.laps[2]=rt.laps[1]; rt.laps[1]=rt.laps[0]; rt.laps[0]=m-rt.lapFrom; rt.lapFrom=m; if(rt.lapCount<99) rt.lapCount++; }
 static void timerUi(){ if(!rt.timerTotal){ rt.timerTotal=rt.timerLeft=300; } u.timerTotal=rt.timerTotal; u.timerRun=rt.timerRun; uint32_t t=nowS(); u.timerLeft=rt.timerRun?(rt.timerEnd>t?rt.timerEnd-t:0):rt.timerLeft; }
@@ -170,7 +191,7 @@ static void key(int k,bool lng){
   if(scr==S_ALARM){ M5.Speaker.stop(); go(S_FACE); return; } if(k==2&&lng){ if(scr==S_FACE){ cfg.font=(cfg.font+1)%fontCount(); cfgSave(); look(); } else go(S_FACE); return; }
   switch(scr){
     case S_FACE: if(k==1&&lng){ nextTheme(); cfgSave(); look(); } else if(k==1) go(S_MENU); else { cfg.face=(cfg.face+1)%FACE_COUNT; u.face=cfg.face; cfgSave(); } break;
-    case S_MENU: if(k==2) u.menu=(u.menu+1)%MENU_COUNT; else { static const Screen m[]={S_WIFI,S_GUARD,S_CHAN,S_BLE,S_TRACK,S_GTV,S_REMOTE,S_SOUND,S_MEMO,S_STEPS,S_STOPW,S_TIMER,S_BATT,S_SETTINGS}; go(m[u.menu]); } break;
+    case S_MENU: if(k==2) u.menu=menuStep(u.hide,u.menu,1); else { static const Screen m[]={S_WIFI,S_GUARD,S_CHAN,S_BLE,S_TRACK,S_GTV,S_REMOTE,S_SOUND,S_MEMO,S_STEPS,S_STOPW,S_TIMER,S_BATT,S_SETTINGS}; go(m[u.menu]); } break;
     case S_WIFI: if(k==2) go(S_MENU); else if(u.netCount){ if(lng) go(S_WDETAIL); else u.sel=(u.sel+1)%u.netCount; } break;
     case S_WDETAIL: if(k==2) go(S_WIFI); break;
     case S_CHAN: if(k==2) go(S_MENU); else go(S_CHAN); break;
@@ -203,11 +224,12 @@ static void tick(){
     case S_SOUND: soundTick(); break; case S_MEMO: memoTick(); break;
     case S_STOPW: u.swMs=swNow(); u.swRun=rt.swRun; memcpy(u.laps,rt.laps,sizeof u.laps); u.lapCount=rt.lapCount; if(rt.swRun) dirty=true; break;
     case S_TIMER: timerUi(); if(h) dirty=true; break;
-    case S_PAIR: { PairCfg c=pairCfg(); bool ch=false; uint8_t old=u.pairState; bool more=pairTick(u,c,ch); if(ch){ cfg.alarmOn=c.alarmOn; cfg.alarmH=c.h; cfg.alarmM=c.m; cfg.alarmDays=c.days; cfg.goal=c.goal; cfg.lang=c.lang; cfg.h12=c.h12; cfg.region=c.region; cfg.locSet=c.locSet; cfg.lat=c.lat; cfg.lon=c.lon; strlcpy(cfg.tz,c.tz,sizeof cfg.tz); cfgSave(); cfgApply(); setVals(); dirty=true; } if(u.pairState==3&&old!=3){ rt.lastSync=nowMs(); beep(2000,80); } if(old!=u.pairState||h) dirty=true; if(!more) go(S_FACE); } break;
+    case S_PAIR: { PairCfg c=pairCfg(); bool ch=false; uint8_t old=u.pairState; bool more=pairTick(u,c,ch); if(ch) pairApply(c); if(u.pairState==3&&old!=3){ rt.lastSync=nowMs(); beep(2000,80); } if(old!=u.pairState||h) dirty=true; if(!more) go(S_FACE); } break;
     case S_ALARM: if(t-beepT>1000){ beepT=t; if(cfg.sound){ spk(); M5.Speaker.tone(2200,120); delay(170); M5.Speaker.tone(2700,160); } dirty=true; } if(t-scrT0>60000) go(S_FACE); break;
     case S_FACE: if(moving()&&uiAnimated(u)&&t-lastDraw>=80) dirty=true; [[fallthrough]];
     default: if(t-lastDraw>=1000||(scr==S_FACE&&u.now.tm_sec!=(int)(nowS()%60))) dirty=true; break; }
 }
+static void webTick(){ if(webSt!=WEB_ON) return; PairCfg c=pairCfg(); bool ch=false; bool more=homeTick(webIp,c,ch); if(ch) pairApply(c); if(!more){ webStop(); setVals(); lastTouch=millis(); dirty=true; } }
 static void checkDue(){
   uint32_t t=nowS(); if(rt.timerRun&&t>=rt.timerEnd){ rt.timerRun=false; rt.timerLeft=rt.timerTotal; alarmNow(TR("Timer klaar","Timer done")); return; } int64_t a=nextAlarm(); if(a&&a<=t){ rt.alarmDone=a; alarmNow(TR("Wekker","Alarm")); }
 }
@@ -259,11 +281,11 @@ void loop(){
   static uint32_t awake=0; static bool armed=false; M5.update(); uint32_t t=millis(); if(!awake) awake=t;
   if(!armed){ if(!M5.BtnA.isPressed()&&!M5.BtnB.isPressed()) armed=true; }           // de knop die het horloge wekte telt niet mee
   else { if(M5.BtnA.wasClicked()) key(1,false); if(M5.BtnA.wasHold()) key(1,true); if(M5.BtnB.wasClicked()) key(2,false); if(M5.BtnB.wasHold()) key(2,true); }
-  usbCmd(); refresh(); if(scr!=S_ALARM&&u.memoState!=1) checkDue(); tick();
+  usbCmd(); refresh(); if(scr!=S_ALARM&&u.memoState!=1) checkDue(); webTick(); tick();
   if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(scr==S_FACE&&moving()&&uiAnimated(u)?8:0),rt.mScreen); awake=t; }
   if(dirty&&!dark){ dirty=false; lastDraw=t; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0; uiDraw(canvas,scr,u); uint32_t d=millis(); canvas.pushSprite(0,0); drawMs=d-t; pushMs=millis()-d; frames++; }
   if(!onUsb&&u.bat<2&&scr!=S_PAIR&&!usbNow()){ deepSleep(); }
-  t=millis(); uint32_t idle=t-lastTouch,lim=OFFS[cfg.off]*1000; bool stay=(coldBoot&&t<45000&&scr==S_FACE)||scr==S_PAIR||scr==S_ALARM||u.busy||(scr==S_MEMO&&u.memoState);
+  t=millis(); uint32_t idle=t-lastTouch,lim=OFFS[cfg.off]*1000; bool stay=(coldBoot&&t<45000&&scr==S_FACE)||scr==S_PAIR||scr==S_ALARM||webSt==WEB_ON||u.busy||(scr==S_MEMO&&u.memoState);
   if(scr!=S_FACE) lim=20000; if(scr==S_SOUND||scr==S_CHAN||(scr==S_TRACK&&follow)||(scr==S_GTV&&u.gtvState==0)) lim=120000; if(scr==S_GTV&&u.gtvState==2) lim=45000;
   if(!stay&&idle>lim){
     if(scr==S_GUARD){ if(!dark&&idle>30000){ dark=true; M5.Display.setBrightness(0); } }     // wacht loopt door met scherm uit

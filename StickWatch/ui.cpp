@@ -34,9 +34,17 @@ const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[2][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden"}}; return n[gLang][i%FACE_COUNT]; }
 static const char* const MENU_T[2][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Infrared","Sound","Memo","Steps","Stopwatch","Timer","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Infrarood","Geluid","Memo","Stappen","Stopwatch","Timer","Batterij","Instellingen"}};
-static const char* const SET_T[2][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Language","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijd sync","Nachtrust","Tv-merk","Klok","Taal","Wifi koppelen"}};
+static const char* const SET_T[2][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Language","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijd sync","Nachtrust","Tv-merk","Klok","Taal","Web","Wifi koppelen"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
+const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
+const char* setName(int i){ return SET_NAMES[i%SET_COUNT]; }
+int menuStep(uint16_t hide,int from,int dir){ int i=from; do i=(i+dir+MENU_COUNT)%MENU_COUNT; while(i!=MENU_COUNT-1&&(hide>>i&1)); return i; }
+const char* setOpt(int set,int v){                        // de tekst bij stand v van een instelling met meer dan aan/uit
+  static const char* const MOT[2][3]={{"off","on","on charger"},{"uit","aan","aan de lader"}}; static const char* const LI[4]={"20%","40%","70%","100%"}; static const char* const OF[3]={"5 s","10 s","20 s"};
+  static const char* const WR[2][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"}}; static const char* const SN[2][3]={{"off","soft","normal"},{"uit","zacht","normaal"}};
+  switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
+    case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: return v?"180°":"0°"; case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h"):TR("24 uur","24 h"); case SET_LANG: return v?"Nederlands":"English"; default: return ""; } }
 static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,3,3,3,4,4};
 static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_REMOTE,I_EAR,I_MIC,I_SHOE,I_SW,I_TIMER,I_BAT,I_SET};
 static const char* const DAY_T[2][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"}};
@@ -175,7 +183,7 @@ static void horizon(Cv& c,const Ui& u){
   bool nextSet=t<u.sunsetMin&&t>=u.sunriseMin; int v=(nextSet||(mode==1&&abs(ds)<50))?u.sunsetMin:u.sunriseMin; v=(v+1440)%1440; sprintf(b,"%s %d:%02d",nextSet||v==(u.sunsetMin+1440)%1440?TR("Zon onder","Sunset"):TR("Zon op","Sunrise"),H12(u,v/60),v%60); T(c,9,130,b,F18,0xFFE0A0); batTxt(b,u); T(c,231,130,b,F20,batCol(u,0xFFFFFF),R_);
 }
 static void menu(Cv& c,const Ui& u){ int i=u.menu; c.fillScreen(K(c,th->m[MENU_COL[i]])); I(c,9,32,(Ico)MENU_ICO[i],IC70,INK);
-  T(c,92,30,MENU_NAMES[(i+MENU_COUNT-1)%MENU_COUNT],F20,INK); T(c,W(c,MENU_NAMES[i],M36)>126?83:92,79,MENU_NAMES[i],M36,INK); T(c,92,121,MENU_NAMES[(i+1)%MENU_COUNT],F20,INK);
+  T(c,92,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,INK); T(c,W(c,MENU_NAMES[i],M36)>126?83:92,79,MENU_NAMES[i],M36,INK); T(c,92,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,INK);
   seg(c,222,28,228,22,1.2f,INK); seg(c,228,22,234,28,1.2f,INK); seg(c,222,111,228,117,1.2f,INK); seg(c,228,117,234,111,1.2f,INK); }
 
 static const char* const AUTH_T[2][8]={{"open","WEP","WPA","WPA2","WPA2/3","WPA3","enterprise","unknown"},{"open","WEP","WPA","WPA2","WPA2/3","WPA3","bedrijf","onbekend"}};

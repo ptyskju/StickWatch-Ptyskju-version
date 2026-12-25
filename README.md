@@ -6,25 +6,56 @@ A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Nine watc
 
 [Nederlandse uitleg](README.nl.md)
 
+This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch).
+
 ![The nine watch faces](docs/img/faces.gif)
 
 ## Install
 
-Open **https://badwordz.github.io/StickWatch/** in Chrome or Edge on a computer and press Install.
-
-You can also find StickWatch on [M5Burner](https://burner.m5stack.com/firmwares?keyword=StickWatch). Updating that way resets your settings, the web page above keeps them.
+Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
 If the StickS3 isn't found, hold the reset button on the side for about 2 seconds until the green LED blinks. It is then in download mode. If the screen stays black after installing, press the power button once.
 
+## Builds and releases
+
+The [Firmware workflow](https://github.com/ptyskju/StickWatch-Ptyskju-version/actions/workflows/firmware.yml) compiles the sketch and publishes the install page above. It runs on every push to `main`, which includes merged pull requests. To run it by hand, open the workflow and press **Run workflow**. A run from another branch only builds; it doesn't publish.
+
+One-time setup:
+
+1. **Actions** tab: enable workflows. GitHub turns them off on forks.
+2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
+
+Each run also has a `stickwatch-firmware` download with the four .bin files. To flash them yourself (`pip install esptool`), with the stick already running StickWatch and keeping its settings:
+
+```
+esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
+```
+
+On a stick with other firmware:
+
+```
+esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch.bin
+```
+
 ## First start
 
 1. The watch shows a QR code. Scan it with your phone to join the watch's own Wi-Fi.
 2. Pick your network on the page that opens and enter the password.
-3. The watch sets the time. It takes the time zone, 12 or 24 hour clock and language from your phone.
+3. The watch sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
 
-On the same page you can set the alarm, your step goal and your location for the Horizon face.
+## Settings in your browser
+On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
+
+- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise and sunset. Changes are saved and applied right away.
+- Under **Menu** you can turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Hiding Trackers doesn't stop the background scan, that is the separate Trackers switch under System.
+- The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
+
+**Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The row shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
+
+- It turns itself off 5 minutes after you last opened the page or changed something, and when you open a function that needs the radio, such as Wi-Fi scan. The watch stays awake while it is on, which costs battery.
+- There is no password: while it is on, anyone on your Wi-Fi can change the watch's settings. Your Wi-Fi networks and passwords can't be seen or changed there.
 
 ## What it does
 
