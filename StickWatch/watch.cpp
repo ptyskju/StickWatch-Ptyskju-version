@@ -328,6 +328,10 @@ static void background(){                                // gewekt door de klok:
   if(cfg.trackers&&!nightNow()&&!low&&t+1>=rt.trkNext){ rt.trkNext=t+900; uint32_t m=millis(); bleStart(6000,false); while(bleBusy()&&millis()-m<8000) delay(50); trkMerge(); bleStop(); account((millis()-m)/1000.f,85,rt.mRadio); if(rt.trkAlert>=0&&!rt.trkShown) return; }
   account(millis()/1000.f,30,rt.mScreen); deepSleep();
 }
+// Opstartscherm, alleen na aanzetten of herstart; wekken uit de slaap gaat zonder. Zonder dit bleef het scherm zwart tot de sensor klaar was, of bij het eerste gebruik tot de netwerken gezocht waren.
+static void boot(float p,const char* s){ u.boot=p; strlcpy(u.msg2,s,sizeof u.msg2); uiDraw(canvas,S_BOOT,u); canvas.pushSprite(0,0); if(M5.Display.getBrightness()!=LIGHT[cfg.light]) M5.Display.setBrightness(LIGHT[cfg.light]); }
+static void bootSync(int step,float part){
+  if(step==SYNC_SCAN) boot(.4f,TR("wifi zoeken…","looking for Wi-Fi…")); else if(step==SYNC_CONN) boot(.6f+.2f*part,TR("verbinden…","connecting…")); else boot(.8f+.2f*part,TR("tijd gelijkzetten…","setting the time…")); }
 void setup(){
   esp_sleep_wakeup_cause_t why=esp_sleep_get_wakeup_cause(); for(int p:{PIN_KEY1,PIN_KEY2,PIN_IRQ}){ rtc_gpio_deinit((gpio_num_t)p); } pinMode(PIN_KEY1,INPUT_PULLUP); pinMode(PIN_KEY2,INPUT_PULLUP); pinMode(PIN_IRQ,INPUT_PULLUP); cfgLoad(); cfgApply();
   bool cold=rt.magic!=MAGIC||why==ESP_SLEEP_WAKEUP_UNDEFINED; bootWhy=why; bootCold=cold; if(!cold){ i2cStart(); wakeLog(why); drift(); if(why==ESP_SLEEP_WAKEUP_TIMER) background(); }
@@ -335,14 +339,14 @@ void setup(){
   tm_[0]=millis(); i2cStart(); pm1Wake(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
   auto c=M5.config(); c.internal_imu=false; c.pmic_button=false;   /* anders wist M5Unified de klik voordat wij hem zien */
   c.output_power=false; c.clear_display=false; c.led_brightness=0; c.fallback_board=m5::board_t::board_M5StickS3; M5.begin(c); tm_[2]=millis(); displayOn=true; M5.Display.setBrightness(0); M5.Display.setRotation(cfg.rightArm?3:1); M5.BtnA.setHoldThresh(500); M5.BtnB.setHoldThresh(500);
-  canvas.setColorDepth(16); canvas.createSprite(240,135); uiInit(); pm1Setup(); keysPower(); knownLoad(); tm_[3]=millis();
+  canvas.setColorDepth(16); canvas.createSprite(240,135); uiInit(); if(cold) boot(.1f,TR("opstarten…","starting…")); pm1Setup(); keysPower(); knownLoad(); tm_[3]=millis();
   coldBoot=cold;
   if(cold){ memset(&rt,0,sizeof rt); rt.magic=MAGIC; rt.yday=-1; rt.trkAlert=-1; Preferences p; p.begin("watch",true); uint32_t t=p.getUInt("t",0); 
     struct tm b={}; char mo[4]; int d,y,h,m,s; sscanf(__DATE__,"%3s %d %d",mo,&d,&y); sscanf(__TIME__,"%d:%d:%d",&h,&m,&s); static const char* MM="JanFebMarAprMayJunJulAugSepOctNovDec"; b.tm_mon=(strstr(MM,mo)-MM)/3; b.tm_mday=d; b.tm_year=y-1900; b.tm_hour=h; b.tm_min=m; b.tm_sec=s; b.tm_isdst=-1; uint32_t bt=mktime(&b)+25; uint32_t now=nowS(); uint32_t best=max(now>1767225600?now:0,max(t,bt)); if(best!=now){ timeval v={(time_t)best,0}; settimeofday(&v,nullptr); }
     time_t tt=best; tm l; localtime_r(&tt,&l); if(p.getShort("yd",-1)==l.tm_yday){ rt.steps=stSaved=p.getUInt("st",0); rt.yday=l.tm_yday; } else stSaved=0; p.end(); { Preferences q; q.begin("diag",false); q.putUInt("n",q.getUInt("n",0)+1); String h=q.getString("h",""); h+=String(best)+":"+String((int)esp_reset_reason())+" "; if(h.length()>300) h=h.substring(h.length()-300); q.putString("h",h); q.end(); }
     rt.lastHour=l.tm_hour; rt.imuOk=imuSetup(cfg.wrist,cfg.rightArm); }
   u.face=cfg.face; setVals(); refresh(); lastTouch=millis();
-  if(cold&&knownCount){ strcpy(u.msg1,SW_NAME); strcpy(u.msg2,TR("tijd gelijkzetten…","setting the time…")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0); M5.Display.setBrightness(LIGHT[cfg.light]); doSync(); refresh(); }
+  if(cold&&knownCount){ syncStep=bootSync; if(doSync()) boot(1,TR("klaar","ready")); syncStep=nullptr; refresh(); }
   else if(cold) go(S_PAIR);
   if(rt.trkAlert>=0&&!rt.trkShown&&why==ESP_SLEEP_WAKEUP_TIMER){ rt.trkShown=true; go(S_TRACK); beep(2400,200); }
   if(cold) pomoLoad(); if(rt.pomo.run&&rt.pomoShow&&scr==S_FACE) go(S_POMO); rt.pomoShow=false;

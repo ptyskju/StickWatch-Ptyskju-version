@@ -12,7 +12,7 @@
 extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define TR(nl,en) (gLang?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.2.1"
+#define SW_VERSION "1.2.2"
 // Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -23,7 +23,7 @@ extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define SW_BUILD (SW_GTV&&SW_CAST?"":SW_GTV?" · Google TV":SW_CAST?" · Chromecast":"")
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
-                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE };
+                        S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
 enum { MENU_COUNT = 17, SET_NEW = 5, SET_COUNT = 16 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
@@ -73,7 +73,7 @@ struct Ui {
   uint8_t keys, setSel; const char* setVal[SET_COUNT];
   // koppelen
   char apSsid[24], apPass[16], qr[80]; uint8_t pairState; char pairNet[33]; uint16_t pairLeft; // 0 qr 1 telefoon verbonden 2 testen 3 gelukt 4 mislukt
-  char msg1[40], msg2[48];
+  char msg1[40], msg2[48]; float boot;                                         // boot: balk op het opstartscherm, 0 t/m 1
   int sunsetMin, sunriseMin;
 };
 typedef lgfx::LGFX_Sprite Cv;
