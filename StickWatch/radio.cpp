@@ -153,7 +153,7 @@ static const Fld FLD[]={
   {"light",&PairCfg::light,4,SET_LIGHT,1,false}, {"off",&PairCfg::off,3,SET_OFF,1,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,1,false}, {"rightArm",&PairCfg::rightArm,2,SET_ROT,1,false}, {"night",&PairCfg::night,2,SET_NIGHT,1,true},
   {"sound",&PairCfg::sound,3,SET_SOUND,2,false}, {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,2,true},
   {"trackers",&PairCfg::trackers,2,SET_TRACK,3,true}, {"sync",&PairCfg::sync,2,SET_SYNC,3,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,3,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,3,false}, {"lang",&PairCfg::lang,2,SET_LANG,3,false},
-  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,5,false} };
+  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,5,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,5,false} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
 static const char* fldOpt(const Fld& f,int v){ return f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }
@@ -167,13 +167,14 @@ static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key)
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(3584); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(4096); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
   char b[80]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="]}";
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
   PairCfg c=pc; long v; int got=0; bool ok=true;
   for(auto& f:FLD) if(web->hasArg(f.key)){ got++; if(num(f.key,0,fldN(f)-1,v)) c.*f.f=v; else ok=false; }
+  if(c.hold&&MENU_MISSING>>(c.hold-1)&1) ok=false;          // die app zit niet in deze versie
   if(web->hasArg("t")){ got++; ok=clock_(c)&&ok; }
   if(web->hasArg("d")){ got++; if(num("d",1,127,v)) c.alarmDays=v; else ok=false; }
   if(web->hasArg("goal")){ got++; if(num("goal",1000,50000,v)) c.goal=v; else ok=false; }
