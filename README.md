@@ -2,13 +2,13 @@
 
 # StickWatch Ptyskju version
 
-A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Nine watch faces, eight colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English and Dutch.
+A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English and Dutch.
 
 [Nederlandse uitleg](README.nl.md)
 
 This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch).
 
-![The nine watch faces](docs/img/faces.gif)
+![The eleven watch faces](docs/img/faces.gif)
 
 ## Changes from main project
 
@@ -21,6 +21,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
+| **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
 | **Firmware builds** | Built by hand | Built by GitHub Actions, which also publishes the install page |
 
 ## Install
@@ -74,8 +75,8 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 
 | | |
 |---|---|
-| **Watch faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset and Words |
-| **Themes and digits** | Eight colour themes and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
+| **Watch faces** | Rev counter, Block, Analog, Nixie, Horizon (follows the real sunrise and sunset), Digital, Rings, Sunset, Words, and two in the style of the LCARS panels from Star Trek: Twin console and Systems |
+| **Themes and digits** | Nine colour themes, LCARS among them, and eight digit styles. Red at night switches to a dim red theme from 11 pm to 7 am |
 | **Moving backgrounds** | Stars, Waves, Snow, Code rain and Aurora on four of the faces. Sunset and Horizon move by themselves |
 | **Wi-Fi scan** | Nearby networks and how well each is secured, including protection against fake deauth frames (PMF) |
 | **Wi-Fi guard** | Listens for deauth floods and warns you |
@@ -90,7 +91,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 
 ![Moving backgrounds](docs/img/motion.gif)
 
-![Eight colour themes](docs/img/themes.png)
+![Nine colour themes](docs/img/themes.png)
 
 ![Eight digit styles](docs/img/digits.png)
 
@@ -184,7 +185,7 @@ While the watch is awake in `ptyskju-variation`, holding never enters download m
 - **Steps** are counted from about 8 steps in a row, also while the watch sleeps.
 - **Infrared:** point the side with the IR LED at the TV. Changing the TV brand in Settings sends that brand's power code right away, so you can see whether it matches.
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.
-- **Themes** colour seven of the nine faces and the menu. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings and Sunset.
+- **Themes** colour nine of the eleven faces and the menu. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
 - **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.

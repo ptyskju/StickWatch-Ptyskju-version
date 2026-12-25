@@ -18,7 +18,8 @@ static const Theme THEMES[THEME_COUNT]={
  {"Vuur","Fire",0x150805,0xFFF1E3,0xBF9C8B,0xFF7A1A,0xFFC93C,0xFFC93C,0x220C04,0xC22F0B,0xFFF1E3,0x56170A,{0xFFB36B,0xFF9A8A,0xFF8FA3,0xFFC93C,0xDCC9BE}},
  {"Papier","Paper",0xF1EDE2,0x1A1C1E,0x676B6C,0xCF2E3A,0x1F5FBF,0xFFFFFF,0x1A1C1E,0xCF2E3A,0xFFFFFF,0xE4DECB,{0x9CC7EE,0xC5B6F0,0xF2AFC6,0xF0C94A,0xCFD3D2}},
  {"Nachtrood","Night red",0x000000,0xFF4A3A,0x9C2A20,0xFF4A3A,0xC2362A,0x8E1D14,0x000000,0x1C0504,0xFF4A3A,0x1A0403,{0xB8352A,0xB8352A,0xB8352A,0xB8352A,0xB8352A}},
- {"Zwart-wit","Mono",0x000000,0xFFFFFF,0x9B9B9B,0xFFFFFF,0xBDBDBD,0xFFFFFF,0x000000,0x262626,0xFFFFFF,0x141414,{0xE8E8E8,0xD6D6D6,0xC4C4C4,0xF4F4F4,0xCCCCCC}}};
+ {"Zwart-wit","Mono",0x000000,0xFFFFFF,0x9B9B9B,0xFFFFFF,0xBDBDBD,0xFFFFFF,0x000000,0x262626,0xFFFFFF,0x141414,{0xE8E8E8,0xD6D6D6,0xC4C4C4,0xF4F4F4,0xCCCCCC}},
+ {"LCARS","LCARS",0x000000,0xFFF3E0,0xB8A08C,0xE8674A,0xFFB65C,0xFF9A2E,0x000000,0x9A5B8F,0xFFFFFF,0x1E1830,{0x99B4FF,0xCC99CC,0xFFBF99,0xFF9A2E,0xDDCCBB}}};
 static const Theme* th=&THEMES[0]; static uint8_t zf=0;
 #define CBLU (th->m[0])
 #define LIL (th->m[1])
@@ -32,7 +33,7 @@ enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE
 uint8_t gLang=0;
 const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
-const char* faceName(int i){ static const char* const n[2][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden"}}; return n[gLang][i%FACE_COUNT]; }
+const char* faceName(int i){ static const char* const n[2][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"}}; return n[gLang][i%FACE_COUNT]; }
 static const char* const MENU_T[2][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Infrared","Sound","Memo","Steps","Stopwatch","Timer","Pomodoro","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Infrarood","Geluid","Memo","Stappen","Stopwatch","Timer","Pomodoro","Batterij","Instellingen"}};
 static const char* const SET_T[2][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Language","Buttons","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijd sync","Nachtrust","Tv-merk","Klok","Taal","Knoppen","Web","Wifi koppelen"}};
 #define MENU_NAMES MENU_T[gLang]
@@ -163,6 +164,27 @@ static void woord(Cv& c,const Ui& u){ backdrop(c,u); static const char* const NL
   if(b[0]){ T(c,12,35,a,M36,th->fg); T(c,12,69,b,M36,th->mut); T(c,12,103,l3,M36,th->a1); } else { T(c,12,54,a,M36,th->mut); T(c,12,92,l3,M36,th->a1); }
   if(u.timeOk) for(int i=0;i<4;i++) c.fillSmoothCircle(226,24+i*20,5,K(c,i<rest?th->a2:mix(th->bg,th->fg,16)));
   char d[16]; date(d,u); T(c,12,130,d,F18,th->mut); batTxt(d,u); T(c,232,130,d,F18,batCol(u,th->mut),R_); }
+// Hoekstuk voor de LCARS-platen: een kolom links met een balk bovenaan, of onderaan als onder waar is. ro en ri zijn de ronding buiten en binnen.
+static void elbow(Cv& c,int x,int y,int w,int h,int col,int balk,int ro,int ri,bool onder,uint32_t v){ int by=onder?y+h-balk:y,iy=onder?by-ri:y+balk,oy=onder?y+h-ro:y;
+  R(c,x,y,col,h,v); R(c,x,by,w,balk,v); R(c,x+col,iy,ri,ri,v); R(c,x,oy,ro,ro,th->bg);
+  c.setClipRect(x,oy,ro,ro); c.fillSmoothRoundRect(x,onder?y+h-2*ro:y,2*ro,2*ro,ro,K(c,v)); c.setClipRect(x+col,iy,ri,ri); c.fillSmoothRoundRect(x+col,onder?by-2*ri:iy,2*ri,2*ri,ri,K(c,th->bg)); c.clearClipRect(); }
+static void pil(Cv& c,int x,int y,int w,int h,int r,bool rechts,uint32_t v){ c.fillSmoothRoundRect(x,y,w,h,r,K(c,v)); R(c,rechts?x:x+w-r,y,r,h,v); }   // blok met een ronde kant
+// Twee panelen: boven de tijd, onder drie waarden met hun titel op de balk. Altijd dezelfde lettermaat, want de grootste past alleen bij smalle tijden.
+static void console_(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m;
+  R(c,0,0,40,24,k[0]); elbow(c,0,27,113,55,40,9,20,10,true,k[1]); R(c,116,73,60,9,k[3]); R(c,179,73,14,9,th->a1); pil(c,196,73,44,9,4,true,k[1]);
+  elbow(c,0,85,50,24,40,16,20,8,false,th->a1); R(c,0,112,40,23,batCol(u,k[3])); R(c,53,85,60,17,k[3]); R(c,116,85,60,17,k[0]); pil(c,179,85,61,17,8,true,k[2]);
+  if(u.timeOk){ T(c,35,18,DAY[u.now.tm_wday%7],F18,ink,R_); sprintf(b,"%d",u.now.tm_mday); T(c,35,65,b,D23,ink,R_); } sprintf(b,"%02d",u.now.tm_sec); T(c,35,103,b,F18,ink,R_); batTxt(b,u); T(c,u.bat>99?37:35,130,b,F18,ink,R_);
+  hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,141,36+(ZH[zf][1]+1)/2,b,Zm(),th->fg,C_);
+  int l=u.now.tm_hour*60+u.now.tm_min; bool set=l>=u.sunriseMin&&l<u.sunsetMin; int v=((set?u.sunsetMin:u.sunriseMin)+1440)%1440;
+  T(c,57,98,TR("Stappen","Steps"),F16,ink); T(c,118,98,set?TR("Zon onder","Sunset"):TR("Zon op","Sunrise"),F16,ink); T(c,183,98,TR("Wekker","Alarm"),F16,ink);
+  thou(b,u.steps); T(c,56,127,b,W(c,b,F25)>58?F20:F25,th->a2); sprintf(b,"%d:%02d",H12(u,v/60),v%60); T(c,119,127,b,F25,th->fg); if(u.alarmOn) sprintf(b,"%d:%02d",H12(u,u.alarmH),u.alarmM); else strcpy(b,TR("uit","off")); T(c,182,127,b,F25,u.alarmOn?th->fg:th->mut); }
+// Uren boven minuten, met vier meters ernaast.
+static void systeem(Cv& c,const Ui& u){ c.fillScreen(K(c,th->bg)); char b[16],h[4],m[4]; const uint32_t ink=th->ia; const uint32_t* k=th->m; int zi=zf==2?2:1; Fnt& f=zf==2?Zx():Zm();   // alleen bij Pixel past de maat erboven
+  hhmm(h,m,u); T(c,44,33+(ZH[zf][zi]+1)/2,h,f,th->fg,C_); T(c,44,101+(ZH[zf][zi]+1)/2,m,f,th->a2,C_); R(c,91,0,6,40,k[1]); R(c,91,43,6,60,k[3]); R(c,91,106,6,29,th->a1);
+  const char* n[4]={TR("Stappen","Steps"),TR("Accu","Battery"),TR("Dag","Day"),"Sec"}; const uint32_t col[4]={k[3],batCol(u,k[0]),k[1],th->a1}; const float p[4]={u.goal?(float)u.steps/u.goal:0,u.bat/100.f,(u.now.tm_hour*60+u.now.tm_min)/1440.f,u.now.tm_sec/59.f};
+  for(int i=0;i<4;i++){ int y=i*28,on=(int)(p[i]*8+.5f); pil(c,101,y,50,24,12,false,col[i]); T(c,149,y+18,n[i],F16,ink,R_); for(int j=0;j<8;j++) R(c,154+j*5,y,4,24,j<on?col[i]:mix(th->bg,col[i],22));
+    if(!i) thou(b,u.steps); else if(i==3) sprintf(b,"%02d",u.now.tm_sec); else sprintf(b,"%d%%",i==1?u.bat:(int)(p[i]*100)); T(c,238,y+19,b,W(c,b,F20)>43?F16:F20,th->fg,R_); }
+  c.fillSmoothRoundRect(101,113,139,22,11,K(c,mix(th->bg,k[1],30))); date(b,u); T(c,170,130,b,F18,th->fg,C_); }
 static void nixie(Cv& c,const Ui& u){
   c.fillScreen(K(c,0x120C09)); int nh=H12(u,u.now.tm_hour); int d[4]={nh/10,nh%10,u.now.tm_min/10,u.now.tm_min%10}; const int x[4]={5,59,130,184}; char b[16];
   c.setSwapBytes(true); for(int i=0;i<4;i++) c.pushImage(x[i],4,NIXIE_W,NIXIE_H,(const uint16_t*)nixie_data[u.timeOk?d[i]:0]); c.setSwapBytes(false);
@@ -271,7 +293,7 @@ static void alarm_(Cv& c,const Ui& u){ char h[4],m[4],b[16]; c.fillScreen(K(c,YE
 void uiDraw(Cv& c,Screen s,const Ui& u){
   th=&THEMES[u.theme%THEME_COUNT]; zf=u.font%ZCOUNT;
   switch(s){
-    case S_FACE: switch(u.face){ case FACE_BLOK: blok(c,u); break; case FACE_ANALOOG: analoog(c,u); break; case FACE_NIXIE: nixie(c,u); break; case FACE_HORIZON: horizon(c,u); break; case FACE_DIGI: digi(c,u); break; case FACE_RINGEN: ringen(c,u); break; case FACE_RETRO: retro(c,u); break; case FACE_WOORD: woord(c,u); break; default: toeren(c,u);} break;
+    case S_FACE: switch(u.face){ case FACE_BLOK: blok(c,u); break; case FACE_ANALOOG: analoog(c,u); break; case FACE_NIXIE: nixie(c,u); break; case FACE_HORIZON: horizon(c,u); break; case FACE_DIGI: digi(c,u); break; case FACE_RINGEN: ringen(c,u); break; case FACE_RETRO: retro(c,u); break; case FACE_WOORD: woord(c,u); break; case FACE_CONSOLE: console_(c,u); break; case FACE_SYSTEEM: systeem(c,u); break; default: toeren(c,u);} break;
     case S_MENU: menu(c,u); break; case S_WIFI: wifi(c,u); break; case S_WDETAIL: wdetail(c,u); break; case S_GUARD: guard(c,u); break; case S_CHAN: chan(c,u); break;
     case S_BLE: ble(c,u); break; case S_TRACK: track(c,u); break; case S_REMOTE: remote(c,u); break; case S_LEARN: learn(c,u); break; case S_SOUND: sound(c,u); break; case S_MEMO: memo(c,u); break;
     case S_STEPS: steps(c,u); break; case S_STOPW: stopw(c,u); break; case S_TIMER: timer_(c,u); break; case S_BATT: batt(c,u); break; case S_SETTINGS: settings(c,u); break; case S_PAIR: pair(c,u); break;

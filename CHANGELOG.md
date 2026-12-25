@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Two new watch faces in the style of the LCARS panels from Star Trek: Twin console and Systems. They follow the colour theme and digit style.
+- New colour theme: LCARS. It works on every face that follows the theme, and in the menu.
 - The project is now called StickWatch Ptyskju version. A paired Google TV may keep showing the old name.
 - Pomodoro: work and break timer with three presets you can change on the settings page.
 - Two button sets, under Settings, Buttons and on the settings page with a picture: `default` works like the main project, `ptyskju-variation` uses KEY1 to select, KEY2 for the next option and the power button for back.
