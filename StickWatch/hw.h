@@ -12,6 +12,12 @@ void     pm1Wake();
 void     pm1Setup();                       // bewegingssignaal doorgeven aan GPIO13
 void     pm1ClearIrq();
 void     pm1BeforeSleep();                 // scherm- en geluidsvoeding uit, voedingschip laten slapen
+void     pwrAwake();                       // aan/uit-knop zelf afhandelen zolang het horloge wakker is
+void     pwrAsleep();                      // fabrieksgedrag terug: klik = herstart, dubbelklik = uit, 2 s = downloadstand
+enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
+int      pwrPoll();                        // elke lus aanroepen
+const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek
+void     pwrOff();                         // wacht op loslaten en schakelt de voeding uit
 uint16_t batteryMv();
 bool     usbPower();
 uint8_t  batteryPct(uint16_t mv);

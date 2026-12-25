@@ -1,6 +1,6 @@
 # Third-party software and fonts
 
-The MIT license in this repository covers the StickWatch code. These parts keep their own license:
+The MIT license in this repository covers the StickWatch Ptyskju version code. These parts keep their own license:
 
 | Part | License | Where |
 |---|---|---|
