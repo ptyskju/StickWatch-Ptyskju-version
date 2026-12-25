@@ -4,6 +4,7 @@
 - The project is now called StickWatch Ptyskju version. A paired Google TV may keep showing the old name.
 - Chromecast: play, pause, skip back 10 or forward 30 seconds and stop casting over Wi-Fi, on any Chromecast or Cast speaker.
 - Two builds to choose from on the install page: one with the Google TV remote, one with Chromecast.
+- The firmware is about a third smaller: fonts, Nixie digits and web pages are stored compressed.
 - Pomodoro: work and break timer with three presets you can change on the settings page.
 - Two button sets, under Settings, Buttons and on the settings page with a picture: `default` works like the main project, `ptyskju-variation` uses KEY1 to select, KEY2 for the next option and the power button for back.
 - With `ptyskju-variation` the power button goes back one screen. Hold it for 1 second and release to turn the watch off. With `default`, the set you start with, it does what it does in the main project: press restarts, double press turns off.

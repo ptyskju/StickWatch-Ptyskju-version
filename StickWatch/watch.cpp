@@ -11,6 +11,7 @@
 #include "hw.h"
 #include "radio.h"
 #include "cast.h"
+#include "unpack.h"
 
 SET_LOOP_TASK_STACK_SIZE(24*1024);        // de letters en netwerkfuncties hebben meer nodig dan de standaard 8 kB
 
@@ -26,7 +27,7 @@ RTC_DATA_ATTR struct Rtc { uint32_t magic, stepRaw, steps; uint16_t hist[24]; in
 static constexpr uint32_t MAGIC=0x57A7C404;
 struct Learned { uint16_t n; uint16_t us[132]; }; static Learned learned[5];
 
-static Ui u; static Cv canvas(&M5.Display); static Screen scr=S_FACE; static uint32_t lastTouch, lastDraw, scrT0; static uint32_t bootMs=0, tm_[4]; RTC_DATA_ATTR static uint32_t wakeMs=0; static bool coldBoot=false, dirty=true, dark=false, onUsb=false, displayOn=false;
+static Ui u; static Cv canvas(&M5.Display); static Screen scr=S_FACE; static uint32_t lastTouch, lastDraw, scrT0; static uint32_t bootMs=0, tm_[4]; RTC_DATA_ATTR static uint32_t wakeMs=0, wakeFont=0; static bool coldBoot=false, dirty=true, dark=false, onUsb=false, displayOn=false;
 static const uint8_t LIGHT[4]={40,95,160,255}; static const uint8_t OFFS[3]={5,10,20};
 
 static uint32_t nowS(){ return (uint32_t)time(nullptr); }
@@ -294,7 +295,7 @@ static void usbCmd(){ while(Serial.available()){ int c=Serial.read(); if(c>='1'&
   else if(c=='c') pm1ClearIrq(); else if(c=='g'){ Preferences q; q.begin("diag",true); Serial.printf("\nHERSTART n=%u %s\n",(unsigned)q.getUInt("n",0),q.getString("h","").c_str()); q.end(); for(int i=0;i<24;i++){ WLog& g=wlog_[(wlogN+i)%24]; if(g.t) Serial.printf("WEK %u sliep=%us oorzaak=%u knop1=%u knop2=%u pols=%u | gewapend=%u irq_vooraf=%u pogingen=%u | pm1=%02X %02X %02X bmi=%02X in=%02X\n",(unsigned)g.t,(unsigned)g.dur,g.why,g.pin&1,g.pin>>1&1,g.pin>>2&1,g.armed,g.irq0,g.tries,g.pm[0],g.pm[1],g.pm[2],g.pm[3],g.pm[4]); } for(int i=0;i<60;i++){ SLog& g=slog[(slogN+i)%60]; if(g.t) Serial.printf("LOG %u ruw=%u totaal=%u ok=%u wek=%u koud=%u usb=%u\n",(unsigned)g.t,(unsigned)g.raw,(unsigned)g.steps,g.ok,g.why,g.cold,g.usb); } } else if(c=='W'){ stepsUpdate(); for(int m=0;m<2;m++){ bool ra=m==0?cfg.rightArm:!cfg.rightArm; imuSetup(cfg.wrist,ra); delay(300);
       for(int k=0;k<12;k++){ bool look=k&1; strcpy(u.msg1,look?TR("KIJK","LOOK"):TR("Arm omlaag","Arm down")); sprintf(u.msg2,TR("ronde %d van 12","round %d of 12"),m*6+k/2+1); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0); spk(); M5.Speaker.tone(look?2600:1300,look?250:120); uint32_t e=millis()+3500; int hit=0; while(millis()<e){ int16_t v[3]; if(imuPoll(v)) hit++; Serial.printf("P %d %d %d %d %d %d\n",(int)ra,(int)look,v[0],v[1],v[2],hit); delay(60); } } }
     rt.imuOk=imuSetup(cfg.wrist,cfg.rightArm); rt.stepRaw=0; lastTouch=millis(); dirty=true; Serial.println("KLAAR"); } else if(c=='q'){ uint32_t n=0; bool ok=imuSteps(n); Serial.printf("\nSTAP ok=%d ruw=%u vorige=%u totaal=%u",ok,(unsigned)n,(unsigned)rt.stepRaw,(unsigned)rt.steps); imuDump(); } else if(c=='r') irSelfTest(); else if(c=='M'){ static char mb[40]; uint32_t e=millis()+90000; int good=0,tot=0; while(millis()<e){ uint32_t got=0; int k=irMirror(0xE0E0E01F,&got); tot++; if(k) good++; strcpy(u.msg1,k?TR("Signaal goed!","Signal OK!"):TR("Niets terug","Nothing back")); sprintf(u.msg2,TR("houd wit papier voor de led  %d/%d","hold white paper near the LED  %d/%d"),good,tot); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0); delay(350); } irPower(false); lastTouch=millis(); dirty=true; Serial.println("KLAAR"); } else if(c=='R'){ strcpy(u.msg1,TR("Infrarood-opname","Infrared capture")); strcpy(u.msg2,TR("druk op je afstandsbediening","press a remote button")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0); irSniff(60000); lastTouch=millis(); dirty=true; }
-  else if(c=='k'){ Serial.print("\nKANAAL"); for(int q=0;q<13;q++) Serial.printf(" %d:%u%%/%u",q+1,u.chanLoad[q],u.chanAps[q]); Serial.printf(" gtv=%u bonds=%d boot=%ums wek=%ums\n",u.gtvState,0,(unsigned)bootMs,(unsigned)wakeMs); }
+  else if(c=='k'){ Serial.print("\nKANAAL"); for(int q=0;q<13;q++) Serial.printf(" %d:%u%%/%u",q+1,u.chanLoad[q],u.chanAps[q]); Serial.printf(" gtv=%u bonds=%d boot=%ums wek=%ums letters=%ums, nu %u in %ums\n",u.gtvState,0,(unsigned)bootMs,(unsigned)wakeMs,(unsigned)wakeFont,(unsigned)unpackN,(unsigned)(unpackUs/1000)); }
   else if(c=='T'){ long v=Serial.parseInt(); if(v>1767225600){ timeval q={(time_t)v,0}; settimeofday(&q,nullptr); Serial.println("\nTIJD"); } }
   else if(c=='z'){ rt.timerRun=true; rt.timerTotal=60; rt.timerEnd=nowS()+8; Serial.println("\nSLAAP"); deepSleep(); } } }
 
@@ -325,7 +326,7 @@ void setup(){
   else if(cold) go(S_PAIR);
   if(rt.trkAlert>=0&&!rt.trkShown&&why==ESP_SLEEP_WAKEUP_TIMER){ rt.trkShown=true; go(S_TRACK); beep(2400,200); }
   if(cold) pomoLoad(); if(rt.pomo.run&&rt.pomoShow&&scr==S_FACE) go(S_POMO); rt.pomoShow=false;
-  if(scr!=S_ALARM) checkDue(); uiDraw(canvas,scr,u); canvas.pushSprite(0,0); M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=bootMs=millis(); setCpuFrequencyMhz(80);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold) wakeMs=bootMs;
+  if(scr!=S_ALARM) checkDue(); uiDraw(canvas,scr,u); canvas.pushSprite(0,0); M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=bootMs=millis(); setCpuFrequencyMhz(80);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold){ wakeMs=bootMs; wakeFont=unpackUs/1000; }
 }
 void loop(){
   static uint32_t awake=0; static bool armed=false; M5.update(); uint32_t t=millis(); if(!awake) awake=t;

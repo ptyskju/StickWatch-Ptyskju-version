@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "unpack.h"
 #include "fonts.h"
 #include "nixie.h"
 #include "fonts2.h"
@@ -52,13 +53,15 @@ static const char* const DAY_T[2][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"
 static const char* const MON_T[2][12]={{"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},{"jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"}};
 #define MON MON_T[gLang]
 
-struct Fnt { lgfx::VLWfont f; lgfx::PointerWrapper w; };
-#define FONTS(X) X(F16) X(F18) X(F20) X(F25) X(D23) X(M36) X(D56) X(D66) X(IC20) X(IC28) X(IC25) X(IC70)
+struct Fnt { lgfx::VLWfont f; lgfx::PointerWrapper w; const uint8_t* z; uint32_t zn,n; bool ok;
+  const lgfx::IFont* get(){ if(!ok){ uint8_t* b=unpack(z,zn,n); if(!b) return &fonts::Font0; w.set(b,n); ok=f.loadFont(&w); if(!ok) return &fonts::Font0; } return &f; } };   // pas uitpakken als hij nodig is
+#define FONTS(X) X(F16) X(F18) X(F20) X(F25) X(D23) X(M36) X(D56) X(IC20) X(IC28) X(IC25) X(IC70)
 #define X(n) static Fnt n;
 FONTS(X)
 ZFONTS(X)
 #undef X
 #define X(n) &n,
+static Fnt& D66=Z0M;                      // zelfde cijfers
 static Fnt* const ZF[]={ ZFONTS(X) };
 #undef X
 static Fnt& Zs(){ return *ZF[zf*4]; }
@@ -66,18 +69,18 @@ static Fnt& Zm(){ return *ZF[zf*4+1]; }
 static Fnt& Zx(){ return *ZF[zf*4+2]; }
 static Fnt& Zb(){ return *ZF[zf*4+3]; }
 void uiInit() {
-#define X(n) n.w.set(n##_data,sizeof(n##_data)); n.f.loadFont(&n.w);
+#define X(q) q.z=q##_z; q.zn=sizeof q##_z; q.n=q##_n;
   FONTS(X)
   ZFONTS(X)
 #undef X
 }
 enum Al { L, C_, R_ };
 static int T(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col=FG,Al a=L) {
-  c.setFont(&f.f); c.setTextColor(c.color888(col>>16,col>>8&255,col&255));
+  c.setFont(f.get()); c.setTextColor(c.color888(col>>16,col>>8&255,col&255));
   c.setTextDatum(a==L?lgfx::baseline_left:a==C_?lgfx::baseline_center:lgfx::baseline_right);
   return c.drawString(s,x,y);
 }
-static int W(Cv& c,const char* s,Fnt& f){ c.setFont(&f.f); return c.textWidth(s); }
+static int W(Cv& c,const char* s,Fnt& f){ c.setFont(f.get()); return c.textWidth(s); }
 // Kort een tekst in tot hij past.
 static void TF(Cv& c,int x,int y,const char* s,Fnt& f,uint32_t col,int maxW,Al a=L) {
   char b[48]; strncpy(b,s,47); b[47]=0;
@@ -93,7 +96,7 @@ static void tomato(Cv& c,float x,float y,float s,uint32_t v){ uint32_t k=K(c,v);
 static void castIcon(Cv& c,float x,float y,float s,uint32_t v){ uint32_t k=K(c,v); auto p=[&](float q){ return s*q/70; }; float w=p(2.6f);   // scherm met golven linksonder
   auto l=[&](float a,float b,float d,float e){ c.drawWideLine(x+p(a),y+p(b),x+p(d),y+p(e),w,k); }; l(6,22,6,13); l(6,13,64,13); l(64,13,64,57); l(64,57,43,57); c.fillSmoothCircle((int)(x+p(8)),(int)(y+p(55)),(int)(p(4)+.5f),k);
   for(int r=16;r<=28;r+=12) for(int i=0;i<8;i++){ float a=i*(float)M_PI/16,b=(i+1)*(float)M_PI/16; l(6+r*sinf(a),57-r*cosf(a),6+r*sinf(b),57-r*cosf(b)); } }
-static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(&f.f); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
+static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(f.get()); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
 static void bar(Cv& c,int x,int y,int w,int h,float p,uint32_t col){ if(p<0)p=0; if(p>1)p=1; R(c,x,y,w,h,LINE); R(c,x,y,(int)(w*p+.5f),h,col); }
 static void seg(Cv& c,float x0,float y0,float x1,float y1,float r,uint32_t col){ c.drawWideLine(x0,y0,x1,y1,r,K(c,col)); }
 static void thou(char* b,uint32_t v){ if(v>=1000) sprintf(b,TR("%u.%03u","%u,%03u"),(unsigned)(v/1000),(unsigned)(v%1000)); else sprintf(b,"%u",(unsigned)v); }
@@ -168,7 +171,8 @@ static void woord(Cv& c,const Ui& u){ backdrop(c,u); static const char* const NL
   char d[16]; date(d,u); T(c,12,130,d,F18,th->mut); batTxt(d,u); T(c,232,130,d,F18,batCol(u,th->mut),R_); }
 static void nixie(Cv& c,const Ui& u){
   c.fillScreen(K(c,0x120C09)); int nh=H12(u,u.now.tm_hour); int d[4]={nh/10,nh%10,u.now.tm_min/10,u.now.tm_min%10}; const int x[4]={5,59,130,184}; char b[16];
-  c.setSwapBytes(true); for(int i=0;i<4;i++) c.pushImage(x[i],4,NIXIE_W,NIXIE_H,(const uint16_t*)nixie_data[u.timeOk?d[i]:0]); c.setSwapBytes(false);
+  static uint8_t* px=nullptr; if(!px) px=unpack(nixie_z,sizeof nixie_z,nixie_n);
+  c.setSwapBytes(true); for(int i=0;px&&i<4;i++) c.pushImage(x[i],4,NIXIE_W,NIXIE_H,(const uint16_t*)px+NIXIE_W*NIXIE_H*(u.timeOk?d[i]:0)); c.setSwapBytes(false);
   for(int y=42;y<=70;y+=28){ c.fillSmoothCircle(120,y,7,K(c,0x4A2310)); c.fillSmoothCircle(120,y,3,K(c,0xFFB066)); }
   date(b,u); T(c,8,128,b,F20,0xFFB066); batTxt(b,u); T(c,232,128,b,F20,0xFFB066,R_);
 }
@@ -225,6 +229,7 @@ static const char* const FN_T[2][6]={{"Power","Volume +","Volume −","Mute","So
 #define FN FN_T[gLang]
 static void remote(Cv& c,const Ui& u){ rail(c,u,I_REMOTE,PNK); char b[32]; sprintf(b,TR("Tv %s","TV: %s"),u.tvName?u.tvName:""); T(c,45,22,b,F20); if(u.irFlash) T(c,232,22,TR("verstuurd","sent"),F18,OK,R_);
   for(int i=0;i<6;i++){ int x=44+i%3*64,y=31+i/3*51; bool s=i==u.fn; uint32_t f=s?INK:FG; c.fillSmoothRoundRect(x,y,61,48,6,K(c,s?PNK:0x262A31)); I(c,x+18,y+4,(Ico)(I_POWER+i),IC25,f); T(c,x+30,y+43,FN[i],F16,f,C_); if(i<5&&(u.learned>>i&1)) c.fillSmoothCircle(x+53,y+8,3,K(c,s?INK:OK)); } }
+#if SW_GTV
 static const char* const GFN_T[2][12]={{"Power","Volume +","Volume −","Mute","Home","Back","OK","Play/pause","Left","Up","Down","Right"},{"Aan/uit","Volume +","Volume −","Dempen","Home","Terug","OK","Start/pauze","Links","Omhoog","Omlaag","Rechts"}};
 #define GFN GFN_T[gLang]
 static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,PNK);
@@ -232,6 +237,8 @@ static void gtv(Cv& c,const Ui& u){ rail(c,u,I_GTV,PNK);
   if(u.gtvState==1){ T(c,45,48,TR("Verbinden…","Connecting…"),F25); T(c,45,74,TR("met je Google TV","to your Google TV"),F18,MUT); if(!u.keys||u.gtvSlow){ T(c,45,107,TR("Lukt het niet?","Not working?"),F18,MUT); T(c,45,126,u.keys?TR("KEY2: opnieuw koppelen","KEY2: pair again"):TR("Lang KEY1: opnieuw koppelen","Hold KEY1: pair again"),F16,YEL); } return; }
   static const uint8_t ic[12]={I_POWER,I_VP,I_VM,I_MUTE,I_HOME,I_BACK,I_OK,I_PLAY,I_LEFT,I_UP,I_DOWN,I_RIGHT}; T(c,45,21,"Google TV",F18,MUT); T(c,232,22,GFN[u.gfn%12],F20,u.gtvFlash?OK:PNK,R_);
   for(int i=0;i<12;i++){ int x=44+i%4*48,y=30+i/4*35; bool s=i==u.gfn; c.fillSmoothRoundRect(x,y,45,32,5,K(c,s?PNK:0x262A31)); I(c,x+10,y+4,(Ico)ic[i],IC25,s?INK:FG); } }
+#endif
+#if SW_CAST
 static void mmss(char* b,uint32_t s){ if(s>=3600) sprintf(b,"%u:%02u:%02u",(unsigned)(s/3600),(unsigned)(s/60%60),(unsigned)(s%60)); else sprintf(b,"%u:%02u",(unsigned)(s/60),(unsigned)(s%60)); }
 static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,PNK); char b[48];
   switch(u.castState){
@@ -250,6 +257,7 @@ static void cast(Cv& c,const Ui& u){ rail(c,u,I_CAST,PNK); char b[48];
   for(int i=0;i<CAST_FN;i++){ int x=44+i*38; bool s=i==f; uint32_t k=can(i)?s?INK:FG:s?mix(PNK,INK,45):DIM; c.fillSmoothRoundRect(x,86,36,42,5,K(c,s?PNK:0x262A31)); const int m=x+18,y=107;
     switch(i){ case CAST_PLAY: if(u.castPlaying){ R(c,m-8,y-9,6,19,k); R(c,m+2,y-9,6,19,k); } else c.fillTriangle(m-6,y-10,m-6,y+10,m+10,y,K(c,k)); break;
       case CAST_BACK: T(c,m,y+7,"−10",F20,k,C_); break; case CAST_FWD: T(c,m,y+7,"+30",F20,k,C_); break; case CAST_STOP: c.fillSmoothRoundRect(m-9,y-9,18,18,2,K(c,k)); break; default: I(c,m-14,y-14,I_CAST,IC28,k); } } }
+#endif
 static void learn(Cv& c,const Ui& u){ rail(c,u,I_LEER,PNK); char b[40]; sprintf(b,TR("Leren: %s","Learn: %s"),FN[u.learnFn%5]); T(c,45,24,b,F20,PNK);
   if(u.rawLen){ uint32_t tot=0; for(int i=0;i<u.rawLen;i++) tot+=u.raw[i]; float x=45; if(!tot)tot=1; for(int i=0;i<u.rawLen;i++){ float x2=x+187.f*u.raw[i]/tot; if(!(i&1)) R(c,(int)x,44,x2-x<1?1:(int)(x2-x),30,FG); x=x2; } R(c,45,74,187,1,DIM); } else R(c,45,60,187,1,DIM);
   const char *a=TR("Druk op de knop","Press the button"),*d=TR("Vanaf 30 cm, kort drukken","From 30 cm, short press"); uint32_t col=FG; if(u.learnState==1){a=TR("Code ontvangen","Code received");d=TR("Druk nog 1 keer","Press once more");col=OK;} else if(u.learnState==2){a=TR("Opgeslagen","Saved");d=u.keys?TR("KEY2: volgende knop","KEY2: next button"):TR("KEY1: volgende knop","KEY1: next button");col=OK;} else if(u.learnState==3){a=TR("Klopt niet, opnieuw","No match, try again");d=TR("Druk op dezelfde knop","Press the same button");col=CRED;}
@@ -296,6 +304,13 @@ void uiDraw(Cv& c,Screen s,const Ui& u){
     case S_MENU: menu(c,u); break; case S_WIFI: wifi(c,u); break; case S_WDETAIL: wdetail(c,u); break; case S_GUARD: guard(c,u); break; case S_CHAN: chan(c,u); break;
     case S_BLE: ble(c,u); break; case S_TRACK: track(c,u); break; case S_REMOTE: remote(c,u); break; case S_LEARN: learn(c,u); break; case S_SOUND: sound(c,u); break; case S_MEMO: memo(c,u); break;
     case S_STEPS: steps(c,u); break; case S_STOPW: stopw(c,u); break; case S_TIMER: timer_(c,u); break; case S_BATT: batt(c,u); break; case S_SETTINGS: settings(c,u); break; case S_PAIR: pair(c,u); break;
-    case S_ALARM: alarm_(c,u); break; case S_GTV: gtv(c,u); break; case S_CAST: cast(c,u); break; case S_POMO: pomodoro(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
+    case S_ALARM: alarm_(c,u); break; 
+#if SW_GTV
+    case S_GTV: gtv(c,u); break;
+#endif
+#if SW_CAST
+    case S_CAST: cast(c,u); break;
+#endif
+    case S_POMO: pomodoro(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
   }
 }

@@ -32,13 +32,17 @@ jobs:
           arduino-cli lib install M5GFX@0.3.1 NimBLE-Arduino@2.6.0
           arduino-cli lib install --no-deps M5Unified@0.3.1
 
+      - name: Check that the packed web pages are current
+        run: python3 tools/pack.py --check
+
       - name: Compile
         run: |
           build() {   # name, flags; -MMD -c is what the ESP32 core has here itself
-            arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build-$1" --build-property "compiler.cpp.extra_flags=-MMD -c $2" StickWatch
+            arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build-$1" --build-property "compiler.cpp.extra_flags=-MMD -c $2" --build-property "compiler.c.extra_flags=-MMD -c $2" StickWatch
           }
-          build googletv "-DSW_CAST=0"
-          build chromecast "-DSW_GTV=0"
+          no=-DCONFIG_BT_NIMBLE_ROLE   # leave out the Bluetooth roles a build doesn't use
+          build googletv "-DSW_CAST=0 ${no}_CENTRAL_DISABLED"
+          build chromecast "-DSW_GTV=0 ${no}_CENTRAL_DISABLED ${no}_PERIPHERAL_DISABLED ${no}_BROADCASTER_DISABLED"
 
       - name: Assemble the install page
         env:

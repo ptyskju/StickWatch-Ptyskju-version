@@ -232,6 +232,10 @@ arduino-cli compile -b esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize
 
 This gives you both TV remotes in one firmware. For one of the two, add `--build-property "compiler.cpp.extra_flags=-MMD -c -DSW_CAST=0"` (Google TV) or the same with `-DSW_GTV=0` (Chromecast).
 
+The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, which compresses them into `StickWatch/pages.h`. Fonts and Nixie digits are stored compressed too, and unpacked into PSRAM when first drawn. The workflow also leaves out Bluetooth roles a build doesn't use, see [firmware.yml](.github/workflows/firmware.yml).
+
+To see what that costs, open a serial monitor and send `k`: `wek` is how long the last wake took, `letters` the part of it spent unpacking.
+
 The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English")` and live mostly in `ui.cpp`.
 
 ## License
