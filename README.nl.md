@@ -11,9 +11,11 @@ Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met negen wijzer
 ![Bewegende achtergronden](docs/img/motion.gif)
 
 ## Installeren
-Open **https://badwordz.github.io/StickWatch/** in Chrome of Edge op een computer en kies Install.
+Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer en kies Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
 
-StickWatch staat ook op [M5Burner](https://burner.m5stack.com/firmwares?keyword=StickWatch). Bijwerken via M5Burner wist je instellingen, via de webpagina hierboven blijven ze bewaard.
+De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met de hand via **Actions, Firmware, Run workflow**. Zie [Builds and releases](README.md#builds-and-releases).
+
+Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch).
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 

@@ -1,0 +1,74 @@
+name: Firmware
+
+on:
+  push:
+    branches: [main]   # a merged pull request is a push to main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CORE: 3.0.2
+  FQBN: esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi
+  ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install the ESP32 core and libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install "esp32:esp32@$CORE"
+          arduino-cli lib install M5GFX@0.3.1 NimBLE-Arduino@2.6.0
+          arduino-cli lib install --no-deps M5Unified@0.3.1
+
+      - name: Compile
+        run: arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build" StickWatch
+
+      - name: Assemble the install page
+        env:
+          BUILD: ${{ runner.temp }}/build
+          SITE: ${{ runner.temp }}/site
+        run: |
+          cp -r docs "$SITE"
+          cp "$BUILD/StickWatch.ino.bin" "$SITE/firmware/stickwatch.bin"
+          cp "$BUILD/StickWatch.ino.bootloader.bin" "$SITE/firmware/bootloader.bin"
+          cp "$BUILD/StickWatch.ino.partitions.bin" "$SITE/firmware/partitions.bin"
+          cp "$(arduino-cli config get directories.data)/packages/esp32/hardware/esp32/$CORE/tools/partitions/boot_app0.bin" "$SITE/firmware/"
+          version="$(sed -n 's/^#define SW_VERSION "\(.*\)"/\1/p' StickWatch/ui.h)+${GITHUB_SHA::7}"
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$version\"/" "$SITE/manifest.json"
+
+      - name: Keep the firmware as a download
+        uses: actions/upload-artifact@v7
+        with:
+          name: stickwatch-firmware
+          path: ${{ runner.temp }}/site/firmware/
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

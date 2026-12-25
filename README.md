@@ -6,17 +6,38 @@ A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Nine watc
 
 [Nederlandse uitleg](README.nl.md)
 
+This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch).
+
 ![The nine watch faces](docs/img/faces.gif)
 
 ## Install
 
-Open **https://badwordz.github.io/StickWatch/** in Chrome or Edge on a computer and press Install.
-
-You can also find StickWatch on [M5Burner](https://burner.m5stack.com/firmwares?keyword=StickWatch). Updating that way resets your settings, the web page above keeps them.
+Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
 If the StickS3 isn't found, hold the reset button on the side for about 2 seconds until the green LED blinks. It is then in download mode. If the screen stays black after installing, press the power button once.
+
+## Builds and releases
+
+The [Firmware workflow](https://github.com/ptyskju/StickWatch-Ptyskju-version/actions/workflows/firmware.yml) compiles the sketch and publishes the install page above. It runs on every push to `main`, which includes merged pull requests. To run it by hand, open the workflow and press **Run workflow**. A run from another branch only builds; it doesn't publish.
+
+One-time setup:
+
+1. **Actions** tab: enable workflows. GitHub turns them off on forks.
+2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
+
+Each run also has a `stickwatch-firmware` download with the four .bin files. To flash them yourself (`pip install esptool`), with the stick already running StickWatch and keeping its settings:
+
+```
+esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
+```
+
+On a stick with other firmware:
+
+```
+esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch.bin
+```
 
 ## First start
 
