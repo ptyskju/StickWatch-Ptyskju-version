@@ -25,11 +25,12 @@ extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_BOOT };
 enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 17, SET_NEW = 5, SET_COUNT = 15 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
-enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_LANG, SET_KEYS, SET_WEB, SET_PAIR };
+enum { MENU_COUNT = 17, SET_NEW = 5, SET_COUNT = 16 + SET_NEW };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_LANG, SET_KEYS, SET_HOLD, SET_WEB, SET_PAIR };
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_DEFAULT, KEYS_PTYSKJU, KEYS_COUNT };       // knoppensets: zoals het oorspronkelijke project, of KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
+enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX
