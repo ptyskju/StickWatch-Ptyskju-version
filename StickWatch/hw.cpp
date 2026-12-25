@@ -31,6 +31,22 @@ void pm1BeforeSleep(){
   pm1ClearIrq();
   wr(0x09,0x01);                            // voedingschip slaapt na 1 seconde stilte op de bus
 }
+// ---- Aan/uit-knop --------------------------------------------------------
+// De knop hangt aan de voedingschip en die reageert zelf: klik = herstart, dubbelklik = uit, vasthouden = downloadstand.
+// Wakker zetten we de eerste twee uit en lezen we de knop zelf. Vasthouden (dan 4 s) blijft altijd naar de downloadstand gaan, als vluchtroute.
+static bool pwrDown, pwrLong, pwrSkip; static uint32_t pwrT0;
+static bool pwrRead(uint8_t& v){ return bus.readRegister(PM1,0x48,&v,1,F1); }   // bit 0: nu ingedrukt, bit 7: ingedrukt geweest (wist zichzelf)
+void pwrAwake(){ uint8_t v; rmw(0x16,0b00001100,0);      // G1 geen onderbreking: samen met een uitgeschakelde herstart laat de chip anders zijn led knipperen
+  wr(0x49,0x3B); wr(0x4A,0x01); pwrRead(v); pwrDown=pwrLong=false; pwrSkip=true; }   // de druk die het horloge aanzette telt niet mee
+void pwrAsleep(){ wr(0x49,0x2A); wr(0x4A,0x00); }
+int pwrPoll(){
+  static uint32_t last=0; uint32_t t=millis(); if(t-last<20) return PWR_NONE; last=t; uint8_t v; if(!pwrRead(v)) return PWR_NONE; bool p=v&1;
+  if(pwrSkip){ if(!p) pwrSkip=false; return PWR_NONE; }
+  if(p){ if(!pwrDown){ pwrDown=true; pwrLong=false; pwrT0=t; } else if(!pwrLong&&t-pwrT0>=1000){ pwrLong=true; return PWR_HOLD; } return PWR_NONE; }
+  bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
+void pwrOff(){
+  wr(0x49,0x3A); wr(0x4A,0x00); uint8_t v=1; for(int i=0;i<250;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
+  delay(300); pwrAsleep(); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
 bool usbPower(){ return rd16(0x24)>4000; }

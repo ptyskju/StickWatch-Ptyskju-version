@@ -1,6 +1,6 @@
-![StickWatch: smartwatch firmware for the M5Stack StickS3](docs/img/banner.jpg)
+![StickWatch Ptyskju version: smartwatch firmware for the M5Stack StickS3](docs/img/banner.jpg)
 
-# StickWatch
+# StickWatch Ptyskju version
 
 A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Nine watch faces, eight colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English and Dutch.
 
@@ -16,7 +16,7 @@ Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
-If the StickS3 isn't found, hold the reset button on the side for about 2 seconds until the green LED blinks. It is then in download mode. If the screen stays black after installing, press the power button once.
+If the StickS3 isn't found, hold the power button on the side until the green LED blinks: about 2 seconds, or 4 if the watch is awake. It is then in download mode. If the screen stays black after installing, press the power button once. While the watch is awake the power button works differently, see [Power button](#power-button).
 
 ## Builds and releases
 
@@ -27,7 +27,7 @@ One-time setup:
 1. **Actions** tab: enable workflows. GitHub turns them off on forks.
 2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
 
-Each run also has a `stickwatch-firmware` download with the four .bin files. To flash them yourself (`pip install esptool`), with the stick already running StickWatch and keeping its settings:
+Each run also has a `stickwatch-firmware` download with the four .bin files. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
 
 ```
 esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
@@ -72,6 +72,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Google TV** | Bluetooth remote |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
+| **Pomodoro** | Work and break timer with three views and three presets of your own |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
 
 ![Moving backgrounds](docs/img/motion.gif)
@@ -84,7 +85,7 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 ## Buttons
 
-KEY1 is the big front button, KEY2 the one on the edge. **Hold KEY2** to go back to the clock from any other screen.
+KEY1 is the big front button, KEY2 the one on the edge. **Press the power button** to go back one screen. **Hold KEY2** to go back to the clock from any other screen.
 
 | Where | KEY1 | Hold KEY1 | KEY2 |
 |---|---|---|---|
@@ -97,8 +98,30 @@ KEY1 is the big front button, KEY2 the one on the edge. **Hold KEY2** to go back
 | Memo | record / stop | play | back |
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
+| Pomodoro | start / stop | next preset | next view |
 | Trackers | scan | ignore this tag | back |
 | Settings | change | back | next |
+
+### Power button
+
+| Watch is | Press | Hold |
+|---|---|---|
+| Awake | back one screen | 1 second, then release: off |
+| Asleep (screen off) | restarts the watch, a running Pomodoro continues | 2 seconds: download mode |
+| Off | on | 2 seconds: download mode |
+
+Release the button when the screen says so. If you keep holding for 4 seconds, the StickS3 goes into download mode instead. That is built into the power chip and is left on, so you can always install firmware again. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+
+## Pomodoro
+
+![The three Pomodoro views](docs/img/pomodoro.png)
+
+- **KEY1** starts and stops. After a stop it continues where it was.
+- **Hold KEY1** for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
+- **KEY2** switches between the views: Ring, Fill and Timeline.
+- The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The dots on Ring and Fill count today's work rounds, per four.
+- Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
+- The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
 
 ## Good to know
 

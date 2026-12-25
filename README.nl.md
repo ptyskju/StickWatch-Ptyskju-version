@@ -1,6 +1,6 @@
-![StickWatch, smartwatch-firmware voor de M5Stack StickS3](docs/img/banner.jpg)
+![StickWatch Ptyskju version, smartwatch-firmware voor de M5Stack StickS3](docs/img/banner.jpg)
 
-# StickWatch
+# StickWatch Ptyskju version
 
 Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met negen wijzerplaten, acht kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, een tv-afstandsbediening en meer. In het Nederlands en Engels.
 
@@ -19,7 +19,7 @@ Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickW
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Houd de resetknop aan de zijkant ongeveer 2 seconden ingedrukt tot de groene led knippert. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden, of 4 als het horloge wakker is. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
 
 ## Eerste keer starten
 1. Scan de QR-code op het horloge met je telefoon.
@@ -52,10 +52,22 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 | Memo | opnemen / stop | afspelen | terug |
 | Stopwatch | start / stop | ronde / wissen | terug |
 | Timer | start / pauze | andere tijd | terug |
+| Pomodoro | start / stop | volgende keuze | volgende weergave |
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
 
 Lang KEY2 gaat vanuit elk ander scherm naar de klok.
+
+**Aan/uit-knop:** kort drukken gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten. Houd je hem 4 seconden vast, dan gaat de StickS3 naar de downloadstand; zo kun je altijd nieuwe firmware installeren. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2.
+
+## Pomodoro
+![De drie weergaven](docs/img/pomodoro.png)
+
+- **KEY1** start en stopt. Na een stop gaat hij verder waar hij was.
+- **Lang KEY1** kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
+- **KEY2** wisselt de weergave: Ring, Vulling of Tijdlijn.
+- De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De bolletjes bij Ring en Vulling tellen de werkrondes van vandaag, per vier.
+- De drie keuzes wijzig je op de instellingenpagina bij **Pomodoro**: 1 tot 99 minuten.
 
 ## Uiterlijk
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Nixie en Horizon houden hun eigen kleuren.

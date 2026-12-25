@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install StickWatch on your StickS3</title>
+<title>Install StickWatch Ptyskju version on your StickS3</title>
 <meta name="description" content="Smartwatch firmware for the M5Stack StickS3. Install it from your browser.">
-<meta property="og:title" content="StickWatch"><meta property="og:description" content="Smartwatch firmware for the M5Stack StickS3."><meta property="og:image" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/img/social.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="StickWatch Ptyskju version"><meta property="og:description" content="Smartwatch firmware for the M5Stack StickS3."><meta property="og:image" content="https://ptyskju.github.io/StickWatch-Ptyskju-version/img/social.jpg"><meta name="twitter:card" content="summary_large_image">
 <script type="module" src="esp-web-tools/install-button.js"></script>
 <style>
 @font-face{font-family:"Barlow Condensed";font-weight:400;font-display:swap;src:url(fonts/barlow-condensed-latin-400-normal.woff2) format("woff2")}
@@ -16,7 +16,7 @@ esp-web-install-button:not(:defined) .no{display:none}
 body{margin:0;background:#C9D3D6;color:#14161A;font:21px/1.4 "Barlow Condensed",system-ui,sans-serif}
 main,footer{max-width:1040px;margin:auto;padding:0 20px}
 h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
-h1{font-size:clamp(56px,11vw,112px)}h2{font-size:40px;margin-bottom:20px}
+h1{font-size:clamp(56px,11vw,112px)}h1 span{display:block;font-size:.5em;color:#F2C230}h2{font-size:40px;margin-bottom:20px}
 .top{background:radial-gradient(620px 520px at 74% 50%,rgba(96,196,224,.34),rgba(80,180,215,0) 74%),linear-gradient(115deg,#0A131D,#12283A 48%,#1B3F52);color:#FFF3D6}.top main{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding-top:0;padding-bottom:0}.top main>div:first-child{padding:56px 0}
 .top p{font-size:26px;line-height:1.3;margin:16px 0 28px;max-width:30em}
 .watch{align-self:end;padding-top:32px}.watch img{display:block;width:100%;height:auto}
@@ -33,7 +33,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 </head>
 <body>
 <div class="top"><main>
-<div><h1>StickWatch</h1><p>Turn your M5Stack StickS3 into a smartwatch, with nine watch faces, eight colour themes, Wi-Fi and Bluetooth safety tools and a TV remote.</p>
+<div><h1>StickWatch <span>Ptyskju version</span></h1><p>Turn your M5Stack StickS3 into a smartwatch, with nine watch faces, eight colour themes, Wi-Fi and Bluetooth safety tools, a Pomodoro timer and a TV remote.</p>
 <esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></div>
 <div class="watch"><img src="img/watch.webp" width="836" height="699" alt="StickS3 on an orange strap, showing the Rev counter watch face"></div>
 </main></div>
@@ -55,13 +55,14 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <figure><img loading="lazy" src="img/wifi-guard.png" width="720" height="405" alt="Wi-Fi guard showing a possible attack"><figcaption>Warns about Wi-Fi deauth floods</figcaption></figure>
 <figure><img loading="lazy" src="img/channels.png" width="720" height="405" alt="Airtime per Wi-Fi channel"><figcaption>Finds the quietest Wi-Fi channel</figcaption></figure>
 <figure><img loading="lazy" src="img/tracker.png" width="720" height="405" alt="Tracker warning"><figcaption>Spots tags that travel with you</figcaption></figure>
+<figure><img loading="lazy" src="img/pomodoro-timeline.png" width="720" height="405" alt="Pomodoro timer with three presets"><figcaption>Pomodoro with three presets</figcaption></figure>
 <figure><img loading="lazy" src="img/memo.png" width="720" height="405" alt="Voice memo recording"><figcaption>Voice memos up to 5 minutes</figcaption></figure>
 </div></section>
 <section class="help"><h2>If something goes wrong</h2><dl>
-<dt>The StickS3 isn't in the list</dt><dd>Hold the reset button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
+<dt>The StickS3 isn't in the list</dt><dd>Hold the power button on the side until the green LED blinks, about 2 to 4 seconds, then try again.</dd>
 <dt>I want the original firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
 <dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd></dl></section>
 </main>
-<footer>StickWatch 1.1.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
+<footer>StickWatch Ptyskju version 1.1.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
 </body>
 </html>
