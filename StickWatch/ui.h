@@ -20,7 +20,7 @@ enum { MENU_COUNT = 15, SET_NEW = 5, SET_COUNT = 14 + SET_NEW };   // het laatst
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SET_WRIST, SET_ROT, SET_SOUND, SET_ALARM, SET_TRACK, SET_SYNC, SET_NIGHT, SET_TV, SET_CLOCK, SET_LANG, SET_WEB, SET_PAIR };
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
-enum { POMO_SETS = 3, POMO_VIEWS = 3, POMO_MAX = 99 };
+enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX
 struct Net  { char ssid[33]; uint8_t bssid[6]; int8_t rssi; uint8_t ch; uint8_t auth; }; // auth: 0 open 1 WEP 2 WPA 3 WPA2 4 WPA2/3 5 WPA3 6 bedrijf 7 onbekend
 struct Dev  { char name[24]; char kind[26]; int8_t rssi; bool warn; };
@@ -48,7 +48,7 @@ struct Ui {
   uint32_t swMs; bool swRun; uint32_t laps[3]; uint8_t lapCount;
   uint32_t timerLeft, timerTotal; bool timerRun; bool alarmOn; uint8_t alarmH, alarmM, alarmDays; // dagen: bit0 = zondag
   const char* alarmText;
-  uint32_t pomoLeft, pomoTotal; bool pomoRun, pomoBrk; uint8_t pomoDone, pomoSel, pomoView; Pomo pomo;   // pomoDone: werkrondes vandaag
+  uint32_t pomoLeft, pomoTotal; bool pomoRun, pomoBrk; uint8_t pomoSel; Pomo pomo;
   // instellingen
   uint8_t setSel; const char* setVal[SET_COUNT];
   // koppelen
@@ -58,7 +58,7 @@ struct Ui {
 };
 typedef lgfx::LGFX_Sprite Cv;
 enum { THEME_COUNT = 8, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
-const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i); const char* pomoViewName(int i);
+const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op het horloge en op de webpagina
 int menuStep(uint16_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
 bool uiAnimated(const Ui& u); void uiInit();

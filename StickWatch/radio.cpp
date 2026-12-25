@@ -190,15 +190,14 @@ const g=group(X.m);const p=document.createElement('p');p.textContent=X.mh;g.befo
 async function load(){const r=await fetch('/set.json');if(!r.ok)throw 0;D=await r.json();draw()}
 load().catch(()=>say(X.ld,1))</script></body></html>)HTML";
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
-static constexpr uint8_t FLD_FACE=255, FLD_POMO=254;                  // de wijzerplaat staat niet in het instellingenmenu van het horloge
+static constexpr uint8_t FLD_FACE=255;                  // de wijzerplaat staat niet in het instellingenmenu van het horloge
 static const Fld FLD[]={
   {"face",&PairCfg::face,FACE_COUNT,FLD_FACE,0,false}, {"theme",&PairCfg::theme,THEME_COUNT,SET_THEME,0,false}, {"font",&PairCfg::font,0,SET_FONT,0,false}, {"bg",&PairCfg::bg,BG_COUNT,SET_BG,0,false}, {"motion",&PairCfg::motion,3,SET_MOTION,0,false}, {"nred",&PairCfg::nred,2,SET_NRED,0,true},
   {"light",&PairCfg::light,4,SET_LIGHT,1,false}, {"off",&PairCfg::off,3,SET_OFF,1,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,1,false}, {"rightArm",&PairCfg::rightArm,2,SET_ROT,1,false}, {"night",&PairCfg::night,2,SET_NIGHT,1,true},
   {"sound",&PairCfg::sound,3,SET_SOUND,2,false}, {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,2,true},
-  {"trackers",&PairCfg::trackers,2,SET_TRACK,3,true}, {"sync",&PairCfg::sync,2,SET_SYNC,3,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,3,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,3,false}, {"lang",&PairCfg::lang,2,SET_LANG,3,false},
-  {"pview",&PairCfg::pomoView,POMO_VIEWS,FLD_POMO,4,false} };
+  {"trackers",&PairCfg::trackers,2,SET_TRACK,3,true}, {"sync",&PairCfg::sync,2,SET_SYNC,3,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,3,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,3,false}, {"lang",&PairCfg::lang,2,SET_LANG,3,false} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
-static const char* fldOpt(const Fld& f,int v){ return f.set==FLD_FACE?faceName(v):f.set==FLD_POMO?pomoViewName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
+static const char* fldOpt(const Fld& f,int v){ return f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }
 static bool ownLang,ownClock;                              // zelf gekozen op de instellingenpagina
 static void common(){                                      // taal, klok, tijdzone, regio en plaats: de pagina stuurt ze bij beide formulieren mee
@@ -211,7 +210,7 @@ static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 static void sendSettings(){
   pairT0=millis(); String o; o.reserve(3072); o="{\"v\":\"" SW_VERSION " · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
-  for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):f.set==FLD_POMO?TR("Weergave","View"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
+  for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
   char b[80]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="]}";
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets

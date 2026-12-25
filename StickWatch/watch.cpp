@@ -14,14 +14,14 @@
 SET_LOOP_TASK_STACK_SIZE(24*1024);        // de letters en netwerkfuncties hebben meer nodig dan de standaard 8 kB
 
 // ---- Blijvende gegevens ---------------------------------------------------
-struct Cfg { uint8_t ver, light, off, wrist, rightArm, sound, alarmOn, alarmH, alarmM, alarmDays, trackers, sync, night, tv, face; uint32_t goal; /* vanaf versie 3: */ uint8_t lang, h12, region, locSet; float lat, lon; char tz[48]; /* vanaf versie 5: */ uint8_t theme, font, bg, motion, nred; /* vanaf versie 6: */ uint16_t hide; /* vanaf versie 7: */ Pomo pomo; uint8_t pomoSel, pomoView; };
-static Cfg cfg={7,1,0,3,0,1,0,7,0,0x3E,0,1,1,0,FACE_TOEREN,8000,0,0,0,0,52.1f,5.3f,"UTC0",0,0,0,1,1,0,{{25,50,90},{5,10,15}},0,0};
+struct Cfg { uint8_t ver, light, off, wrist, rightArm, sound, alarmOn, alarmH, alarmM, alarmDays, trackers, sync, night, tv, face; uint32_t goal; /* vanaf versie 3: */ uint8_t lang, h12, region, locSet; float lat, lon; char tz[48]; /* vanaf versie 5: */ uint8_t theme, font, bg, motion, nred; /* vanaf versie 6: */ uint16_t hide; /* vanaf versie 7: */ Pomo pomo; uint8_t pomoSel; };
+static Cfg cfg={7,1,0,3,0,1,0,7,0,0x3E,0,1,1,0,FACE_TOEREN,8000,0,0,0,0,52.1f,5.3f,"UTC0",0,0,0,1,1,0,{{25,50,90},{5,10,15}},0};
 static constexpr size_t CFG_V2=20, CFG_V4=80, CFG_V6=88;
 static_assert(offsetof(Cfg,theme)==CFG_V4&&offsetof(Cfg,pomo)==CFG_V6&&sizeof(Cfg)==96,"oude instellingen passen niet meer");   // hide staat in de opvulling van versie 5, dus even groot
 struct Trk { uint8_t addr[6]; uint8_t tag, n; uint32_t first, last, steps0, steps1; bool ignored; };
 RTC_DATA_ATTR struct Rtc { uint32_t magic, stepRaw, steps; uint16_t hist[24]; int16_t yday; uint8_t lastHour; float mScreen, mRadio, mSleep, mTotal, hours; int64_t sleepAt, lastSync; float ppm; bool syncTry;
   uint32_t timerEnd, timerTotal, timerLeft; bool timerRun; int64_t swBase; uint32_t swMs; bool swRun; uint32_t laps[3], lapFrom; uint8_t lapCount; int32_t alarmDone; Trk trk[12]; uint8_t trkN; uint32_t trkNext; int8_t trkAlert; bool trkShown, imuOk; uint8_t bat;
-  struct { uint32_t end, left, total; bool run, brk; uint8_t done; } pomo; bool pomoShow; } rt;   // pomo.left 0 = nog niet begonnen; pomoShow: scherm terug na het wekken
+  struct { uint32_t end, left, total; bool run, brk; } pomo; bool pomoShow; } rt;   // pomo.left 0 = nog niet begonnen; pomoShow: scherm terug na het wekken
 static constexpr uint32_t MAGIC=0x57A7C404;
 struct Learned { uint16_t n; uint16_t us[132]; }; static Learned learned[5];
 
@@ -31,7 +31,7 @@ static const uint8_t LIGHT[4]={40,95,160,255}; static const uint8_t OFFS[3]={5,1
 static uint32_t nowS(){ return (uint32_t)time(nullptr); }
 static int64_t nowMs(){ timeval t; gettimeofday(&t,nullptr); return (int64_t)t.tv_sec*1000+t.tv_usec/1000; }
 static void cfgSave(){ Preferences p; p.begin("watch",false); p.putBytes("cfg",&cfg,sizeof cfg); p.end(); }
-static void cfgLoad(){ Preferences p; p.begin("watch",true); size_t n=p.getBytesLength("cfg"); if(n==sizeof cfg||n==CFG_V6||n==CFG_V4||n==CFG_V2){ p.getBytes("cfg",&cfg,n); cfg.tz[47]=0; if(cfg.ver<2&&cfg.wrist) cfg.wrist=2; if(n==CFG_V2){ cfg.lang=1; cfg.region=1; cfg.locSet=1; strcpy(cfg.tz,"CET-1CEST,M3.5.0,M10.5.0/3"); } if(cfg.ver<4&&cfg.wrist==2) cfg.wrist=3; if(cfg.ver<6) cfg.hide=0; if(cfg.ver<7) cfg.hide=(cfg.hide&0x0FFF)|(cfg.hide&0x1000)<<1;   /* Pomodoro kwam op plek 12 in het menu */ cfg.ver=7; for(int i=0;i<POMO_SETS;i++){ cfg.pomo.work[i]=constrain(cfg.pomo.work[i],1,POMO_MAX); cfg.pomo.brk[i]=constrain(cfg.pomo.brk[i],1,POMO_MAX); } cfg.pomoSel%=POMO_SETS; cfg.pomoView%=POMO_VIEWS; cfg.hide&=(1u<<(MENU_COUNT-1))-1; cfg.face%=FACE_COUNT; cfg.light&=3; cfg.off%=3; cfg.sound%=3; cfg.theme%=THEME_COUNT; cfg.font%=fontCount(); cfg.bg%=BG_COUNT; if(cfg.motion>2) cfg.motion=1; cfg.nred=cfg.nred?1:0; cfg.lang=cfg.lang?1:0; if(cfg.tv>=TV_BRANDS) cfg.tv=0; if(cfg.wrist>3) cfg.wrist=3; } if(p.getBytesLength("ir")==sizeof learned) p.getBytes("ir",learned,sizeof learned); p.end(); for(auto& q:learned) if(q.n>132||!irValid(q.us,q.n)) q.n=0; }
+static void cfgLoad(){ Preferences p; p.begin("watch",true); size_t n=p.getBytesLength("cfg"); if(n==sizeof cfg||n==CFG_V6||n==CFG_V4||n==CFG_V2){ p.getBytes("cfg",&cfg,n); cfg.tz[47]=0; if(cfg.ver<2&&cfg.wrist) cfg.wrist=2; if(n==CFG_V2){ cfg.lang=1; cfg.region=1; cfg.locSet=1; strcpy(cfg.tz,"CET-1CEST,M3.5.0,M10.5.0/3"); } if(cfg.ver<4&&cfg.wrist==2) cfg.wrist=3; if(cfg.ver<6) cfg.hide=0; if(cfg.ver<7) cfg.hide=(cfg.hide&0x0FFF)|(cfg.hide&0x1000)<<1;   /* Pomodoro kwam op plek 12 in het menu */ cfg.ver=7; for(int i=0;i<POMO_SETS;i++){ cfg.pomo.work[i]=constrain(cfg.pomo.work[i],1,POMO_MAX); cfg.pomo.brk[i]=constrain(cfg.pomo.brk[i],1,POMO_MAX); } cfg.pomoSel%=POMO_SETS; cfg.hide&=(1u<<(MENU_COUNT-1))-1; cfg.face%=FACE_COUNT; cfg.light&=3; cfg.off%=3; cfg.sound%=3; cfg.theme%=THEME_COUNT; cfg.font%=fontCount(); cfg.bg%=BG_COUNT; if(cfg.motion>2) cfg.motion=1; cfg.nred=cfg.nred?1:0; cfg.lang=cfg.lang?1:0; if(cfg.tv>=TV_BRANDS) cfg.tv=0; if(cfg.wrist>3) cfg.wrist=3; } if(p.getBytesLength("ir")==sizeof learned) p.getBytes("ir",learned,sizeof learned); p.end(); for(auto& q:learned) if(q.n>132||!irValid(q.us,q.n)) q.n=0; }
 static void cfgApply(){ gLang=cfg.lang; gRegion=cfg.region; strlcpy(gTz,cfg.tz,sizeof gTz); setenv("TZ",cfg.tz,1); tzset(); u.h12=cfg.h12; u.hide=cfg.hide; }
 RTC_DATA_ATTR static bool redPause=false;               // zelf een thema gekozen tijdens Nachtrood: pas morgennacht weer rood
 static bool redNow(){ bool n=u.timeOk&&(u.now.tm_hour>=23||u.now.tm_hour<7); if(!n) redPause=false; return n&&cfg.nred&&!redPause; }
@@ -57,7 +57,7 @@ static void stepsUpdate(){
   uint32_t r=0; time_t t=time(nullptr); tm l; localtime_r(&t,&l); bool ok=imuSteps(r);
   if(ok){ uint32_t d=r>=rt.stepRaw?r-rt.stepRaw:r; if(d<20000){ rt.steps+=d; int h=rt.hist[rt.lastHour%24]+d; rt.hist[rt.lastHour%24]=h>65535?65535:h; } rt.stepRaw=r; }
   { SLog& g=slog[slogN%60]; g={nowS(),r,rt.steps,(uint8_t)ok,bootWhy,bootCold,(uint8_t)onUsb}; slogN=(slogN+1)%60; }
-  if(l.tm_yday!=rt.yday){ if(rt.yday>=0){ rt.steps=0; memset(rt.hist,0,sizeof rt.hist); rt.mScreen=rt.mRadio=rt.mSleep=0; rt.pomo.done=0; } rt.yday=l.tm_yday; }
+  if(l.tm_yday!=rt.yday){ if(rt.yday>=0){ rt.steps=0; memset(rt.hist,0,sizeof rt.hist); rt.mScreen=rt.mRadio=rt.mSleep=0; } rt.yday=l.tm_yday; }
   if(l.tm_hour!=rt.lastHour){ rt.lastHour=l.tm_hour; stepsSave(); }
 }
 static void drift(){                                     // de slaapklok loopt niet precies; corrigeer met de gemeten afwijking
@@ -133,7 +133,7 @@ static void setVals(){ const char *on=TR("aan","on"),*off=TR("uit","off"),*night
   v[SET_NRED]=cfg.nred?night:off; v[SET_NIGHT]=cfg.night?night:off; v[SET_ALARM]=cfg.alarmOn?on:off; v[SET_TRACK]=cfg.trackers?"15 min":off; v[SET_SYNC]=cfg.sync?TR("1× dag","daily"):off; v[SET_TV]=tvBrand(cfg.tv); v[SET_WEB]=webSt==WEB_ON?webIp:webSt==WEB_FAIL?TR("geen wifi","no Wi-Fi"):off; v[SET_PAIR]="start";
   u.trackOn=cfg.trackers; u.tvName=tvBrand(cfg.tv); u.learned=0; for(int i=0;i<5;i++) if(learned[i].n) u.learned|=1<<i; u.alarmOn=cfg.alarmOn; u.alarmH=cfg.alarmH; u.alarmM=cfg.alarmM; u.alarmDays=cfg.alarmDays; }
 // Velden die het horloge en de webpagina delen; alleen hier opsommen.
-#define PAIR_FIELDS(X) X(alarmOn) X(alarmH) X(alarmM) X(alarmDays) X(goal) X(lang) X(h12) X(region) X(locSet) X(lat) X(lon) X(light) X(off) X(wrist) X(rightArm) X(sound) X(trackers) X(sync) X(night) X(tv) X(face) X(theme) X(font) X(bg) X(motion) X(nred) X(hide) X(pomo) X(pomoView)
+#define PAIR_FIELDS(X) X(alarmOn) X(alarmH) X(alarmM) X(alarmDays) X(goal) X(lang) X(h12) X(region) X(locSet) X(lat) X(lon) X(light) X(off) X(wrist) X(rightArm) X(sound) X(trackers) X(sync) X(night) X(tv) X(face) X(theme) X(font) X(bg) X(motion) X(nred) X(hide) X(pomo)
 static PairCfg pairCfg(){ PairCfg c={};
 #define X(f) c.f=cfg.f;
   PAIR_FIELDS(X)
@@ -149,13 +149,13 @@ static void webToggle(){
 // Na het werk begint de pauze vanzelf; na de pauze wacht het horloge op KEY1. Bewaard in flash, want een klik op de aan/uit-knop herstart een slapend horloge.
 static uint32_t pomoDur(bool brk){ return 60u*(brk?cfg.pomo.brk:cfg.pomo.work)[cfg.pomoSel]; }
 static void pomoSave(){ Preferences p; p.begin("watch",false); p.putBytes("pomo",&rt.pomo,sizeof rt.pomo); p.putUInt("t",nowS()); p.end(); }
-static void pomoLoad(){ Preferences p; p.begin("watch",true); if(p.getBytesLength("pomo")==sizeof rt.pomo) p.getBytes("pomo",&rt.pomo,sizeof rt.pomo); short yd=p.getShort("yd",-1); p.end(); auto& q=rt.pomo; uint32_t t=nowS(); tm l; time_t tt=t; localtime_r(&tt,&l);
-  if(yd!=l.tm_yday) q.done=0; if(q.run&&t>q.end+3600){ q.run=q.brk=false; q.left=0; } if(q.run&&q.end>t+q.total) q.end=t+q.total; rt.pomoShow=q.run; }   // te oud: vergeten; klok loopt achter: nooit meer dan de hele ronde
-static void pomoUi(){ auto& q=rt.pomo; uint32_t t=nowS(); u.pomo=cfg.pomo; u.pomoSel=cfg.pomoSel; u.pomoView=cfg.pomoView; u.pomoRun=q.run; u.pomoBrk=q.brk; u.pomoDone=q.done; bool fresh=!q.run&&!q.left; u.pomoTotal=fresh?pomoDur(q.brk):q.total; u.pomoLeft=fresh?u.pomoTotal:q.run?(q.end>t?q.end-t:0):q.left; }
+static void pomoLoad(){ Preferences p; p.begin("watch",true); if(p.getBytesLength("pomo")==sizeof rt.pomo) p.getBytes("pomo",&rt.pomo,sizeof rt.pomo); p.end(); auto& q=rt.pomo; uint32_t t=nowS();
+  if(q.run&&t>q.end+3600){ q.run=q.brk=false; q.left=0; } if(q.run&&q.end>t+q.total) q.end=t+q.total; rt.pomoShow=q.run; }   // te oud: vergeten; klok loopt achter: nooit meer dan de hele ronde
+static void pomoUi(){ auto& q=rt.pomo; uint32_t t=nowS(); u.pomo=cfg.pomo; u.pomoSel=cfg.pomoSel; u.pomoRun=q.run; u.pomoBrk=q.brk; bool fresh=!q.run&&!q.left; u.pomoTotal=fresh?pomoDur(q.brk):q.total; u.pomoLeft=fresh?u.pomoTotal:q.run?(q.end>t?q.end-t:0):q.left; }
 static void pomoStop(){ auto& q=rt.pomo; uint32_t t=nowS(); if(!q.run||q.end<=t) return; q.left=q.end-t; q.run=false; pomoSave(); }
 static void pomoStart(){ auto& q=rt.pomo; if(q.run) return; if(!q.left) q.left=q.total=pomoDur(q.brk); q.end=nowS()+q.left; q.run=true; pomoSave(); }
 static void pomoNext(){ cfg.pomoSel=(cfg.pomoSel+1)%POMO_SETS; cfgSave(); auto& q=rt.pomo; q.run=q.brk=false; q.left=0; pomoSave(); }
-static bool pomoDue(uint32_t t){ auto& q=rt.pomo; bool hit=false; while(q.run&&t>=q.end){ hit=true; if(q.brk){ q.run=q.brk=false; q.left=0; } else { q.brk=true; if(q.done<99) q.done++; q.total=pomoDur(true); q.end+=q.total; } } if(hit) pomoSave(); return hit; }
+static bool pomoDue(uint32_t t){ auto& q=rt.pomo; bool hit=false; while(q.run&&t>=q.end){ hit=true; if(q.brk){ q.run=q.brk=false; q.left=0; } else { q.brk=true; q.total=pomoDur(true); q.end+=q.total; } } if(hit) pomoSave(); return hit; }
 static void leave(){
   switch(scr){ case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); break; default: break; }
   radioBill(); u.busy=false; }
@@ -222,7 +222,7 @@ static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 
     case S_MEMO: if(k==2) go(S_MENU); else if(u.memoState) memoStop(); else if(lng) memoPlay(); else memoRec(); break;
     case S_STOPW: if(k==2) go(S_MENU); else if(lng){ if(rt.swRun) lapAdd(); else { rt.swMs=0; rt.lapFrom=0; rt.lapCount=0; } } else if(rt.swRun){ rt.swMs=swNow(); rt.swRun=false; } else { rt.swBase=nowMs(); rt.swRun=true; } break;
     case S_TIMER: if(k==2) go(S_MENU); else if(lng){ static const uint16_t p[]={60,180,300,600,900,1800,3600}; int i=0; while(i<7&&p[i]<=rt.timerTotal) i++; rt.timerRun=false; rt.timerTotal=rt.timerLeft=p[i%7]; } else if(rt.timerRun){ timerUi(); rt.timerLeft=u.timerLeft; rt.timerRun=false; } else { if(!rt.timerLeft) rt.timerLeft=rt.timerTotal; rt.timerEnd=nowS()+rt.timerLeft; rt.timerRun=true; } break;
-    case S_POMO: if(k==2){ cfg.pomoView=(cfg.pomoView+1)%POMO_VIEWS; cfgSave(); } else if(lng) pomoNext(); else if(rt.pomo.run) pomoStop(); else pomoStart(); pomoUi(); break;
+    case S_POMO: if(k==2){ go(S_MENU); break; } if(lng) pomoNext(); else if(rt.pomo.run) pomoStop(); else pomoStart(); pomoUi(); break;
     case S_SETTINGS: if(k==2) u.setSel=(u.setSel+1)%SET_COUNT; else if(lng) go(S_MENU); else setChange(); break;
     case S_PAIR: if(k==2) go(S_SETTINGS); break;
     case S_GUARD: if(k==2) go(S_MENU); else go(S_GUARD); break;

@@ -10,6 +10,20 @@ Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met negen wijzer
 
 ![Bewegende achtergronden](docs/img/motion.gif)
 
+## Wijzigingen ten opzichte van het hoofdproject
+
+Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
+
+| | Hoofdproject | Deze versie |
+|---|---|---|
+| **Naam** | StickWatch | StickWatch Ptyskju version, op het horloge, de webpagina's en via bluetooth |
+| **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
+| **Menu** | Altijd alle functies | Zet uit wat je niet gebruikt |
+| **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
+| **Aan/uit-knop, horloge wakker** | Drukken herstart, dubbel drukken zet uit, vasthouden start de downloadstand | Drukken gaat een scherm terug, 1 seconde vasthouden en loslaten zet uit (dubbel drukken op oudere StickS3's) |
+| **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
+| **Firmware bouwen** | Met de hand | Door GitHub Actions, die ook de installatiepagina publiceert |
+
 ## Installeren
 Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome of Edge op een computer en kies Install. Zo bijwerken bewaart je instellingen, zolang je "erase device" niet aanvinkt.
 
@@ -52,7 +66,7 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 | Memo | opnemen / stop | afspelen | terug |
 | Stopwatch | start / stop | ronde / wissen | terug |
 | Timer | start / pauze | andere tijd | terug |
-| Pomodoro | start / stop | volgende keuze | volgende weergave |
+| Pomodoro | start / stop | volgende keuze | terug |
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
 
@@ -61,12 +75,12 @@ Lang KEY2 gaat vanuit elk ander scherm naar de klok.
 **Aan/uit-knop:** kort drukken gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten. Wakker gaat het horloge nooit naar de downloadstand; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
 
 ## Pomodoro
-![De drie weergaven](docs/img/pomodoro.png)
+![De Pomodoro-timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** start en stopt. Na een stop gaat hij verder waar hij was.
 - **Lang KEY1** kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
-- **KEY2** wisselt de weergave: Tijdlijn (standaard), Ring of Vulling.
-- De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De bolletjes bij Ring en Vulling tellen de werkrondes van vandaag, per vier.
+- **KEY2** gaat terug naar het menu.
+- De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De balk toont links het werk en rechts de pauze.
 - De drie keuzes wijzig je op de instellingenpagina bij **Pomodoro**: 1 tot 99 minuten.
 
 ## Uiterlijk

@@ -10,6 +10,20 @@ This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatc
 
 ![The nine watch faces](docs/img/faces.gif)
 
+## Changes from main project
+
+Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1.1.0:
+
+| | Main project | This version |
+|---|---|---|
+| **Name** | StickWatch | StickWatch Ptyskju version, on the watch, the web pages and over Bluetooth |
+| **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
+| **Menu** | All functions always shown | Turn off functions you don't use |
+| **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
+| **Power button, watch awake** | Press restarts, double press turns off, hold starts download mode | Press goes back one screen, hold for 1 second and release turns off (double press on older StickS3 units) |
+| **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
+| **Firmware builds** | Built by hand | Built by GitHub Actions, which also publishes the install page |
+
 ## Install
 
 Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
@@ -48,7 +62,7 @@ esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0
 ## Settings in your browser
 On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 
-- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise and sunset. Changes are saved and applied right away.
+- Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise and sunset and the three Pomodoro presets. Changes are saved and applied right away.
 - Under **Menu** you can turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Hiding Trackers doesn't stop the background scan, that is the separate Trackers switch under System.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
@@ -72,7 +86,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Google TV** | Bluetooth remote |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
-| **Pomodoro** | Work and break timer with three views and three presets of your own |
+| **Pomodoro** | Work and break timer with three presets of your own |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
 
 ![Moving backgrounds](docs/img/motion.gif)
@@ -98,7 +112,7 @@ KEY1 is the big front button, KEY2 the one on the edge. **Press the power button
 | Memo | record / stop | play | back |
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
-| Pomodoro | start / stop | next preset | next view |
+| Pomodoro | start / stop | next preset | back |
 | Trackers | scan | ignore this tag | back |
 | Settings | change | back | next |
 
@@ -116,12 +130,12 @@ While the watch is awake, holding never enters download mode; the web flasher st
 
 ## Pomodoro
 
-![The three Pomodoro views](docs/img/pomodoro.png)
+![The Pomodoro timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** starts and stops. After a stop it continues where it was.
 - **Hold KEY1** for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
-- **KEY2** switches between the views: Timeline (the default), Ring and Fill.
-- The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The dots on Ring and Fill count today's work rounds, per four.
+- **KEY2** goes back to the menu.
+- The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The bar shows work on the left and the break on the right.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
 
