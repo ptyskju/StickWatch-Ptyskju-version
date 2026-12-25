@@ -19,7 +19,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu** | All functions always shown | Turn off functions you don't use |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
-| **Power button, watch awake** | Press restarts, double press turns off, hold starts download mode | Press goes back one screen, hold for 1 second and release turns off (double press on older StickS3 units) |
+| **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
 | **Firmware builds** | Built by hand | Built by GitHub Actions, which also publishes the install page |
 
@@ -29,7 +29,7 @@ Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
-If the StickS3 isn't found, hold the power button on the side for about 2 seconds until the green LED blinks. That works while the watch is off or asleep. It is then in download mode. If the screen stays black after installing, press the power button once. While the watch is awake the power button works differently, see [Power button](#power-button).
+If the StickS3 isn't found, hold the power button on the side for about 2 seconds until the green LED blinks. That works while the watch is off or asleep. It is then in download mode. If the screen stays black after installing, press the power button once. What the power button does while the watch is awake depends on the button set, see [Power button](#power-button).
 
 ## Builds and releases
 
@@ -98,7 +98,37 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 ## Buttons
 
-KEY1 is the big front button, KEY2 the one on the edge. **Press the power button** to go back one screen. **Hold KEY2** to go back to the clock from any other screen.
+KEY1 is the big front button. With the StickS3 held upright, KEY2 is on the right side and the power button on the left.
+
+There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen.
+
+### ptyskju-variation
+
+- **KEY1** selects, switches, starts and stops. On the clock it opens the menu. Holding it does nothing.
+- **KEY2** goes to the next watch face, menu item, setting or option.
+- **Power button** goes back one screen. Hold it to turn the watch off.
+
+| Where | KEY1 | KEY2 |
+|---|---|---|
+| Clock | menu | next watch face |
+| Menu | open | next |
+| Settings | change | next |
+| Wi-Fi scan | details | next network, also in the details |
+| BT scan | scan again | next device |
+| Infrared, Google TV | send | next button (Google TV not connecting for 8 seconds: pair again) |
+| Learn | | next button |
+| Memo | record / stop | play |
+| Stopwatch | start / stop | lap / reset |
+| Timer | start / pause | other time, while it is not running |
+| Pomodoro | start / stop | next preset, while it is not running |
+| Trackers | scan | ignore this tag |
+| Wi-Fi guard, Channels | start again | |
+
+The colour theme and digit style are in Settings.
+
+### default
+
+The same as the main project, including the power button.
 
 | Where | KEY1 | Hold KEY1 | KEY2 |
 |---|---|---|---|
@@ -117,23 +147,31 @@ KEY1 is the big front button, KEY2 the one on the edge. **Press the power button
 
 ### Power button
 
-What it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, press is back too, a **double press** turns the watch off, and holding does nothing.
+While the watch is awake:
+
+| Button set | Press | Double press | Hold |
+|---|---|---|---|
+| `default` | restarts the watch | off | 2 seconds: download mode |
+| `ptyskju-variation` | back one screen | | 1 second, then release: off |
+
+In `ptyskju-variation`, what it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table above is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, press is back too, a **double press** turns the watch off, and holding does nothing.
+
+While the watch is asleep or off, both sets are the same:
 
 | Watch is | Press | Hold |
 |---|---|---|
-| Awake | back one screen | 1 second, then release: off |
 | Asleep (screen off) | restarts the watch, a running Pomodoro continues | 2 seconds: download mode |
 | Off | on | 2 seconds: download mode |
 
-While the watch is awake, holding never enters download mode; the web flasher starts that over USB by itself. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+While the watch is awake in `ptyskju-variation`, holding never enters download mode; the web flasher starts that over USB by itself. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
 
 ## Pomodoro
 
 ![The Pomodoro timer](docs/img/pomodoro-timeline.png)
 
 - **KEY1** starts and stops. After a stop it continues where it was.
-- **Hold KEY1** for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
-- **KEY2** goes back to the menu.
+- **Hold KEY1** (`ptyskju-variation`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
+- **KEY2** (`ptyskju-variation`: the power button) goes back to the menu.
 - The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The bar shows work on the left and the break on the right.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.

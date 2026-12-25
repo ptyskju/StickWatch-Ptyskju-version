@@ -3,7 +3,8 @@
 ## Unreleased
 - The project is now called StickWatch Ptyskju version. A paired Google TV may keep showing the old name.
 - Pomodoro: work and break timer with three presets you can change on the settings page.
-- The power button goes back one screen. Hold it for 1 second and release to turn the watch off. A double press no longer turns it off while it is awake.
+- Two button sets, under Settings, Buttons and on the settings page with a picture: `default` works like the main project, `ptyskju-variation` uses KEY1 to select, KEY2 for the next option and the power button for back.
+- With `ptyskju-variation` the power button goes back one screen. Hold it for 1 second and release to turn the watch off. With `default`, the set you start with, it does what it does in the main project: press restarts, double press turns off.
 - New settings page in the browser, next to the Wi-Fi page: all settings, watch face, alarm days and step goal.
 - Settings, Web: turn the settings page on over your own Wi-Fi. The watch shows its IP address.
 - The Wi-Fi page only asks for the network. Alarm, step goal, language, clock and location are on the settings page.
