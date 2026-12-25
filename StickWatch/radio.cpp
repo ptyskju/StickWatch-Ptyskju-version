@@ -153,7 +153,7 @@ static const Fld FLD[]={
   {"light",&PairCfg::light,4,SET_LIGHT,1,false}, {"off",&PairCfg::off,3,SET_OFF,1,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,1,false}, {"rightArm",&PairCfg::rightArm,2,SET_ROT,1,false}, {"night",&PairCfg::night,2,SET_NIGHT,1,true},
   {"sound",&PairCfg::sound,3,SET_SOUND,2,false}, {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,2,true},
   {"trackers",&PairCfg::trackers,2,SET_TRACK,3,true}, {"sync",&PairCfg::sync,2,SET_SYNC,3,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,3,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,3,false}, {"lang",&PairCfg::lang,2,SET_LANG,3,false},
-  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,5,false}, {"hold",&PairCfg::hold,MENU_COUNT+1,SET_HOLD,5,false} };
+  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,5,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,5,false} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
 static const char* fldOpt(const Fld& f,int v){ return f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }

@@ -12,7 +12,7 @@
 extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define TR(nl,en) (gLang?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.2.0"
+#define SW_VERSION "1.2.1"
 // Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -30,6 +30,7 @@ enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION, SET_NRED, SET_LIGHT, SET_OFF, SE
 static_assert(SET_PAIR == SET_COUNT - 1, "SET_-lijst klopt niet met SET_COUNT");
 
 enum { KEYS_DEFAULT, KEYS_PTYSKJU, KEYS_COUNT };       // knoppensets: zoals het oorspronkelijke project, of KEY1 = kiezen, KEY2 = volgende, aan/uit = terug
+enum { HOLD_NONE, HOLD_CLOCK = MENU_COUNT + 1 };        // sneltoets (lang KEY2): geen, een menu-item + 1, of de klok
 enum { DICE_1, DICE_2, DICE_COIN, DICE_100, DICE_MODES };
 enum { POMO_SETS = 3, POMO_MAX = 99 };
 struct Pomo { uint8_t work[POMO_SETS], brk[POMO_SETS]; };   // werk- en pauzetijd in minuten, 1 t/m POMO_MAX

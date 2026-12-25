@@ -119,9 +119,9 @@ The Wi-Fi and Bluetooth tools only listen and scan. They don't attack, jam or di
 
 KEY1 is the big front button. With the StickS3 held upright, KEY2 is on the right side and the power button on the left.
 
-There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen.
+There are two button sets. Choose one on the watch under **Settings, Buttons**, or on the [settings page](#settings-in-your-browser) under **Buttons**, where a picture shows what each button does. In both sets, **hold KEY2** goes back to the clock from any other screen, unless you choose a shortcut.
 
-**Shortcut:** on the clock, **hold KEY2** can open an app of your choice, in both sets. Hold it again to go back to the clock. Choose the app on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
+**Shortcut:** **hold KEY2** can open an app of your choice from any screen, in both sets. Hold it again inside that app to go back to the clock. Or choose **Clock**: then it always goes straight to the clock. Choose it on the [settings page](#settings-in-your-browser), under **Buttons**; the watch itself only shows the current choice, under **Settings, Shortcut**. An app you turned off in the menu can still be the shortcut.
 
 ### ptyskju-variation
 

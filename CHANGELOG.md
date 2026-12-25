@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased
-- Shortcut: hold KEY2 on the clock to open an app of your choice. Choose it on the settings page, under Buttons. Without a shortcut nothing changes.
+## 1.2.1 (25 December 2026)
+- Shortcut: hold KEY2 on any screen to open an app of your choice, and hold it again to go back to the clock. Or choose Clock to always go straight to the clock. Works in both button sets; choose it on the settings page, under Buttons. Without a shortcut nothing changes.
 
 ## 1.2.0 (25 December 2026)
 - Dice: one die, two dice, a coin flip or a random number from 1 to 100. After Pomodoro in the menu.
