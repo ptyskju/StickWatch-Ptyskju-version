@@ -16,7 +16,7 @@ Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
-If the StickS3 isn't found, hold the power button on the side until the green LED blinks: about 2 seconds, or 4 if the watch is awake. It is then in download mode. If the screen stays black after installing, press the power button once. While the watch is awake the power button works differently, see [Power button](#power-button).
+If the StickS3 isn't found, hold the power button on the side for about 2 seconds until the green LED blinks. That works while the watch is off or asleep. It is then in download mode. If the screen stays black after installing, press the power button once. While the watch is awake the power button works differently, see [Power button](#power-button).
 
 ## Builds and releases
 
@@ -104,13 +104,15 @@ KEY1 is the big front button, KEY2 the one on the edge. **Press the power button
 
 ### Power button
 
+What it can do depends on the firmware of the StickS3's own power chip. The bottom line of the [settings page](#settings-in-your-browser) shows it as `PM1 hardware.firmware`. The table is for firmware 6 and newer (December 2025). Older chips can't report a held button: there, press is back too, a **double press** turns the watch off, and holding does nothing.
+
 | Watch is | Press | Hold |
 |---|---|---|
 | Awake | back one screen | 1 second, then release: off |
 | Asleep (screen off) | restarts the watch, a running Pomodoro continues | 2 seconds: download mode |
 | Off | on | 2 seconds: download mode |
 
-Release the button when the screen says so. If you keep holding for 4 seconds, the StickS3 goes into download mode instead. That is built into the power chip and is left on, so you can always install firmware again. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+While the watch is awake, holding never enters download mode; the web flasher starts that over USB by itself. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
 
 ## Pomodoro
 

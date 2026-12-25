@@ -16,6 +16,7 @@ void     pwrAwake();                       // aan/uit-knop zelf afhandelen zolan
 void     pwrAsleep();                      // fabrieksgedrag terug: klik = herstart, dubbelklik = uit, 2 s = downloadstand
 enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
 int      pwrPoll();                        // elke lus aanroepen
+const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek
 void     pwrOff();                         // wacht op loslaten en schakelt de voeding uit
 uint16_t batteryMv();
 bool     usbPower();

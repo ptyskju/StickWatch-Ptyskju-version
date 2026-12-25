@@ -287,7 +287,8 @@ void setup(){
   bool cold=rt.magic!=MAGIC||why==ESP_SLEEP_WAKEUP_UNDEFINED; bootWhy=why; bootCold=cold; if(!cold){ i2cStart(); wakeLog(why); drift(); if(why==ESP_SLEEP_WAKEUP_TIMER) background(); }
   Serial.begin(115200); Serial.setTxTimeoutMs(50);
   tm_[0]=millis(); i2cStart(); pm1Wake(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
-  auto c=M5.config(); c.internal_imu=false; c.output_power=false; c.clear_display=false; c.led_brightness=0; c.fallback_board=m5::board_t::board_M5StickS3; M5.begin(c); tm_[2]=millis(); displayOn=true; M5.Display.setBrightness(0); M5.Display.setRotation(cfg.rightArm?3:1); M5.BtnA.setHoldThresh(500); M5.BtnB.setHoldThresh(500);
+  auto c=M5.config(); c.internal_imu=false; c.pmic_button=false;   /* anders wist M5Unified de klik voordat wij hem zien */
+  c.output_power=false; c.clear_display=false; c.led_brightness=0; c.fallback_board=m5::board_t::board_M5StickS3; M5.begin(c); tm_[2]=millis(); displayOn=true; M5.Display.setBrightness(0); M5.Display.setRotation(cfg.rightArm?3:1); M5.BtnA.setHoldThresh(500); M5.BtnB.setHoldThresh(500);
   canvas.setColorDepth(16); canvas.createSprite(240,135); uiInit(); pm1Setup(); pwrAwake(); knownLoad(); tm_[3]=millis();
   coldBoot=cold;
   if(cold){ memset(&rt,0,sizeof rt); rt.magic=MAGIC; rt.yday=-1; rt.trkAlert=-1; Preferences p; p.begin("watch",true); uint32_t t=p.getUInt("t",0); 

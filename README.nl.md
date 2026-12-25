@@ -19,7 +19,7 @@ Dit is een fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickW
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden, of 4 als het horloge wakker is. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als het horloge uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan een keer kort op de aan/uit-knop.
 
 ## Eerste keer starten
 1. Scan de QR-code op het horloge met je telefoon.
@@ -58,7 +58,7 @@ Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op d
 
 Lang KEY2 gaat vanuit elk ander scherm naar de klok.
 
-**Aan/uit-knop:** kort drukken gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten. Houd je hem 4 seconden vast, dan gaat de StickS3 naar de downloadstand; zo kun je altijd nieuwe firmware installeren. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2.
+**Aan/uit-knop:** kort drukken gaat een scherm terug. Houd hem 1 seconde vast en laat los om het horloge uit te zetten. Wakker gaat het horloge nooit naar de downloadstand; de webflasher regelt dat zelf via USB. Slaapt het horloge (scherm uit), dan herstart een druk op deze knop het horloge; een lopende Pomodoro gaat door. Wekken gaat sneller met KEY1 of KEY2. Heeft de voedingschip firmware ouder dan 6 (onderaan de instellingenpagina, `PM1 hardware.firmware`), dan zet niet vasthouden maar **dubbel drukken** het horloge uit.
 
 ## Pomodoro
 ![De drie weergaven](docs/img/pomodoro.png)
