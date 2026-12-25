@@ -24,23 +24,31 @@ h1{font-size:clamp(56px,11vw,112px)}h1 span{display:block;font-size:.5em;color:#
 button.go{font:800 26px/1 "Barlow Condensed",sans-serif;background:#F2C230;color:#14161A;border:0;border-radius:12px;padding:20px 34px;cursor:pointer}
 button.go:hover{background:#FFD75A}button.go:focus-visible,a:focus-visible{outline:3px solid #EB5F17;outline-offset:3px}
 .no{background:#14161A;color:#fff;border-radius:12px;padding:16px 20px;display:block}
+.pick{border:0;margin:0 0 24px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick legend{padding:0;margin-bottom:10px;font-weight:600;font-size:24px}
+.pick label{display:block;border:2px solid #4B6B7D;border-radius:12px;padding:14px 16px;cursor:pointer;line-height:1.25}.pick b{display:block;font-size:26px;font-weight:800}.pick input{accent-color:#F2C230;width:20px;height:20px;margin:0 8px 0 0;vertical-align:-2px}
+.pick label:has(:checked){border-color:#F2C230;background:rgba(242,194,48,.12)}.pick label:has(:focus-visible){outline:3px solid #EB5F17;outline-offset:3px}
 section{padding:56px 0 0}ol{padding-left:1.3em;margin:0;max-width:40em}li{margin-bottom:12px}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 20px}figure{margin:0}figcaption{margin-top:8px}
 .help{max-width:40em}.help dt{font-weight:600;margin-top:16px}.help dd{margin:4px 0 0}
 table{width:100%;border-collapse:collapse}th,table td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid #9FADB3}th{font-weight:600}tbody th{width:22%}tbody td{width:39%}.lead{margin:-8px 0 16px}
 a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
+@media(max-width:480px){.pick{grid-template-columns:1fr}}
 @media(max-width:760px){.top main{grid-template-columns:1fr;gap:0}.top main>div:first-child{padding:36px 0 0}.shots{grid-template-columns:1fr 1fr;gap:20px 12px}h2{font-size:34px}thead{display:none}tbody th,tbody td{display:block;width:auto;border:0;padding:0 0 4px}tbody th{padding-top:14px;font-size:24px}tbody td:last-child{padding-bottom:14px;border-bottom:1px solid #9FADB3}tbody td:before{content:attr(data-l) ": ";font-weight:600}}
 </style>
 </head>
 <body>
 <div class="top"><main>
 <div><h1>StickWatch <span>Ptyskju version</span></h1><p>Turn your M5Stack StickS3 into a smartwatch, with eleven watch faces, nine colour themes, Wi-Fi and Bluetooth safety tools, a Pomodoro timer and a TV remote.</p>
-<esp-web-install-button manifest="manifest.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></div>
+<fieldset class="pick" id="pick"><legend>Choose your TV remote</legend>
+<label><b><input type="radio" name="build" value="googletv" autocomplete="off" checked>Google TV</b>Full remote over Bluetooth, for Google TV and Android TV</label>
+<label><b><input type="radio" name="build" value="chromecast" autocomplete="off">Chromecast</b>Play, pause, skip and stop over Wi-Fi, for any Chromecast</label></fieldset>
+<esp-web-install-button id="install" manifest="manifest-googletv.json"><button class="go" slot="activate">Install on StickS3</button><span class="no" slot="unsupported">Installing needs Chrome or Edge on a computer.</span><span class="no" slot="not-allowed">Installing only works when this page is opened over https.</span></esp-web-install-button></div>
 <div class="watch"><img src="img/watch.webp" width="836" height="699" alt="StickS3 on an orange strap, showing the Rev counter watch face"></div>
 </main></div>
 <main>
 <section><h2>How to install</h2><ol>
 <li>Connect the StickS3 to your computer with a USB data cable.</li>
+<li>Choose <b>Google TV</b> or <b>Chromecast</b>. Everything else is the same in both, including the infrared remote.</li>
 <li>Press <b>Install on StickS3</b> and pick the port named USB JTAG/serial debug unit.</li>
 <li>On a first install, choose to erase the device. For an update, leave it unticked to keep your settings.</li>
 <li>Press the power button once if the screen stays black. Then scan the QR code on the watch to connect it to your Wi-Fi.</li></ol></section>
@@ -48,6 +56,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <table><thead><tr><td></td><th scope="col">Main project</th><th scope="col">This version</th></tr></thead><tbody>
 <tr><th scope="row">Settings</th><td data-l="Main project">On the watch, plus a few on the Wi-Fi pairing page</td><td data-l="This version">Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi</td></tr>
 <tr><th scope="row">Menu</th><td data-l="Main project">All functions always shown</td><td data-l="This version">Turn off functions you don't use</td></tr>
+<tr><th scope="row">Chromecast</th><td data-l="Main project">Not available</td><td data-l="This version">Play, pause, skip and stop over Wi-Fi, in the Chromecast build</td></tr>
 <tr><th scope="row">Pomodoro</th><td data-l="Main project">Not available</td><td data-l="This version">Work and break timer with three presets you can change in the browser</td></tr>
 <tr><th scope="row">Buttons</th><td data-l="Main project">One fixed layout</td><td data-l="This version">Two button sets: the original, or KEY1 to select, KEY2 for next and the power button for back</td></tr>
 <tr><th scope="row">Watch faces and themes</th><td data-l="Main project">Nine faces, eight themes</td><td data-l="This version">Two more faces, Twin console and Systems, and an LCARS theme</td></tr>
@@ -68,7 +77,8 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <figure><img loading="lazy" src="img/face-nixie.png" width="720" height="405" alt="Nixie watch face"><figcaption>Nixie watch face</figcaption></figure>
 <figure><img loading="lazy" src="img/face-horizon.png" width="720" height="405" alt="Horizon watch face at dusk"><figcaption>Horizon follows the real sunset</figcaption></figure>
 <figure><img loading="lazy" src="img/face-block.png" width="720" height="405" alt="Block watch face"><figcaption>Block, readable at a glance</figcaption></figure>
-<figure><img loading="lazy" src="img/google-tv.png" width="720" height="405" alt="Google TV remote with twelve buttons"><figcaption>Google TV remote over Bluetooth</figcaption></figure>
+<figure><img loading="lazy" src="img/google-tv.png" width="720" height="405" alt="Google TV remote with twelve buttons"><figcaption>Google TV build: remote over Bluetooth</figcaption></figure>
+<figure><img loading="lazy" src="img/chromecast.png" width="720" height="405" alt="Chromecast screen with play, skip, stop and device buttons"><figcaption>Chromecast build: control over Wi-Fi</figcaption></figure>
 <figure><img loading="lazy" src="img/infrared.png" width="720" height="405" alt="Infrared TV remote"><figcaption>Infrared remote for seven TV brands</figcaption></figure>
 <figure><img loading="lazy" src="img/wifi-guard.png" width="720" height="405" alt="Wi-Fi guard showing a possible attack"><figcaption>Warns about Wi-Fi deauth floods</figcaption></figure>
 <figure><img loading="lazy" src="img/channels.png" width="720" height="405" alt="Airtime per Wi-Fi channel"><figcaption>Finds the quietest Wi-Fi channel</figcaption></figure>
@@ -78,9 +88,11 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 </div></section>
 <section class="help"><h2>If something goes wrong</h2><dl>
 <dt>The StickS3 isn't in the list</dt><dd>Turn the watch off, hold the power button on the side for about 2 seconds until the green LED blinks, then try again.</dd>
+<dt>I chose the wrong TV remote</dt><dd>Install the other one and leave erase unticked. Your settings stay.</dd>
 <dt>I want the original firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
 <dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd></dl></section>
 </main>
 <footer>StickWatch Ptyskju version 1.1.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
+<script>document.getElementById('pick').addEventListener('change',e=>document.getElementById('install').setAttribute('manifest','manifest-'+e.target.value+'.json'))</script>
 </body>
 </html>

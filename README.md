@@ -18,6 +18,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 |---|---|---|
 | **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
 | **Menu** | All functions always shown | Turn off functions you don't use |
+| **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
@@ -26,7 +27,14 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 
 ## Install
 
-Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge on a computer and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
+Open **https://ptyskju.github.io/StickWatch-Ptyskju-version/** in Chrome or Edge on a computer, choose a build and press Install. Updating this way keeps your settings if you leave "erase device" unticked.
+
+| Build | TV remote in the menu |
+|---|---|
+| **Google TV** | Full remote over Bluetooth, for Google TV and Android TV |
+| **Chromecast** | [Play, pause, skip and stop](#chromecast) over Wi-Fi, for any Chromecast |
+
+Everything else is the same, including Infrared. To switch, install the other build with "erase device" unticked: your settings stay.
 
 This replaces the firmware on your StickS3. You can always put the factory firmware back from M5Stack's website, [burner.m5stack.com](https://burner.m5stack.com/).
 
@@ -41,16 +49,16 @@ One-time setup:
 1. **Actions** tab: enable workflows. GitHub turns them off on forks.
 2. **Settings, Pages, Build and deployment, Source**: choose **GitHub Actions**.
 
-Each run also has a `stickwatch-firmware` download with the four .bin files. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
+Each run also has a `stickwatch-firmware` download with the .bin files: `stickwatch-googletv.bin`, `stickwatch-chromecast.bin` and three that both builds share. To flash them yourself (`pip install esptool`), with the stick already running StickWatch Ptyskju version and keeping its settings:
 
 ```
-esptool.py --chip esp32s3 write_flash 0x10000 stickwatch.bin
+esptool.py --chip esp32s3 write_flash 0x10000 stickwatch-googletv.bin
 ```
 
 On a stick with other firmware:
 
 ```
-esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch.bin
+esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 stickwatch-googletv.bin
 ```
 
 ## First start
@@ -83,7 +91,8 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Channels** | Live airtime per 2.4 GHz channel and the quietest choice |
 | **BT scan** | Nearby Bluetooth LE devices |
 | **Trackers** | Warns when the same Find My, SmartTag, Tile or Google tag keeps moving with you, and helps you find it |
-| **Google TV** | Bluetooth remote |
+| **Google TV** | Bluetooth remote, in the Google TV build |
+| **Chromecast** | Play, pause, skip and stop whatever is being cast, over Wi-Fi, in the Chromecast build. See [Chromecast](#chromecast) |
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
 | **Pomodoro** | Work and break timer with three presets of your own |
@@ -117,6 +126,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Wi-Fi scan | details | next network, also in the details |
 | BT scan | scan again | next device |
 | Infrared, Google TV | send | next button (Google TV not connecting for 8 seconds: pair again) |
+| Chromecast | send, choose device | next button, next device |
 | Learn | | next button |
 | Memo | record / stop | play |
 | Stopwatch | start / stop | lap / reset |
@@ -138,6 +148,7 @@ The same as the main project, including the power button.
 | Lists | next row | details (Wi-Fi) | back |
 | Infrared | send | back | next button |
 | Google TV | send | back (not connected: pair again) | next button |
+| Chromecast | send, choose device | back | next button, next device |
 | Learn | next button | next button | back |
 | Memo | record / stop | play | back |
 | Stopwatch | start / stop | lap / reset | back |
@@ -165,6 +176,20 @@ While the watch is asleep or off, both sets are the same:
 | Off | on | 2 seconds: download mode |
 
 While the watch is awake in `ptyskju-variation`, holding never enters download mode; the web flasher starts that over USB by itself. To wake a sleeping watch, use KEY1 or KEY2: that is faster than a restart.
+
+## Chromecast
+
+![The Chromecast screen](docs/img/chromecast.png)
+
+Only in the Chromecast build. Controls whatever is being cast, whichever phone or app started it: play/pause, back 10 seconds, forward 30 seconds and stop casting. The last button chooses another device.
+
+- The watch must be [paired with the same Wi-Fi network](#first-start) as the Chromecast.
+- With one device it connects by itself. With more, you choose one and the watch goes straight to it next time.
+- A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
+- **Stop casting** closes the app on the Chromecast.
+- Connecting takes a few seconds, because the watch turns Wi-Fi on only for this screen. After 45 seconds without a button press it goes back to sleep.
+- It hasn't been tried on a real Chromecast yet, only against a simulated one.
+- For the home button, arrows and volume on a Google TV, install the Google TV build, which works over Bluetooth.
 
 ## Pomodoro
 
@@ -205,6 +230,12 @@ Or with arduino-cli:
 ```
 arduino-cli compile -b esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi StickWatch
 ```
+
+This gives you both TV remotes in one firmware. For one of the two, add `--build-property "compiler.cpp.extra_flags=-MMD -c -DSW_CAST=0"` (Google TV) or the same with `-DSW_GTV=0` (Chromecast).
+
+The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, which compresses them into `StickWatch/pages.h`. Fonts and Nixie digits are stored compressed too, and unpacked into PSRAM when first drawn. The workflow also leaves out Bluetooth roles a build doesn't use, see [firmware.yml](.github/workflows/firmware.yml).
+
+To see what that costs, open a serial monitor and send `k`: `wek` is how long the last wake took, `letters` the part of it spent unpacking.
 
 The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English")` and live mostly in `ui.cpp`.
 

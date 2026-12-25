@@ -1,6 +1,7 @@
 // Wifi, bluetooth, koppelen en tijd. De scanners luisteren alleen; er wordt niets verstoord.
 #pragma once
 #include "ui.h"
+#include <atomic>
 struct Known { char ssid[33]; char pass[65]; };
 #define MAX_KNOWN 5
 extern Known known[MAX_KNOWN]; extern uint8_t knownCount;
@@ -18,11 +19,15 @@ bool guardTick(Ui& u);                    // elke lus aanroepen; true als er een
 void chanStart();
 bool chanTick(Ui& u);
 // Google TV: het horloge is een gewone bluetooth-afstandsbediening
+#if SW_GTV
 void gtvStart(Ui& u);
 bool gtvTick(Ui& u);                      // true als de toestand verandert
 bool gtvKey(uint8_t fn);
 void gtvForget();
 void gtvStop();
+#else
+inline void gtvStart(Ui&){} inline bool gtvTick(Ui&){ return false; } inline bool gtvKey(uint8_t){ return false; } inline void gtvForget(){} inline void gtvStop(){}
+#endif
 // bluetooth
 enum { TAG_NONE, TAG_FINDMY, TAG_SMART, TAG_TILE, TAG_GOOGLE, TAG_OTHER };
 struct Seen { uint8_t addr[6]; uint8_t tag; int8_t rssi; };
@@ -37,6 +42,7 @@ void bleStop();
 // tijd
 extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio: 0 onbekend, 1 kanaal 1-13, 2 Noord-Amerika
 bool wifiConnectKnown(uint32_t ms, char* name);
+extern std::atomic<bool> wifiStop;         // true: wifiConnectKnown moet er meteen mee ophouden (andere taak)
 bool timeSync(uint32_t ms);
 // koppelen
 struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48];   // zelfde namen als in Cfg
