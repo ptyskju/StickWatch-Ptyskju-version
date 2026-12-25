@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Start screen with a progress bar when the watch turns on or restarts, instead of a black screen. Waking from sleep is as fast as before.
+- On the first start, the message that the watch is looking for networks is now visible. It was drawn with the backlight off.
+
 ## 1.2.0 (25 December 2026)
 - Dice: one die, two dice, a coin flip or a random number from 1 to 100. After Pomodoro in the menu.
 - With `ptyskju-variation`, holding the power button no longer starts download mode, also when the watch is asleep or off. To update, connect it over USB while it is awake. `default` is unchanged.

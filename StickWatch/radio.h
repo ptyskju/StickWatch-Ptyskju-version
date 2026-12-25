@@ -44,6 +44,8 @@ extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio
 bool wifiConnectKnown(uint32_t ms, char* name);
 extern std::atomic<bool> wifiStop;         // true: wifiConnectKnown moet er meteen mee ophouden (andere taak)
 bool timeSync(uint32_t ms);
+enum { SYNC_SCAN, SYNC_CONN, SYNC_TIME };
+extern void (*syncStep)(int step, float part);   // voortgang van die twee voor het opstartscherm, part = deel van de wachttijd; buiten het opstarten nullptr
 // koppelen
 struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48];   // zelfde namen als in Cfg
   uint8_t light, off, wrist, rightArm, sound, trackers, sync, night, tv, face, theme, font, bg, motion, nred, keys; uint16_t hide; Pomo pomo; };

@@ -347,5 +347,6 @@ void uiDraw(Cv& c,Screen s,const Ui& u){
     case S_CAST: cast(c,u); break;
 #endif
     case S_POMO: pomodoro(c,u); break; case S_DICE: dice(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
+    case S_BOOT: c.fillScreen(K(c,BG)); T(c,120,52,"StickWatch",M36,FG,C_); T(c,120,74,"Ptyskju version",F18,THEMES[0].a2,C_); bar(c,30,91,180,5,u.boot,THEMES[0].a2); T(c,120,120,u.msg2,F18,MUT,C_); break;   // vaste kleuren: het thema is nog niet gekozen
   }
 }
