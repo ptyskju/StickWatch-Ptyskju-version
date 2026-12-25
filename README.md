@@ -20,6 +20,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | **Menu** | All functions always shown | Turn off functions you don't use |
 | **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
+| **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
 | **Buttons** | One fixed layout | Two [button sets](#buttons): `default`, the same as the main project, and `ptyskju-variation` |
 | **Wi-Fi pairing page** | Also asks for alarm, step goal, language, clock and location | Only asks for the network, the rest is on the settings page |
 | **Watch faces and themes** | Nine faces, eight themes | Two more faces, Twin console and Systems, and an LCARS theme for all faces that follow the theme |
@@ -103,6 +104,7 @@ On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page th
 | **Infrared** | TV remote for Samsung, LG, Sony, Philips, Panasonic, Toshiba and Hisense, and it learns other codes |
 | **Sound, Memo** | Sound level meter (an estimate) and voice memos up to 5 minutes |
 | **Pomodoro** | Work and break timer with three presets of your own |
+| **Dice** | One die, two dice, a coin flip or a random number from 1 to 100 |
 | **Steps, Stopwatch, Timer, Alarm, Battery** | The everyday things |
 
 ![Moving backgrounds](docs/img/motion.gif)
@@ -139,6 +141,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 | Stopwatch | start / stop | lap / reset |
 | Timer | start / pause | other time, while it is not running |
 | Pomodoro | start / stop | next preset, while it is not running |
+| Dice | roll | one die, two dice, coin, 1 to 100 |
 | Trackers | scan | ignore this tag |
 | Wi-Fi guard, Channels | start again | |
 
@@ -161,6 +164,7 @@ The same as the main project, including the power button.
 | Stopwatch | start / stop | lap / reset | back |
 | Timer | start / pause | other time | back |
 | Pomodoro | start / stop | next preset | back |
+| Dice | roll | one die, two dice, coin, 1 to 100 | back |
 | Trackers | scan | ignore this tag | back |
 | Settings | change | back | next |
 
@@ -208,6 +212,14 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The bar shows work on the left and the break on the right.
 - Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
+
+## Dice
+
+![Dice, with two dice rolled](docs/img/dice.png)
+
+- **KEY1** rolls. A result is bright; while it rolls, and before your first roll, it is dimmed.
+- **Hold KEY1** (`ptyskju-variation`: press **KEY2**) for the next option: one die, two dice, a coin (H for heads, T for tails) or a number from 1 to 100.
+- The watch remembers the option and the last result until it restarts or turns off.
 
 ## Good to know
 

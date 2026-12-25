@@ -29,13 +29,13 @@ static const Theme* th=&THEMES[0]; static uint8_t zf=0;
 #define GRY (th->m[4])
 const char* themeName(int i){ return gLang?THEMES[i%THEME_COUNT].nl:THEMES[i%THEME_COUNT].en; }
 static uint32_t mix(uint32_t a,uint32_t b,int p){ uint32_t o=0; for(int k=0;k<24;k+=8) o|=(uint32_t)((((a>>k)&255)*(100-p)+((b>>k)&255)*p)/100)<<k; return o; }
-enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE, I_SW, I_TIMER, I_BAT, I_SET, I_POWER, I_VP, I_VM, I_MUTE, I_BRON, I_LEER, I_HOME, I_BACK, I_OK, I_PLAY, I_LEFT, I_UP, I_DOWN, I_RIGHT, I_GTV, I_POMO, I_CAST };   // de laatste twee staan niet in het lettertype, zie tomato() en castIcon()
+enum Ico { I_WIFI, I_SHIELD, I_BARS, I_BT, I_TAG, I_REMOTE, I_EAR, I_MIC, I_SHOE, I_SW, I_TIMER, I_BAT, I_SET, I_POWER, I_VP, I_VM, I_MUTE, I_BRON, I_LEER, I_HOME, I_BACK, I_OK, I_PLAY, I_LEFT, I_UP, I_DOWN, I_RIGHT, I_GTV, I_POMO, I_CAST, I_DICE };   // de laatste drie staan niet in het lettertype, zie tomato(), castIcon() en die()
 
 uint8_t gLang=0;
 const char* fontName(int i){ return ZNAME[gLang][i%ZCOUNT]; }
 int fontCount(){ return ZCOUNT; }
 const char* faceName(int i){ static const char* const n[2][FACE_COUNT]={{"Rev counter","Block","Analog","Nixie","Horizon","Digital","Rings","Sunset","Words","Twin console","Systems"},{"Toeren","Blok","Analoog","Nixie","Horizon","Digitaal","Ringen","Zonsondergang","Woorden","Dubbele console","Systemen"}}; return n[gLang][i%FACE_COUNT]; }
-static const char* const MENU_T[2][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Steps","Stopwatch","Timer","Pomodoro","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Stappen","Stopwatch","Timer","Pomodoro","Batterij","Instellingen"}};
+static const char* const MENU_T[2][MENU_COUNT]={{"Wi-Fi scan","Wi-Fi guard","Channels","BT scan","Trackers","Google TV","Chromecast","Infrared","Sound","Memo","Steps","Stopwatch","Timer","Pomodoro","Dice","Battery","Settings"},{"Wifi-scan","Wifi-wacht","Kanalen","BT-scan","Trackers","Google TV","Chromecast","Infrarood","Geluid","Memo","Stappen","Stopwatch","Timer","Pomodoro","Dobbelen","Batterij","Instellingen"}};
 static const char* const SET_T[2][SET_COUNT]={{"Theme","Digits","Background","Motion","Red at night","Brightness","Screen off after","Raise to wake","Rotate screen","Sound","Alarm","Trackers","Time sync","Night mode","TV brand","Clock","Language","Buttons","Web","Pair Wi-Fi"},{"Thema","Cijfers","Achtergrond","Beweging","Nachtrood","Licht","Scherm uit na","Pols optillen","Scherm draaien","Geluid","Wekker","Trackers","Tijd sync","Nachtrust","Tv-merk","Klok","Taal","Knoppen","Web","Wifi koppelen"}};
 #define MENU_NAMES MENU_T[gLang]
 #define SET_NAMES SET_T[gLang]
@@ -47,8 +47,8 @@ const char* setOpt(int set,int v){                        // de tekst bij stand 
   static const char* const WR[2][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"}}; static const char* const SN[2][3]={{"off","soft","normal"},{"uit","zacht","normaal"}};
   switch(set){ case SET_THEME: return themeName(v); case SET_FONT: return fontName(v); case SET_BG: return bgName(v); case SET_MOTION: return MOT[gLang][v%3]; case SET_LIGHT: return LI[v&3]; case SET_OFF: return OF[v%3];
     case SET_WRIST: return WR[gLang][v&3]; case SET_ROT: return v?"180°":"0°"; case SET_SOUND: return SN[gLang][v%3]; case SET_CLOCK: return v?TR("12 uur","12 h"):TR("24 uur","24 h"); case SET_LANG: return v?"Nederlands":"English"; case SET_KEYS: return v==KEYS_PTYSKJU?"ptyskju-variation":"default"; default: return ""; } }
-static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,4,4};
-static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_SHOE,I_SW,I_TIMER,I_POMO,I_BAT,I_SET};
+static const uint8_t MENU_COL[MENU_COUNT]={0,0,0,1,1,2,2,2,2,2,3,3,3,3,3,4,4};
+static const uint8_t MENU_ICO[MENU_COUNT]={I_WIFI,I_SHIELD,I_BARS,I_BT,I_TAG,I_GTV,I_CAST,I_REMOTE,I_EAR,I_MIC,I_SHOE,I_SW,I_TIMER,I_POMO,I_DICE,I_BAT,I_SET};
 static const char* const DAY_T[2][7]={{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"},{"zo","ma","di","wo","do","vr","za"}};
 #define DAY DAY_T[gLang]
 static const char* const MON_T[2][12]={{"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},{"jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"}};
@@ -56,7 +56,7 @@ static const char* const MON_T[2][12]={{"Jan","Feb","Mar","Apr","May","Jun","Jul
 
 struct Fnt { lgfx::VLWfont f; lgfx::PointerWrapper w; const uint8_t* z; uint32_t zn,n; bool ok;
   const lgfx::IFont* get(){ if(!ok){ uint8_t* b=unpack(z,zn,n); if(!b) return &fonts::Font0; w.set(b,n); ok=f.loadFont(&w); if(!ok) return &fonts::Font0; } return &f; } };   // pas uitpakken als hij nodig is
-#define FONTS(X) X(F16) X(F18) X(F20) X(F25) X(D23) X(M36) X(D56) X(IC20) X(IC28) X(IC25) X(IC70)
+#define FONTS(X) X(F16) X(F18) X(F20) X(F25) X(D23) X(M36) X(D56) X(D102) X(IC20) X(IC28) X(IC25) X(IC70)
 #define X(n) static Fnt n;
 FONTS(X)
 ZFONTS(X)
@@ -97,7 +97,10 @@ static void tomato(Cv& c,float x,float y,float s,uint32_t v){ uint32_t k=K(c,v);
 static void castIcon(Cv& c,float x,float y,float s,uint32_t v){ uint32_t k=K(c,v); auto p=[&](float q){ return s*q/70; }; float w=p(2.6f);   // scherm met golven linksonder
   auto l=[&](float a,float b,float d,float e){ c.drawWideLine(x+p(a),y+p(b),x+p(d),y+p(e),w,k); }; l(6,22,6,13); l(6,13,64,13); l(64,13,64,57); l(64,57,43,57); c.fillSmoothCircle((int)(x+p(8)),(int)(y+p(55)),(int)(p(4)+.5f),k);
   for(int r=16;r<=28;r+=12) for(int i=0;i<8;i++){ float a=i*(float)M_PI/16,b=(i+1)*(float)M_PI/16; l(6+r*sinf(a),57-r*cosf(a),6+r*sinf(b),57-r*cosf(b)); } }
-static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(f.get()); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
+static void die(Cv& c,int x,int y,int s,int n,uint32_t col,uint32_t hole){   // dobbelsteen met n ogen, linksboven op x,y
+  static const uint8_t P[7]={0,1,2,3,6,7,14}; c.fillSmoothRoundRect(x,y,s,s,(s*13+50)/100,K(c,col)); int m=s/2,d=(s*27+50)/100,r=(s*19+100)/200; if(r<1) r=1;   // bit 0 midden, 1 en 2 de twee diagonalen, 3 de zijkanten
+  auto dot=[&](int a,int b){ c.fillSmoothCircle(x+m+a*d,y+m+b*d,r,K(c,hole)); }; if(P[n%7]&1) dot(0,0); if(P[n%7]&2){ dot(-1,-1); dot(1,1); } if(P[n%7]&4){ dot(1,-1); dot(-1,1); } if(P[n%7]&8){ dot(-1,0); dot(1,0); } }
+static void I(Cv& c,int x,int y,Ico i,Fnt& f,uint32_t col){ if(i==I_DICE){ bool big=&f==&IC70; auto b=c.readPixelRGB(x,y); die(c,x+(big?6:3),y+(big?6:3),big?58:22,5,col,b.r<<16|b.g<<8|b.b); return; } if(i==I_CAST){ castIcon(c,x,y,&f==&IC70?70:28,col); return; } if(i==I_POMO){ tomato(c,x,y,&f==&IC70?70:28,col); return; } char s[2]={(char)(65+i),0}; c.setFont(f.get()); c.setTextColor(K(c,col)); c.setTextDatum(lgfx::top_left); c.drawString(s,x,y); }
 static void bar(Cv& c,int x,int y,int w,int h,float p,uint32_t col){ if(p<0)p=0; if(p>1)p=1; R(c,x,y,w,h,LINE); R(c,x,y,(int)(w*p+.5f),h,col); }
 static void seg(Cv& c,float x0,float y0,float x1,float y1,float r,uint32_t col){ c.drawWideLine(x0,y0,x1,y1,r,K(c,col)); }
 static void thou(char* b,uint32_t v){ if(v>=1000) sprintf(b,TR("%u.%03u","%u,%03u"),(unsigned)(v/1000),(unsigned)(v%1000)); else sprintf(b,"%u",(unsigned)v); }
@@ -307,6 +310,16 @@ static void pomodoro(Cv& c,const Ui& u){ uint32_t col=u.pomoBrk?th->a2:th->a1; f
   int wk=u.pomo.work[u.pomoSel],br=u.pomo.brk[u.pomoSel],W1=185*wk/(wk+br); if(W1<20) W1=20; if(W1>165) W1=165; int W2=185-W1,x2=47+W1;   // links werk, rechts pauze; gevuld is wat al voorbij is
   float a=u.pomoBrk?1:1-p,q=u.pomoBrk?1-p:0; R(c,45,67,W1,12,mix(th->bg,th->a1,28)); R(c,45,67,(int)(W1*a),12,th->a1); R(c,x2,67,W2,12,mix(th->bg,th->a2,28)); R(c,x2,67,(int)(W2*q),12,th->a2); int cur=u.pomoBrk?x2+(int)(W2*q):45+(int)(W1*a); if(cur>229) cur=229; R(c,cur,63,3,20,th->fg);
   for(int i=0;i<POMO_SETS;i++){ int x=45+i*63; bool s=i==u.pomoSel; c.fillSmoothRoundRect(x,96,61,30,6,K(c,s?col:mix(th->bg,th->fg,14))); sprintf(b,"%u/%u",u.pomo.work[i],u.pomo.brk[i]); T(c,x+30,118,b,F20,s?th->bg:th->mut,C_); } }
+// Dobbelen: steen, twee stenen, munt of 1-100. Gedimd zolang hij rolt en tot de eerste worp.
+static void letter(Cv& c,float x,float y,char ch,float k,uint32_t col){   // letter op de munt, k = hoe breed je hem ziet; in lijnen, want lettertypes zijn niet in te drukken
+  static const struct { char ch; int8_t n; int8_t p[4][4]; } LT[]={{'H',3,{{-12,-18,-12,18},{12,-18,12,18},{-12,0,12,0}}},{'T',2,{{-14,-18,14,-18},{0,-18,0,18}}},{'K',3,{{-11,-18,-11,18},{12,-18,-9,3},{-4,-1,13,18}}},{'M',4,{{-16,18,-16,-18},{16,18,16,-18},{-16,-18,0,8},{16,-18,0,8}}}};
+  for(auto& l:LT) if(l.ch==ch) for(int i=0;i<l.n;i++) seg(c,x+l.p[i][0]*k,y+l.p[i][1],x+l.p[i][2]*k,y+l.p[i][3],4.5f*(.5f+k/2),col); }
+static void dice(Cv& c,const Ui& u){ rail(c,u,I_DICE,YEL); c.fillRect(36,0,204,135,K(c,th->bg)); uint32_t col=u.diceLit?th->fg:mix(th->bg,th->fg,52),pill=mix(th->bg,th->fg,14); char b[8]; const int x=138,y=52;
+  if(u.dice==DICE_1) die(c,x-44,y-44,88,u.diceVal[0],col,th->bg);
+  else if(u.dice==DICE_2){ die(c,47,y-42,84,u.diceVal[0],col,th->bg); die(c,145,y-42,84,u.diceVal[1],col,th->bg); }
+  else if(u.dice==DICE_COIN){ float k=fabsf(u.diceTurn); bool head=(u.diceVal[0]==1)==(u.diceTurn>=0); int w=(int)(44*k+.5f); if(w>42) c.fillSmoothCircle(x,y,44,K(c,col)); else c.fillEllipse(x,y,w<2?2:w,44,K(c,col)); if(k>.35f) letter(c,x,y,head?TR('K','H'):TR('M','T'),k,th->bg); }
+  else { sprintf(b,"%u",u.diceVal[0]); T(c,x,y+36,b,D102,col,C_); }
+  for(int i=0;i<DICE_MODES;i++){ int px=43+i*49; bool s=i==u.dice; uint32_t bg=s?YEL:pill,fg=s?INK:th->mut; c.fillSmoothRoundRect(px,106,46,24,5,K(c,bg)); if(i<=DICE_2){ T(c,px+13,125,i?"2":"1",F20,fg,C_); die(c,px+22,110,16,5,fg,bg); } else T(c,px+23,125,i==DICE_COIN?TR("Munt","Coin"):"100",F20,fg,C_); } }
 static void batt(Cv& c,const Ui& u){ rail(c,u,I_BAT,GRY); char b[24]; batTxt(b,u); T(c,44,48,b,D56,batCol(u,FG)); if(u.charging){ T(c,232,26,TR("aan de lader","on charger"),F18,MUT,R_); T(c,232,49,u.bat>=99?TR("Vol","Full"):TR("Laden","Charging"),F25,OK,R_);} else { T(c,232,26,TR("nog ongeveer","about"),F18,MUT,R_); if(u.daysLeft>=2) sprintf(b,TR("%d dagen","%d days"),(int)(u.daysLeft+.5f)); else sprintf(b,TR("%d uur","%d h"),(int)(u.daysLeft*24+.5f)); T(c,232,49,b,F25,u.daysLeft<2?CRED:OK,R_); }
   float t=u.mAhScreen+u.mAhRadio+u.mAhSleep; if(t<=0) t=1; int w1=(int)(183*u.mAhScreen/t),w2=(int)(183*u.mAhRadio/t); R(c,45,62,w1,14,YEL); R(c,47+w1,62,w2,14,CBLU); R(c,49+w1+w2,62,183-w1-w2,14,0x8D969E);
   const char* n[3]={TR("Scherm","Screen"),"Radio",TR("Slaap","Sleep")}; float v[3]={u.mAhScreen,u.mAhRadio,u.mAhSleep}; uint32_t cl[3]={YEL,CBLU,MUT}; for(int i=0;i<3;i++){ int x=45+i*68; T(c,x,94,n[i],F18,cl[i]); sprintf(b,TR("%d,%d","%d.%d"),(int)v[i],(int)(v[i]*10)%10); T(c,x,112,b,F20); } T(c,45,130,TR("mAh vandaag, geschat","mAh today, estimated"),F16,MUT); }
@@ -333,6 +346,6 @@ void uiDraw(Cv& c,Screen s,const Ui& u){
 #if SW_CAST
     case S_CAST: cast(c,u); break;
 #endif
-    case S_POMO: pomodoro(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
+    case S_POMO: pomodoro(c,u); break; case S_DICE: dice(c,u); break; case S_MSG: c.fillScreen(K(c,BG)); T(c,120,64,u.msg1,W(c,u.msg1,F25)>228?F20:F25,FG,C_); T(c,120,92,u.msg2,F18,MUT,C_); break;
   }
 }

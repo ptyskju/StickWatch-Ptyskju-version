@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.2.0 (25 December 2026)
+- Dice: one die, two dice, a coin flip or a random number from 1 to 100. After Pomodoro in the menu.
 - With `ptyskju-variation`, holding the power button no longer starts download mode, also when the watch is asleep or off. To update, connect it over USB while it is awake. `default` is unchanged.
 - Tested on a real Chromecast, and the infrared remote on an LG TV.
 - Two new watch faces in the style of the LCARS panels from Star Trek: Twin console and Systems. They follow the colour theme and digit style.

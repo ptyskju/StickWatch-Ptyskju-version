@@ -19,6 +19,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
 | **Menu** | Altijd alle functies | Zet uit wat je niet gebruikt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
+| **Dobbelen** | Niet aanwezig | Een of twee dobbelstenen, een munt of een getal van 1 tot 100 |
 | **Knoppen** | Een vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
 | **Koppelpagina** | Vraagt ook wekker, stappendoel, taal, klok en plaats | Vraagt alleen het netwerk, de rest staat op de instellingenpagina |
 | **Wijzerplaten en thema's** | Negen wijzerplaten, acht thema's | Twee extra wijzerplaten, Dubbele console en Systemen, en een LCARS-thema voor alle wijzerplaten die het thema volgen |
@@ -66,7 +67,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 
 **`ptyskju-variation`**
 - **KEY1** kiest, schakelt, start en stopt, en opent op de klok het menu. Lang indrukken doet niets.
-- **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Trackers: tag negeren.
+- **KEY2** gaat naar de volgende wijzerplaat, menukeuze, instelling of optie. Bij Memo: afspelen. Stopwatch: ronde of wissen. Timer en Pomodoro: andere tijd, als hij stilstaat. Dobbelen: volgende keuze. Trackers: tag negeren.
 - **Aan/uit-knop** gaat een scherm terug. Houd hem 3 seconden vast en laat los om het horloge uit te zetten.
 
 **`default`** werkt zoals het hoofdproject. De aan/uit-knop herstart dan het horloge, dubbel drukken zet het uit en 2 seconden vasthouden start de downloadstand.
@@ -84,6 +85,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop, dan zit KEY2 rechts en
 | Stopwatch | start / stop | ronde / wissen | terug |
 | Timer | start / pauze | andere tijd | terug |
 | Pomodoro | start / stop | volgende keuze | terug |
+| Dobbelen | gooien | volgende keuze | terug |
 | Trackers | zoeken | tag negeren | terug |
 | Instellingen | wijzigen | terug | volgende |
 
@@ -109,6 +111,13 @@ Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke tele
 - **KEY2** (`ptyskju-variation`: de aan/uit-knop) gaat terug naar het menu.
 - De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De balk toont links het werk en rechts de pauze.
 - De drie keuzes wijzig je op de instellingenpagina bij **Pomodoro**: 1 tot 99 minuten.
+
+## Dobbelen
+![Dobbelen, met twee stenen](docs/img/dice.png)
+
+- **KEY1** gooit. De uitslag is helder; tijdens het rollen en voor de eerste worp is hij gedimd.
+- **Lang KEY1** (`ptyskju-variation`: **KEY2**) kiest de volgende: een steen, twee stenen, munt (K is kop, M is munt) of een getal van 1 tot 100.
+- Het horloge onthoudt je keuze en de laatste uitslag tot het herstart of uitgaat.
 
 ## Uiterlijk
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Nixie en Horizon houden hun eigen kleuren.
