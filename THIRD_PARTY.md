@@ -12,6 +12,5 @@ The MIT license in this repository covers the StickWatch Ptyskju version code. T
 | NimBLE-Arduino | Apache-2.0 | [h2zero/NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) |
 | Arduino core for ESP32 | LGPL-2.1 | [espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) |
 | ESP Web Tools 10.5.2, unmodified, in `docs/esp-web-tools` | Apache-2.0 | [esphome/esp-web-tools](https://github.com/esphome/esp-web-tools) |
-| Product photo of the StickS3 (scaled down, in `photo.h`) | © its owner, not covered by the MIT license | |
 
 Product names such as Samsung, Google TV and M5Stack belong to their owners. This project is not affiliated with them.
