@@ -17,7 +17,7 @@ Compared with [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch) 1
 | | Main project | This version |
 |---|---|---|
 | **Settings** | On the watch, plus a few on the Wi-Fi pairing page | Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi |
-| **Menu** | All functions always shown | Turn off functions you don't use |
+| **Menu and watch faces** | All functions and faces always shown | Turn off the functions and faces you don't use |
 | **Chromecast** | Not available | Play, pause, skip and stop over Wi-Fi |
 | **Pomodoro** | Not available | Work and break timer with three presets you can change in the browser |
 | **Dice** | Not available | One die, two dice, a coin or a number from 1 to 100 |
@@ -76,10 +76,16 @@ esptool.py --chip esp32s3 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0
 3. The watch sets the time. It takes the time zone, 12 or 24 hour clock, language and a rough location from your phone.
 
 ## Settings in your browser
+
+![The settings page: colour themes, watch faces and apps, each with a preview](docs/img/settings-page.webp)
+
 On the watch, open **Settings, Pair Wi-Fi** and scan the QR code. In the page that opens, tap **Settings** at the top (or go to `http://192.168.4.1/settings`).
 
 - Everything from the Settings menu is there, plus the watch face, alarm time and days, step goal and your location for sunrise and sunset and the three Pomodoro presets. Changes are saved and applied right away.
-- Under **Menu** you can turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Hiding Trackers doesn't stop the background scan, that is the separate Trackers switch under System.
+- **Look:** the page and all previews take the colours of the theme you choose.
+- **Watch faces:** tap a picture to show that face now. Switch a face off and the watch skips it when you go to the next one. At least one stays on.
+- **Apps:** turn off functions you don't use. They disappear from the menu on the watch. Settings itself always stays. Settings that belong to an app are right below it: the TV brand, step goal, Pomodoro presets and the background check for trackers, which keeps running when you turn off the Trackers app.
+- **Previews** are loaded from this project's GitHub Pages by your phone or computer, not by the watch. Without internet, as is common on the watch's own Wi-Fi, you see simple placeholders in the theme's colours and everything else works the same.
 - The page works while the watch shows the pairing screen. It closes 5 minutes after your last change.
 
 **Over your own Wi-Fi:** once the watch is paired, open **Settings, Web** and press KEY1. The row shows the watch's IP address; type it into the browser of any device on the same network. You can go back to the clock and watch changes appear live. Press KEY1 on the row again to turn it off.
@@ -126,7 +132,7 @@ There are two button sets. Choose one on the watch under **Settings, Buttons**, 
 ### ptyskju-variation
 
 - **KEY1** selects, switches, starts and stops. On the clock it opens the menu. Holding it does nothing.
-- **KEY2** goes to the next watch face, menu item, setting or option.
+- **KEY2** goes to the next watch face you haven't turned off, menu item, setting or option.
 - **Power button** goes back one screen. Hold it to turn the watch off.
 
 | Where | KEY1 | KEY2 |
@@ -212,7 +218,7 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - **Hold KEY1** (`ptyskju-variation`: press **KEY2** while it is stopped) for the next preset: 25/5, 50/10 or 90/15 minutes of work and break. This also resets the timer.
 - **KEY2** (`ptyskju-variation`: the power button) goes back to the menu.
 - The break starts by itself when the work time is up. After the break the watch waits until you press KEY1. The bar shows work on the left and the break on the right.
-- Change the three presets on the [settings page](#settings-in-your-browser), under **Pomodoro**: 1 to 99 minutes each.
+- Change the three presets on the [settings page](#settings-in-your-browser), under **Apps**, Pomodoro: 1 to 99 minutes each.
 - The watch sleeps in between to save battery, wakes up to warn you, and shows the Pomodoro again when you wake it. On the charger the screen stays on.
 
 ## Dice
@@ -259,6 +265,8 @@ The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, wh
 To see what that costs, open a serial monitor and send `k`: `wek` is how long the last wake took, `letters` the part of it spent unpacking.
 
 The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English")` and live mostly in `ui.cpp`.
+
+The previews on the settings page are in `docs/previews/`, drawn by the watch's own code. After changing how a face or app looks, run `python3 tools/preview.py`. It needs g++, zlib, Pillow and the M5GFX library. They are only online after a push to `main`.
 
 ## License
 

@@ -48,7 +48,7 @@ enum { SYNC_SCAN, SYNC_CONN, SYNC_TIME };
 extern void (*syncStep)(int step, float part);   // voortgang van die twee voor het opstartscherm, part = deel van de wachttijd; buiten het opstarten nullptr
 // koppelen
 struct PairCfg { uint8_t alarmOn, alarmH, alarmM, alarmDays; uint32_t goal; uint8_t lang, h12, region, locSet; float lat, lon; char tz[48];   // zelfde namen als in Cfg
-  uint8_t light, off, wrist, rightArm, sound, trackers, sync, night, tv, face, theme, font, bg, motion, nred, keys, hold; uint16_t hide; Pomo pomo; };
+  uint8_t light, off, wrist, rightArm, sound, trackers, sync, night, tv, face, theme, font, bg, motion, nred, keys, hold; uint16_t hide, faceHide; Pomo pomo; };
 void pairStart(Ui& u, const PairCfg& c);
 bool pairTick(Ui& u, PairCfg& c, bool& cfgChanged);   // false als het koppelen klaar of verlopen is
 void pairStop();

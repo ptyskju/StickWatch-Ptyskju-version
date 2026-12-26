@@ -12,7 +12,7 @@
 extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define TR(nl,en) (gLang?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.2.2"
+#define SW_VERSION "1.3.0"
 // Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -82,5 +82,8 @@ const char* themeName(int i); const char* fontName(int i); int fontCount(); cons
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op het horloge en op de webpagina
 enum { MENU_GTV = 5, MENU_CAST = 6, MENU_MISSING = (SW_GTV ? 0 : 1 << MENU_GTV) | (SW_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
 int menuStep(uint16_t hide, int from, int dir);   // volgend (1) of vorig (-1) zichtbaar menu-item
+enum { FACE_ALL = (1 << FACE_COUNT) - 1 };         // alle wijzerplaten verborgen: mag niet
+int faceStep(uint16_t hide, int from);            // volgende zichtbare wijzerplaat; from als er geen andere is
+enum { THEME_WEB = 9 }; uint32_t themeWeb(int i, int k);   // kleuren voor de webpagina: achtergrond, tekst, accent 1 en 2, de vijf menukleuren
 bool uiAnimated(const Ui& u); void uiInit();
 void uiDraw(Cv& c, Screen s, const Ui& u);

@@ -29,7 +29,7 @@ button.go:hover{background:#FFD75A}button.go:focus-visible,a:focus-visible{outli
 .pick label:has(:checked){border-color:#F2C230;background:rgba(242,194,48,.12)}.pick label:has(:focus-visible){outline:3px solid #EB5F17;outline-offset:3px}
 section{padding:56px 0 0}ol{padding-left:1.3em;margin:0;max-width:40em}li{margin-bottom:12px}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 20px}figure{margin:0}figcaption{margin-top:8px}
-.help{max-width:40em}.help dt{font-weight:600;margin-top:16px}.help dd{margin:4px 0 0}
+.wide{display:block;width:100%;height:auto;border-radius:12px;margin:24px 0}.help{max-width:40em}.help dt{font-weight:600;margin-top:16px}.help dd{margin:4px 0 0}
 table{width:100%;border-collapse:collapse}th,table td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid #9FADB3}th{font-weight:600}tbody th{width:22%}tbody td{width:39%}.lead{margin:-8px 0 16px}
 a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 @media(max-width:480px){.pick{grid-template-columns:1fr}}
@@ -55,7 +55,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <section><h2>Changes from main project</h2><p class="lead">Compared with <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a> 1.1.0.</p>
 <table><thead><tr><td></td><th scope="col">Main project</th><th scope="col">This version</th></tr></thead><tbody>
 <tr><th scope="row">Settings</th><td data-l="Main project">On the watch, plus a few on the Wi-Fi pairing page</td><td data-l="This version">Also in your browser, over the watch's own Wi-Fi or your home Wi-Fi</td></tr>
-<tr><th scope="row">Menu</th><td data-l="Main project">All functions always shown</td><td data-l="This version">Turn off functions you don't use</td></tr>
+<tr><th scope="row">Menu and watch faces</th><td data-l="Main project">All functions and faces always shown</td><td data-l="This version">Turn off the functions and faces you don't use</td></tr>
 <tr><th scope="row">Chromecast</th><td data-l="Main project">Not available</td><td data-l="This version">Play, pause, skip and stop over Wi-Fi, in the Chromecast build</td></tr>
 <tr><th scope="row">Pomodoro</th><td data-l="Main project">Not available</td><td data-l="This version">Work and break timer with three presets you can change in the browser</td></tr>
 <tr><th scope="row">Dice</th><td data-l="Main project">Not available</td><td data-l="This version">One die, two dice, a coin or a number from 1 to 100</td></tr>
@@ -64,8 +64,8 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <tr><th scope="row">Wi-Fi pairing page</th><td data-l="Main project">Also asks for alarm, step goal, language, clock and location</td><td data-l="This version">Only asks for the network, the rest is on the settings page</td></tr>
 <tr><th scope="row">Firmware builds</th><td data-l="Main project">Built by hand</td><td data-l="This version">Built by GitHub Actions, which also publishes the install page</td></tr>
 </tbody></table></section>
-<section class="help"><h2>Settings page</h2><p>Change the watch's settings from your phone or computer. Changes are saved and applied right away.</p><dl>
-<dt>What is on it</dt><dd>Watch face, theme and digits, brightness, raise to wake, sound, alarm time and days, step goal, location, the three Pomodoro presets, and which functions show in the menu.</dd>
+<section class="help"><h2>Settings page</h2><p>Change the watch's settings from your phone or computer. Changes are saved and applied right away, and the page takes the colours of the theme you choose.</p><img class="wide" loading="lazy" src="img/settings-page.webp" width="1677" height="1092" alt="Settings page on a phone: colour themes, watch faces and apps, each with a preview"><dl>
+<dt>What is on it</dt><dd>Theme and digits, which watch faces and apps you use, with a preview of each, alarm time and days, step goal, the three Pomodoro presets, buttons, brightness, raise to wake, sound and location. The previews need internet; without it you see simple placeholders.</dd>
 <dt>Open it without home Wi-Fi</dt><dd>On the watch, open <b>Settings, Pair Wi-Fi</b> and scan the QR code. Then tap <b>Settings</b> at the top of the page, or go to 192.168.4.1/settings.</dd>
 <dt>Open it over your home Wi-Fi</dt><dd>On a paired watch, open <b>Settings, Web</b> and press KEY1. Type the address shown on the watch into your browser, on the same network.</dd>
 <dt>Good to know</dt><dd>The page turns itself off after 5 minutes without use. It has no password: while it is on, anyone on your Wi-Fi can change the settings, but not see your Wi-Fi passwords.</dd></dl></section>
@@ -94,7 +94,7 @@ a{color:inherit}footer{padding-top:56px;padding-bottom:48px}
 <dt>I want the original firmware back</dt><dd>Install the factory firmware for StickS3 from M5Stack's website, <a href="https://burner.m5stack.com/">burner.m5stack.com</a>.</dd>
 <dt>Does this work on other M5Stack devices?</dt><dd>No. It is made for the StickS3 only.</dd></dl></section>
 </main>
-<footer>StickWatch Ptyskju version 1.2.2. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
+<footer>StickWatch Ptyskju version 1.3.0. <a href="https://github.com/ptyskju/StickWatch-Ptyskju-version">Open source</a> under the MIT license, based on <a href="https://github.com/Badwordz/StickWatch">StickWatch by Badwordz</a>. Not affiliated with M5Stack.</footer>
 <script>document.getElementById('pick').addEventListener('change',e=>document.getElementById('install').setAttribute('manifest','manifest-'+e.target.value+'.json'))</script>
 </body>
 </html>

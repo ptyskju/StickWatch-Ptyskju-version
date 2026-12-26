@@ -149,12 +149,15 @@ static WebServer* web; static DNSServer* dns; static String netJson; static uint
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
 static constexpr uint8_t FLD_FACE=255;                  // de wijzerplaat staat niet in het instellingenmenu van het horloge
+enum : uint8_t { G_LOOK, G_FACES, G_APPS, G_ALARM, G_KEYS, G_SCREEN, G_SYSTEM };   // de koppen op de pagina, van boven naar beneden; bij G_APPS zet de pagina de instelling onder haar app
 static const Fld FLD[]={
-  {"face",&PairCfg::face,FACE_COUNT,FLD_FACE,0,false}, {"theme",&PairCfg::theme,THEME_COUNT,SET_THEME,0,false}, {"font",&PairCfg::font,0,SET_FONT,0,false}, {"bg",&PairCfg::bg,BG_COUNT,SET_BG,0,false}, {"motion",&PairCfg::motion,3,SET_MOTION,0,false}, {"nred",&PairCfg::nred,2,SET_NRED,0,true},
-  {"light",&PairCfg::light,4,SET_LIGHT,1,false}, {"off",&PairCfg::off,3,SET_OFF,1,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,1,false}, {"rightArm",&PairCfg::rightArm,2,SET_ROT,1,false}, {"night",&PairCfg::night,2,SET_NIGHT,1,true},
-  {"sound",&PairCfg::sound,3,SET_SOUND,2,false}, {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,2,true},
-  {"trackers",&PairCfg::trackers,2,SET_TRACK,3,true}, {"sync",&PairCfg::sync,2,SET_SYNC,3,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,3,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,3,false}, {"lang",&PairCfg::lang,2,SET_LANG,3,false},
-  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,5,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,5,false} };
+  {"theme",&PairCfg::theme,THEME_COUNT,SET_THEME,G_LOOK,false}, {"font",&PairCfg::font,0,SET_FONT,G_LOOK,false}, {"bg",&PairCfg::bg,BG_COUNT,SET_BG,G_LOOK,false}, {"motion",&PairCfg::motion,3,SET_MOTION,G_LOOK,false}, {"nred",&PairCfg::nred,2,SET_NRED,G_LOOK,true},
+  {"face",&PairCfg::face,FACE_COUNT,FLD_FACE,G_FACES,false},
+  {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false},
+  {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false},
+  {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,G_KEYS,false},
+  {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"rightArm",&PairCfg::rightArm,2,SET_ROT,G_SCREEN,false},
+  {"lang",&PairCfg::lang,2,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
 static const char* fldOpt(const Fld& f,int v){ return f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }
@@ -168,9 +171,9 @@ static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key)
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(4096); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
+  pairT0=millis(); String o; o.reserve(5120); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
   for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
-  char b[80]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="]}";
+  char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+="]}";
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets
   PairCfg c=pc; long v; int got=0; bool ok=true;
@@ -180,6 +183,8 @@ static void saveSettings(){                                // alleen de meegestu
   if(web->hasArg("d")){ got++; if(num("d",1,127,v)) c.alarmDays=v; else ok=false; }
   if(web->hasArg("goal")){ got++; if(num("goal",1000,50000,v)) c.goal=v; else ok=false; }
   if(web->hasArg("hide")){ got++; if(num("hide",0,(1<<(MENU_COUNT-1))-1,v)) c.hide=v; else ok=false; }
+  if(web->hasArg("fhide")){ got++; if(num("fhide",0,FACE_ALL-1,v)) c.faceHide=v; else ok=false; }   // FACE_ALL zelf mag niet: er blijft altijd een wijzerplaat over
+  if(c.faceHide>>c.face&1){ if(web->hasArg("face")) c.faceHide&=~(1<<c.face); else c.face=faceStep(c.faceHide,c.face); }   // een gekozen wijzerplaat gaat aan; gaat de huidige uit, dan komt de volgende
   for(int i=0;i<POMO_SETS;i++) for(int b=0;b<2;b++){ char k[3]={b?'b':'w',(char)('0'+i),0}; if(web->hasArg(k)){ got++; if(num(k,1,POMO_MAX,v)) (b?c.pomo.brk:c.pomo.work)[i]=v; else ok=false; } }
   if(web->hasArg("lat")||web->hasArg("lon")){ got++; if(deg("lat",90,c.lat)&&deg("lon",180,c.lon)) c.locSet=1; else ok=false; }
   if(!ok||!got){ web->send(400,"text/plain","error"); return; } if(web->hasArg("lang")) ownLang=true; if(web->hasArg("h12")) ownClock=true; pc=c; cfgNew=true; pairT0=millis(); web->send(200,"text/plain","ok"); }
