@@ -90,8 +90,9 @@ static void trkMerge(){                                  // alarm: dezelfde loss
 static void trkUi(){ u.trackFound=rt.trkAlert>=0; if(u.trackFound){ Trk& x=rt.trk[rt.trkAlert]; u.trackMin=(x.last-x.first)/60; strcpy(u.trackKind,tagName(x.tag)); } }
 
 // ---- Slapen ----------------------------------------------------------------
+static void castDrop();
 static void deepSleep(){
-  radioOff(); if(displayOn){ M5.Speaker.end(); M5.Mic.end(); irPower(false); M5.Display.setBrightness(0); M5.Display.sleep(); M5.Display.waitDisplay(); }
+  castDrop(); radioOff(); if(displayOn){ M5.Speaker.end(); M5.Mic.end(); irPower(false); M5.Display.setBrightness(0); M5.Display.sleep(); M5.Display.waitDisplay(); }
   uint32_t t0=millis(); while((!digitalRead(PIN_KEY1)||!digitalRead(PIN_KEY2))&&millis()-t0<3000) delay(10);
   uint32_t t=nowS(),w=t-t%3600+3601; if(rt.timerRun&&rt.timerEnd<w) w=rt.timerEnd; if(rt.pomo.run&&rt.pomo.end<w) w=rt.pomo.end; int64_t a=nextAlarm(); if(a&&a<w) w=a; if(cfg.trackers&&!nightNow()){ if(rt.trkNext<t) rt.trkNext=t+900; if(rt.trkNext<w) w=rt.trkNext; }
   int64_t us=((int64_t)w*1000-nowMs())*1000; us-=(int64_t)(us*(rt.ppm/1e6f)); if(us<1000000) us=1000000;
@@ -145,8 +146,24 @@ static void radioBill(){ if(radioBusy){ account((millis()-radioT0)/1000.f,95,rt.
 static void radioStart(){ radioBill(); radioT0=millis(); radioBusy=true; }
 static void webStop(){ if(webSt==WEB_ON){ homeStop(); account((millis()-webT0)/1000.f,95,rt.mRadio); } webSt=WEB_OFF; }
 static void webToggle(){
-  if(webSt==WEB_ON){ webStop(); return; } strcpy(u.msg1,"Web"); strcpy(u.msg2,TR("verbinden met wifi…","connecting to Wi-Fi…")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0);
+  if(webSt==WEB_ON){ webStop(); return; } castDrop(); strcpy(u.msg1,"Web"); strcpy(u.msg2,TR("verbinden met wifi…","connecting to Wi-Fi…")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0);
   webT0=millis(); bool ok=homeStart(webIp); webSt=ok?WEB_ON:WEB_FAIL; if(!ok) account((millis()-webT0)/1000.f,95,rt.mRadio); lastTouch=millis(); }
+static void lightUp(){ if(!dark) return; dark=false; dirty=true; M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=millis(); }
+// ---- Chromecast --------------------------------------------------------------
+// Na gebruik blijft de verbinding nog CAST_KEEP staan, ook met het scherm uit of op een ander scherm. Tot CAST_SOON na het laatste gebruik verbindt het horloge bij het
+// wekken alvast. Beide tellen pas vanaf een gelukte verbinding op het scherm Chromecast; alvast verbinden telt niet mee.
+static constexpr uint32_t CAST_KEEP=600000, CAST_SOON=3600; static constexpr uint8_t CAST_BAT=15;   // ms, s, en onder deze lading geen van beide
+RTC_DATA_ATTR static uint32_t castLast; static uint32_t castT0, castUntil; static bool castOn, castPre, castLow;   // castPre: alvast verbonden, nog niet gebruikt
+static void castBill(){ if(castOn) account((millis()-castT0)/1000.f,castLow?20:95,rt.mRadio); castT0=millis(); }   // 20 mA zuinig verbonden is een schatting
+static void castDrop(){ if(!castOn) return; castStop(); castBill(); castOn=castPre=castLow=false; }
+static void castBegin(bool pre){ castDrop(); castOn=true; castPre=pre; castT0=millis(); castUntil=castT0+60000; castStart(pre); castTick(u); }
+static void castUse(){ castPre=false; castUntil=millis()+CAST_KEEP; castLast=nowS(); }
+static bool castKeep(){ return castOn&&!castPre&&u.castState==CS_ON&&u.bat>=CAST_BAT&&(int32_t)(castUntil-millis())>0; }
+static void castPoll(uint32_t t){
+  if(!castOn) return; const bool see=scr==S_CAST; const uint8_t old=u.castState; if(castTick(u)&&see) dirty=true; if(see&&!dark&&old!=u.castState) lastTouch=t;
+  if(u.castState>=CS_NOWIFI){ if(!see){ if(castPre) castLast=0; castDrop(); return; } if(castPre){ castBegin(false); return; } }   // alvast verbinden mislukt: niet blijven proberen, en op het scherm zelf nu gewoon zoeken
+  if(see&&u.castState==CS_ON&&(castPre||old!=CS_ON)) castUse(); if(!see&&(int32_t)(t-castUntil)>=0){ castDrop(); return; }
+  bool rest=dark||!see,low=rest&&u.castState==CS_ON; castRest(rest); if(low!=castLow){ castBill(); castLow=low; } }
 // ---- Pomodoro ----------------------------------------------------------------
 // Na het werk begint de pauze vanzelf; na de pauze wacht het horloge op KEY1. Bewaard in flash, want een klik op de aan/uit-knop herstart een slapend horloge.
 static uint32_t pomoDur(bool brk){ return 60u*(brk?cfg.pomo.brk:cfg.pomo.work)[cfg.pomoSel]; }
@@ -168,18 +185,18 @@ static void diceTick(uint32_t t){ if(!diceRun) return; static const int N=8,END=
   if(rt.dice==DICE_COIN){ memcpy(u.diceVal,rt.diceVal[rt.dice],2); u.diceTurn=cosf((1-(float)ms/END)*6*(float)M_PI); dirty=true; return; }
   int s=0; for(int e=60;s<N-1&&ms>=e;) e+=60+12*++s; if(s!=diceStep){ diceStep=s; for(auto& v:u.diceVal) v=diceRnd(); dirty=true; } }
 static void leave(){
-  switch(scr){ case S_CAST: castStop(); break; case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); break; default: break; }
+  switch(scr){ case S_CAST: if(!castKeep()) castDrop(); break; case S_GTV: case S_WIFI: case S_CHAN: case S_GUARD: case S_BLE: case S_TRACK: case S_WDETAIL: radioOff(); follow=false; break; case S_REMOTE: irPower(false); break; case S_LEARN: irLearnStop(); break; case S_MEMO: if(u.memoState) memoStop(); M5.Mic.end(); break; case S_SOUND: M5.Mic.end(); break; case S_PAIR: pairStop(); break; default: break; }
   radioBill(); u.busy=false; }
 static void go(Screen s){
   if(!((scr==S_WIFI&&s==S_WDETAIL)||(scr==S_WDETAIL&&s==S_WIFI))) leave(); Screen from=scr; scr=s; dirty=true; lastTouch=scrT0=millis();
-  switch(s){ case S_WIFI: case S_WDETAIL: case S_GUARD: case S_CHAN: case S_BLE: case S_TRACK: case S_GTV: case S_CAST: case S_PAIR: webStop(); break; default: if(webSt==WEB_FAIL) webSt=WEB_OFF; }   // deze schermen hebben de radio zelf nodig
+  switch(s){ case S_WIFI: case S_WDETAIL: case S_GUARD: case S_CHAN: case S_BLE: case S_TRACK: case S_GTV: case S_PAIR: castDrop(); [[fallthrough]]; case S_CAST: webStop(); break; default: if(webSt==WEB_FAIL) webSt=WEB_OFF; }   // deze schermen hebben de radio zelf nodig
   setVals();
   switch(s){
     case S_MENU: if(u.hide>>u.menu&1) u.menu=menuStep(u.hide,u.menu,1); break;
     case S_WIFI: if(from!=S_WDETAIL){ u.sel=0; u.netCount=0; u.busy=true; radioStart(); wifiScanStart(); } break;
     case S_CHAN: u.busy=true; u.chanBest=0; memset(u.chanLoad,0,13); memset(u.chanAps,0,13); radioStart(); chanStart(); break;
     case S_GTV: u.gtvState=255; u.gtvFlash=0; u.gtvSlow=false; gtvT0=millis(); radioStart(); gtvStart(u); gtvTick(u); break;
-    case S_CAST: u.castFn=u.castFlash=0; radioStart(); castStart(); castTick(u); break;
+    case S_CAST: u.castFlash=0; if(castOn&&u.castState<CS_NOWIFI){ if(u.castState==CS_ON) castUse(); } else { u.castFn=0; castBegin(false); } break;
     case S_WDETAIL: u.pmf=-1; u.busy=u.nets[u.sel].auth>=2; break;
     case S_GUARD: memset(u.guardHist,0,sizeof u.guardHist); u.guardRate=0; u.guardTotal=0; u.guardAlert=false; u.guardTarget[0]=0; u.guardSecs=0; u.guardCh=1; radioStart(); guardStart(); break;
     case S_BLE: u.sel=0; u.devCount=0; u.busy=true; radioStart(); bleStart(5000,true); break;
@@ -194,7 +211,7 @@ static void go(Screen s){
     default: break; }
 }
 static Screen alarmBack=S_FACE;                          // waar het horloge na de melding heen gaat
-static void alarmNow(const char* t,Screen back=S_FACE){ go(S_ALARM); u.alarmText=t; alarmBack=back; }
+static void alarmNow(const char* t,Screen back=S_FACE){ lightUp(); go(S_ALARM); u.alarmText=t; alarmBack=back; }
 static void sendIr(){ bool ok; if(learned[u.fn].n){ ok=true; for(int i=0;i<3;i++){ if(i) delay(46); ok=irSendRaw(learned[u.fn].us,learned[u.fn].n)&&ok; } } else ok=irSendKey(cfg.tv,u.fn); u.irFlash=ok?6:0; }
 static void imuRedo(){ if(!rt.imuOk){ stepsUpdate(); rt.imuOk=imuSetup(cfg.wrist,cfg.rightArm); rt.stepRaw=0; } }
 static void keysPower(){ pwrAwake(cfg.keys!=KEYS_DEFAULT); }   // bij "default" doet de voedingschip zelf wat de aan/uit-knop doet
@@ -216,7 +233,7 @@ static void timerUi(){ if(!rt.timerTotal){ rt.timerTotal=rt.timerLeft=300; } u.t
 
 static void back(){ switch(scr){ case S_FACE: break; case S_MENU: go(S_FACE); break; case S_WDETAIL: go(S_WIFI); break; case S_LEARN: go(S_REMOTE); break; case S_PAIR: go(S_SETTINGS); break; default: go(S_MENU); } }
 static void powerOff(){                                  // aan/uit-knop vastgehouden
-  leave(); webStop(); scr=S_FACE; if(rt.pomo.run) pomoStop(); stepsUpdate(); stepsSave(); if(dark){ dark=false; M5.Display.setBrightness(LIGHT[cfg.light]); }
+  leave(); castDrop(); webStop(); scr=S_FACE; if(rt.pomo.run) pomoStop(); stepsUpdate(); stepsSave(); if(dark){ dark=false; M5.Display.setBrightness(LIGHT[cfg.light]); }
   strcpy(u.msg1,TR("Uitschakelen","Turning off")); strcpy(u.msg2,TR("laat de knop los","release the button")); uiDraw(canvas,S_MSG,u); canvas.pushSprite(0,0);
   pwrOff(); deepSleep(); }                               // komt hier alleen als de voedingschip niet luisterde
 // Knoppenset ptyskju: KEY1 = kiezen/starten, KEY2 = volgende optie (lang: naar de klok), aan/uit = terug. Vertaalt naar de toets die in de set
@@ -245,7 +262,7 @@ static bool inApp(Screen a){ return scr==a||(a==S_WIFI&&scr==S_WDETAIL)||(a==S_R
 static void shortcut(){                                  // vanuit elk scherm naar de gekozen app; ben je daar al, dan naar de klok
   if(cfg.hold!=HOLD_CLOCK&&!inApp(APPS[cfg.hold-1])){ u.menu=cfg.hold-1; go(APPS[u.menu]); } else if(scr!=S_FACE) go(S_FACE); }
 static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 3 = aan/uit-knop
-  lastTouch=millis(); dirty=true; if(dark){ dark=false; M5.Display.setBrightness(LIGHT[cfg.light]); return; }
+  lastTouch=millis(); dirty=true; if(scr==S_CAST&&u.castState==CS_ON) castUse(); if(dark){ lightUp(); return; }
   if(scr==S_ALARM){ M5.Speaker.stop(); go(alarmBack); return; } if(scr==S_MSG&&!(k==2&&lng)){ go(S_SETTINGS); return; } if(k==3){ back(); return; }
   if(k==2&&lng&&cfg.hold){ shortcut(); return; }          // zonder sneltoets doet lang KEY2 wat de knoppenset zegt
   if(cfg.keys==KEYS_PTYSKJU&&!ptyskjuKey(k,lng)) return; if(k==2&&lng){ if(scr==S_FACE){ cfg.font=(cfg.font+1)%fontCount(); cfgSave(); look(); } else go(S_FACE); return; }
@@ -273,11 +290,11 @@ static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 
     default: if(k==2) go(S_MENU); break; }
 }
 static void tick(){
-  uint32_t t=millis(); static uint32_t half=0, beepT=0; bool h=t-half>=500; if(h) half=t;
+  uint32_t t=millis(); static uint32_t half=0, beepT=0; bool h=t-half>=500; if(h) half=t; castPoll(t); { bool l=castOn&&u.castState==CS_ON; if(l!=u.castLink){ u.castLink=l; dirty=true; } }
   switch(scr){
     case S_CHAN: if(chanTick(u)){ u.busy=false; dirty=true; } break;
     case S_GTV: if(gtvTick(u)){ dirty=true; lastTouch=gtvT0=t; } { bool slow=u.gtvState==1&&t-gtvT0>8000; if(slow!=u.gtvSlow){ u.gtvSlow=slow; dirty=true; } } if(h&&u.gtvFlash){ u.gtvFlash--; dirty=true; } break;
-    case S_CAST: { uint8_t old=u.castState; if(castTick(u)) dirty=true; if(old!=u.castState) lastTouch=t; if(h&&u.castFlash){ u.castFlash--; dirty=true; } } break;
+    case S_CAST: if(h&&u.castFlash){ u.castFlash--; dirty=true; } break;
     case S_WIFI: if(u.busy&&wifiScanPoll(u)){ u.busy=false; dirty=true; lastTouch=t; radioBill(); WiFi.mode(WIFI_OFF); } break;
     case S_WDETAIL: if(u.busy&&t-scrT0>60){ radioStart(); u.pmf=pmfMeasure(u.nets[u.sel]); radioOff(); radioBill(); u.busy=false; dirty=true; } break;
     case S_GUARD: { bool was=u.guardAlert; if(guardTick(u)){ dirty=true; if(u.guardAlert&&(!was||u.guardSecs%5==0)) beep(2600,120); if(u.guardAlert&&!was&&dark){ dark=false; M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=t; } } } break;
@@ -351,6 +368,7 @@ void setup(){
   if(rt.trkAlert>=0&&!rt.trkShown&&why==ESP_SLEEP_WAKEUP_TIMER){ rt.trkShown=true; go(S_TRACK); beep(2400,200); }
   if(cold) pomoLoad(); if(rt.pomo.run&&rt.pomoShow&&scr==S_FACE) go(S_POMO); rt.pomoShow=false;
   if(scr!=S_ALARM) checkDue(); uiDraw(canvas,scr,u); canvas.pushSprite(0,0); M5.Display.setBrightness(LIGHT[cfg.light]); lastTouch=bootMs=millis(); setCpuFrequencyMhz(80);      /* op volle snelheid opstarten, daarna zuinig */ if(!cold){ wakeMs=bootMs; wakeFont=unpackUs/1000; }
+  if(why==ESP_SLEEP_WAKEUP_EXT1&&(scr==S_FACE||scr==S_POMO)&&castLast&&nowS()-castLast<CAST_SOON&&u.bat>=CAST_BAT) castBegin(true);   // pols of knop, kort na het vorige gebruik
 }
 void loop(){
   static uint32_t awake=0; static bool armed=false; M5.update(); uint32_t t=millis(); if(!awake) awake=t;
@@ -360,13 +378,15 @@ void loop(){
   usbCmd(); refresh(); if(scr!=S_ALARM&&u.memoState!=1) checkDue(); webTick(); tick();
   if(t-awake>=5000){ account((t-awake)/1000.f,(dark?28:28+LIGHT[cfg.light]*0.09f)+(scr==S_FACE&&moving()&&uiAnimated(u)?8:0),rt.mScreen); awake=t; }
   if(dirty&&!dark){ dirty=false; lastDraw=t; u.ms=moving()?(uint32_t)(nowMs()%3600000LL)+1:0; uiDraw(canvas,scr,u); uint32_t d=millis(); canvas.pushSprite(0,0); drawMs=d-t; pushMs=millis()-d; frames++; }
+  if(dark&&castOn&&cfg.wrist&&!nightNow()){ static uint32_t p=0; int16_t v[3]; if(t-p>=100){ p=t; if(imuPoll(v)){ lightUp(); if(scr==S_CAST) lastTouch-=37000; } } }   // slaapt niet, dus de polsbeweging zelf lezen; Chromecast dan 8 s tonen in plaats van 45
   if(!onUsb&&u.bat<2&&scr!=S_PAIR&&!usbNow()){ deepSleep(); }
   t=millis(); uint32_t idle=t-lastTouch,lim=OFFS[cfg.off]*1000; bool stay=(coldBoot&&t<45000&&scr==S_FACE)||scr==S_PAIR||scr==S_ALARM||webSt==WEB_ON||u.busy||pwrHeld()||(scr==S_MEMO&&u.memoState);
   if(scr!=S_FACE) lim=20000; if(scr==S_SOUND||scr==S_CHAN||(scr==S_TRACK&&follow)||(scr==S_GTV&&u.gtvState==0)) lim=120000; if((scr==S_GTV&&u.gtvState==2)||scr==S_CAST) lim=45000;
   if(!stay&&idle>lim){
     if(scr==S_GUARD){ if(!dark&&idle>30000){ dark=true; M5.Display.setBrightness(0); } }     // wacht loopt door met scherm uit
-    else if(onUsb){ if(scr!=S_FACE&&!(scr==S_POMO&&rt.pomo.run)) go(S_FACE); else if(idle>60000&&M5.Display.getBrightness()>20) M5.Display.setBrightness(20); }   // aan de lader: gedimde klok
+    else if(onUsb){ lightUp(); if(scr!=S_FACE&&!(scr==S_POMO&&rt.pomo.run)) go(S_FACE); else if(idle>60000&&M5.Display.getBrightness()>20) M5.Display.setBrightness(20); }   // aan de lader: gedimde klok
+    else if(castKeep()){ if(!dark){ if(scr!=S_CAST&&scr!=S_FACE&&!(scr==S_POMO&&rt.pomo.run)) go(S_FACE); int16_t v[3]; imuPoll(v); dark=true; M5.Display.setBrightness(0); } }   // verbonden blijven met het scherm uit
     else if(!usbNow()){ leave(); rt.pomoShow=scr==S_POMO; scr=S_FACE; deepSleep(); } }
   else if(!dark&&M5.Display.getBrightness()!=LIGHT[cfg.light]) M5.Display.setBrightness(LIGHT[cfg.light]);
-  delay(scr==S_MEMO||scr==S_SOUND||scr==S_PAIR||scr==S_LEARN?2:12);
+  delay(scr==S_MEMO||scr==S_SOUND||scr==S_PAIR||scr==S_LEARN?2:dark&&castOn?40:12);
 }

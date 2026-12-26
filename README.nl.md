@@ -108,7 +108,11 @@ Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke tele
 - Bij een enkel apparaat verbindt het vanzelf. Zijn er meer, dan kies je er een; de volgende keer gaat het horloge daar meteen naartoe.
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
-- Verbinden duurt een paar seconden. Na 45 seconden zonder knopdruk gaat het horloge slapen.
+- De eerste keer verbinden duurt een paar seconden. Daarna onthoudt het horloge je router en de Chromecast, en hoeft het die niet meer te zoeken.
+- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 10 minuten na je laatste druk staan, ook als je teruggaat naar de klok. Druk op een knop of draai je pols om verder te gaan. Dit kost extra batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
+- Tot een uur nadat je een verbonden Chromecast hebt gebruikt, verbindt het horloge alvast als je het wekt. Een mislukte poging start dat uur niet, en lukt alvast verbinden niet, dan stopt het daarmee tot je Chromecast weer gebruikt.
+- Zolang het horloge verbonden is, staat er linksboven in het menu een klein Chromecast-icoon.
+- Onder 15% batterij blijft het horloge niet verbonden en verbindt het ook niet alvast.
 - Getest op een echte Chromecast.
 
 ## Pomodoro
