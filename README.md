@@ -2,9 +2,9 @@
 
 # StickWatch Ptyskju version
 
-A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English and Dutch.
+A smartwatch for the **M5Stack StickS3**, worn sideways on your wrist. Eleven watch faces, nine colour themes, moving backgrounds, defensive Wi-Fi and Bluetooth tools, a TV remote and more, in English, Dutch and Polish.
 
-[Nederlandse uitleg](README.nl.md)
+[Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
 This is a fork of [StickWatch by Badwordz](https://github.com/Badwordz/StickWatch).
 
@@ -268,7 +268,7 @@ The web pages are in `web/`. After changing one, run `python3 tools/pack.py`, wh
 
 To see what that costs, open a serial monitor and send `k`: `wek` is how long the last wake took, `letters` the part of it spent unpacking.
 
-The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English")` and live mostly in `ui.cpp`.
+The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English","Polski")` and live mostly in `ui.cpp`; those of the web pages are in `web/`. Letters a language needs that the fonts lack are added with `python3 tools/glyphs.py`.
 
 The previews on the settings page are in `docs/previews/`, drawn by the watch's own code. After changing how a face or app looks, run `python3 tools/preview.py`. It needs g++, zlib, Pillow and the M5GFX library. They are only online after a push to `main`.
 

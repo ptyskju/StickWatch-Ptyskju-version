@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.6 (26 December 2026)
+- Polish: the watch, the settings page, the pairing page and the previews. Choose it under Settings, Language, or on the settings page. When you first pair the watch, a phone set to Polish selects it by itself.
+- The Words face tells the time the way people say it: "za pięć wpół do piątej".
+- Polish letters also show correctly in network names, Bluetooth names and Chromecast titles, in every language.
+- Pairing with a phone in the Warsaw time zone sets a location in Poland for sunrise and sunset. You can still change it on the settings page.
+- New manual in Polish: [README.pl.md](README.pl.md).
+
 ## 1.2.5 (26 December 2026)
 - All apps, messages and alerts now follow the colour theme completely: background, text, lines, buttons and charts. Before, only Dice and Pomodoro did; the others stayed black with white text and only took the colour of the bar on the left.
 - Text and icons in the menu, on the side bar and on buttons use the theme's own colours, light or dark depending on what is readable there.

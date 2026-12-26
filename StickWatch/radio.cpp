@@ -111,22 +111,22 @@ void gtvStop(){ if(!gtvOn) return; gtvOn=false; auto* s=NimBLEDevice::getServer(
 #endif
 
 // ---- Bluetooth LE --------------------------------------------------------
-const char* tagName(uint8_t t){ switch(t){ case TAG_FINDMY: return TR("Find My-tag","Find My tag"); case TAG_SMART: return "SmartTag"; case TAG_TILE: return "Tile"; case TAG_GOOGLE: return TR("Google-tag","Google tag"); case TAG_OTHER: return TR("Volgtag","Tracker tag"); default: return ""; } }
+const char* tagName(uint8_t t){ switch(t){ case TAG_FINDMY: return TR("Find My-tag","Find My tag","Tag Find My"); case TAG_SMART: return "SmartTag"; case TAG_TILE: return "Tile"; case TAG_GOOGLE: return TR("Google-tag","Google tag","Tag Google"); case TAG_OTHER: return TR("Volgtag","Tracker tag","Tracker"); default: return ""; } }
 Seen seen[12]; volatile uint8_t seenCount; static Dev list_[24]; static uint8_t listA[24][6]; static volatile uint8_t listN; static uint8_t folA[6]; static volatile int folR=-127; static volatile uint32_t folT; static bool fol;
 static uint8_t tagOf(const NimBLEAdvertisedDevice* d,char* kind){
   if(d->haveManufacturerData()){ std::string m=d->getManufacturerData(); if(m.size()>=3){ uint16_t id=(uint8_t)m[0]|(uint8_t)m[1]<<8; uint8_t t=m[2];
-    if(id==0x004C){ if(t==0x12&&m.size()>=4&&(uint8_t)m[3]==0x19){ strcpy(kind,TR("Find My-tag, los","Find My tag, separated")); return TAG_FINDMY; } strcpy(kind,t==0x12?TR("Find My, bij eigenaar","Find My, with owner"):t==0x07?"AirPods":t==0x02?"iBeacon":t==0x09?"AirPlay":TR("Apple-apparaat","Apple device")); return 0; }
-    if(id==0x0006) strcpy(kind,TR("Windows-apparaat","Windows device")); else if(id==0x0075) strcpy(kind,TR("Samsung-apparaat","Samsung device")); else if(id==0x00E0) strcpy(kind,TR("Google-apparaat","Google device")); } }
+    if(id==0x004C){ if(t==0x12&&m.size()>=4&&(uint8_t)m[3]==0x19){ strcpy(kind,TR("Find My-tag, los","Find My tag, separated","Find My, oddalony")); return TAG_FINDMY; } strcpy(kind,t==0x12?TR("Find My, bij eigenaar","Find My, with owner","Find My, z właścicielem"):t==0x07?"AirPods":t==0x02?"iBeacon":t==0x09?"AirPlay":TR("Apple-apparaat","Apple device","Urządzenie Apple")); return 0; }
+    if(id==0x0006) strcpy(kind,TR("Windows-apparaat","Windows device","Urządzenie Windows")); else if(id==0x0075) strcpy(kind,TR("Samsung-apparaat","Samsung device","Urządzenie Samsung")); else if(id==0x00E0) strcpy(kind,TR("Google-apparaat","Google device","Urządzenie Google")); } }
   auto has=[&](uint16_t u){ NimBLEUUID x(u); if(d->isAdvertisingService(x)) return true; for(int i=0;i<d->getServiceDataCount();i++) if(d->getServiceDataUUID(i)==x) return true; return false; };
-  if(has(0xFD5A)){ strcpy(kind,"Samsung SmartTag"); return TAG_SMART; } if(has(0xFEED)||has(0xFD84)){ strcpy(kind,TR("Tile-tag","Tile tag")); return TAG_TILE; } if(has(0xFCB2)){ strcpy(kind,TR("Volgtag, los","Tracker tag, separated")); return TAG_OTHER; }
-  if(has(0xFEAA)){ std::string s=d->getServiceData(NimBLEUUID((uint16_t)0xFEAA)); if(s.size()&&(((uint8_t)s[0]&0xFE)==0x40)){ strcpy(kind,TR("Google-volgtag","Google tracker tag")); return TAG_GOOGLE; } }
-  if(has(0x180D)) strcpy(kind,TR("hartslagmeter","heart rate sensor")); else if(has(0xFE2C)) strcpy(kind,TR("Android-accessoire","Android accessory")); return 0;
+  if(has(0xFD5A)){ strcpy(kind,"Samsung SmartTag"); return TAG_SMART; } if(has(0xFEED)||has(0xFD84)){ strcpy(kind,TR("Tile-tag","Tile tag","Tag Tile")); return TAG_TILE; } if(has(0xFCB2)){ strcpy(kind,TR("Volgtag, los","Tracker tag, separated","Tracker, oddalony")); return TAG_OTHER; }
+  if(has(0xFEAA)){ std::string s=d->getServiceData(NimBLEUUID((uint16_t)0xFEAA)); if(s.size()&&(((uint8_t)s[0]&0xFE)==0x40)){ strcpy(kind,TR("Google-volgtag","Google tracker tag","Tracker Google")); return TAG_GOOGLE; } }
+  if(has(0x180D)) strcpy(kind,TR("hartslagmeter","heart rate sensor","czujnik tętna")); else if(has(0xFE2C)) strcpy(kind,TR("Android-accessoire","Android accessory","akcesorium Android")); return 0;
 }
 class ScanCb: public NimBLEScanCallbacks { void onResult(const NimBLEAdvertisedDevice* d) override {
   uint8_t a[6]; memcpy(a,d->getAddress().getVal(),6); int r=d->getRSSI(); if(r>-1) r=-1; if(fol){ if(!memcmp(a,folA,6)){ folR=r; folT=millis(); } return; }
   int i=0; while(i<listN&&memcmp(listA[i],a,6)) i++; bool nw=i==listN; if(nw&&listN>=24) return; Dev& v=list_[i]; char k[26]=""; uint8_t tag=tagOf(d,k);
   if(nw){ memset(&v,0,sizeof v); memcpy(listA[i],a,6); } v.rssi=r; if(d->haveName()) strlcpy(v.name,d->getName().c_str(),24); if(!v.name[0]) sprintf(v.name,"%02X:%02X:%02X:%02X:%02X:%02X",a[5],a[4],a[3],a[2],a[1],a[0]);
-  if(k[0]) strlcpy(v.kind,k,26); else if(!v.kind[0]) strcpy(v.kind,d->getAddress().getType()==0||(a[5]&0xC0)==0xC0?TR("vast adres","fixed address"):TR("wisselend adres","rotating address")); v.warn=v.warn||tag; if(nw) listN=listN+1;
+  if(k[0]) strlcpy(v.kind,k,26); else if(!v.kind[0]) strcpy(v.kind,d->getAddress().getType()==0||(a[5]&0xC0)==0xC0?TR("vast adres","fixed address","stały adres"):TR("wisselend adres","rotating address","zmienny adres")); v.warn=v.warn||tag; if(nw) listN=listN+1;
   if(tag){ int s=0; while(s<seenCount&&memcmp(seen[s].addr,a,6)) s++; if(s<12){ memcpy(seen[s].addr,a,6); seen[s].tag=tag; seen[s].rssi=r; if(s==seenCount) seenCount=seenCount+1; } }
 } };
 static ScanCb scanCb;
@@ -174,22 +174,22 @@ static const Fld FLD[]={
   {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false},
   {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,HOLD_CLOCK+1,SET_HOLD,G_KEYS,false},
   {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"rightArm",&PairCfg::rightArm,2,SET_ROT,G_SCREEN,false},
-  {"lang",&PairCfg::lang,2,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
+  {"lang",&PairCfg::lang,LANG_COUNT,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
 static const char* fldOpt(const Fld& f,int v){ return f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }
 static bool ownLang,ownClock;                              // zelf gekozen op de instellingenpagina
+static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key); if(!s.length()||s.length()>6) return false; for(char c:s) if(!isdigit((uint8_t)c)) return false; v=s.toInt(); return v>=lo&&v<=hi; }
 static void common(){                                      // taal, klok, tijdzone, regio en plaats: de pagina stuurt ze bij beide formulieren mee
   String z=web->arg("z"); bool ok=z.length()>3&&z.length()<sizeof pc.tz; for(size_t i=0;ok&&i<z.length();i++) if(!isalnum(z[i])&&!strchr("<>+-,./:",z[i])) ok=false; if(ok) strlcpy(pc.tz,z.c_str(),sizeof pc.tz);
-  if(web->hasArg("la")&&!ownLang) pc.lang=web->arg("la")=="1"; if(web->hasArg("h")&&!ownClock) pc.h12=web->arg("h")=="1"; if(web->hasArg("rg")) pc.region=web->arg("rg")=="2"?2:1;
+  long la; if(!ownLang&&num("la",0,LANG_COUNT-1,la)) pc.lang=la; if(web->hasArg("h")&&!ownClock) pc.h12=web->arg("h")=="1"; if(web->hasArg("rg")) pc.region=web->arg("rg")=="2"?2:1;
   if(web->hasArg("lat")&&web->hasArg("lon")){ float a=web->arg("lat").toFloat(),o=web->arg("lon").toFloat(); if(fabsf(a)<=90&&fabsf(o)<=180){ pc.lat=a; pc.lon=o; pc.locSet=1; } } cfgNew=true; }
 static bool home=false; static uint32_t lostT;             // home: de pagina loopt via het eigen wifi-netwerk
-static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key); if(!s.length()||s.length()>6) return false; for(char c:s) if(!isdigit((uint8_t)c)) return false; v=s.toInt(); return v>=lo&&v<=hi; }
 static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 static void sendSettings(){
-  pairT0=millis(); String o; o.reserve(5120); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=pc.lang?1:0; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
-  for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
+  pairT0=millis(); String o; o.reserve(5120); o="{\"v\":\"" SW_VERSION; o+=SW_BUILD; o+=" · "; o+=pwrInfo(); o+="\",\"la\":"; o+=(int)pc.lang; o+=",\"pt\":"; o+=pwrHolds()?0:1; o+=",\"home\":"; o+=home?1:0; char loc[48]=""; if(pc.locSet) sprintf(loc,"%.3f, %.3f",pc.lat,pc.lon); o+=",\"loc\":"; jstr(o,loc); o+=",\"rows\":["; bool first=true;
+  for(auto& f:FLD){ if(!first) o+=','; first=false; o+="{\"k\":"; jstr(o,f.key); o+=",\"n\":"; jstr(o,f.set==FLD_FACE?TR("Wijzerplaat","Watch face","Tarcza"):setName(f.set)); o+=",\"g\":"; o+=(int)f.grp; o+=",\"v\":"; o+=(int)(pc.*f.f); if(!f.sw){ o+=",\"o\":["; for(int i=0;i<fldN(f);i++){ if(i) o+=','; jstr(o,fldOpt(f,i)); } o+=']'; } o+='}'; }
   char b[96]; sprintf(b,"],\"t\":\"%02u:%02u\",\"d\":%u,\"goal\":%u,\"hide\":%u,\"fhide\":%u,\"menu\":[",pc.alarmH,pc.alarmM,pc.alarmDays,(unsigned)pc.goal,pc.hide,pc.faceHide); o+=b; for(int i=0;i<MENU_COUNT-1;i++){ if(i) o+=','; jstr(o,MENU_MISSING>>i&1?"":menuName(i)); } o+="],\"pomo\":["; for(int i=0;i<POMO_SETS;i++){ sprintf(b,"%s[%u,%u]",i?",":"",pc.pomo.work[i],pc.pomo.brk[i]); o+=b; } o+="],\"th\":["; for(int i=0;i<THEME_COUNT;i++){ o+=i?",\"":"\""; for(int k=0;k<THEME_WEB;k++){ sprintf(b,"%06x",(unsigned)themeWeb(i,k)); o+=b; } o+='"'; } o+="]}";
   web->sendHeader("Cache-Control","no-store"); web->send(200,"application/json",o); }
 static void saveSettings(){                                // alleen de meegestuurde velden; klopt er één niet, dan verandert er niets

@@ -3455,4 +3455,4 @@ enum { Z7B_n = 25947 };   // size once unpacked
 #define ZFONTS(X) X(Z0S) X(Z0M) X(Z0X) X(Z0B) X(Z1S) X(Z1M) X(Z1X) X(Z1B) X(Z2S) X(Z2M) X(Z2X) X(Z2B) X(Z3S) X(Z3M) X(Z3X) X(Z3B) X(Z4S) X(Z4M) X(Z4X) X(Z4B) X(Z5S) X(Z5M) X(Z5X) X(Z5B) X(Z6S) X(Z6M) X(Z6X) X(Z6B) X(Z7S) X(Z7M) X(Z7X) X(Z7B)
 #define ZCOUNT 8
 static const uint8_t ZH[ZCOUNT][4]={{38,46,71,82},{29,43,64,67},{16,24,40,48},{20,30,45,47},{26,40,57,61},{28,42,63,68},{28,41,59,68},{24,36,52,55}};
-static const char* const ZNAME[2][ZCOUNT]={{"Race","Digital","Pixel","Space","Retro","Round","Classic","Tube"},{"Strak","Digitaal","Pixel","Ruimte","Retro","Rond","Klassiek","Neonbuis"}};
+static const char* const ZNAME[3][ZCOUNT]={{"Race","Digital","Pixel","Space","Retro","Round","Classic","Tube"},{"Strak","Digitaal","Pixel","Ruimte","Retro","Rond","Klassiek","Neonbuis"},{"Sportowe","Cyfrowe","Pikselowe","Kosmiczne","Retro","Okrągłe","Klasyczne","Neonowe"}};
