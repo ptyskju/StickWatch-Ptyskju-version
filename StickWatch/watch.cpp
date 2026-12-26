@@ -290,7 +290,7 @@ static void key(int k,bool lng){                         // 1 = KEY1, 2 = KEY2, 
     default: if(k==2) go(S_MENU); break; }
 }
 static void tick(){
-  uint32_t t=millis(); static uint32_t half=0, beepT=0; bool h=t-half>=500; if(h) half=t; castPoll(t);
+  uint32_t t=millis(); static uint32_t half=0, beepT=0; bool h=t-half>=500; if(h) half=t; castPoll(t); { bool l=castOn&&u.castState==CS_ON; if(l!=u.castLink){ u.castLink=l; dirty=true; } }
   switch(scr){
     case S_CHAN: if(chanTick(u)){ u.busy=false; dirty=true; } break;
     case S_GTV: if(gtvTick(u)){ dirty=true; lastTouch=gtvT0=t; } { bool slow=u.gtvState==1&&t-gtvT0>8000; if(slow!=u.gtvSlow){ u.gtvSlow=slow; dirty=true; } } if(h&&u.gtvFlash){ u.gtvFlash--; dirty=true; } break;

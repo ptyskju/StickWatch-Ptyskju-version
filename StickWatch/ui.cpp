@@ -219,7 +219,7 @@ static void horizon(Cv& c,const Ui& u){
   hhmm(h,m,u); sprintf(b,"%s:%s",h,m); T(c,9,35+(ZH[zf][1]+1)/2,b,Zm(),0xFFFFFF); date(b,u); T(c,10,82,b,F20,mode==0?0x10304A:0xFFE0A0);
   bool nextSet=t<u.sunsetMin&&t>=u.sunriseMin; int v=(nextSet||(mode==1&&abs(ds)<50))?u.sunsetMin:u.sunriseMin; v=(v+1440)%1440; sprintf(b,"%s %d:%02d",nextSet||v==(u.sunsetMin+1440)%1440?TR("Zon onder","Sunset"):TR("Zon op","Sunrise"),H12(u,v/60),v%60); T(c,9,130,b,F18,0xFFE0A0); batTxt(b,u); T(c,231,130,b,F20,batCol(u,0xFFFFFF),R_);
 }
-static void menu(Cv& c,const Ui& u){ int i=u.menu; c.fillScreen(K(c,th->m[MENU_COL[i]])); I(c,9,32,(Ico)MENU_ICO[i],IC70,INK);
+static void menu(Cv& c,const Ui& u){ int i=u.menu; c.fillScreen(K(c,th->m[MENU_COL[i]])); I(c,9,32,(Ico)MENU_ICO[i],IC70,INK); if(u.castLink) I(c,8,3,I_CAST,IC28,INK);   // verbonden met de Chromecast
   T(c,92,30,MENU_NAMES[menuStep(u.hide,i,-1)],F20,INK); const int mw=W(c,MENU_NAMES[i],M36); if(mw>155) T(c,92,77,MENU_NAMES[i],F25,INK); else T(c,mw>126?83:92,79,MENU_NAMES[i],M36,INK); T(c,92,121,MENU_NAMES[menuStep(u.hide,i,1)],F20,INK);
   seg(c,222,28,228,22,1.2f,INK); seg(c,228,22,234,28,1.2f,INK); seg(c,222,111,228,117,1.2f,INK); seg(c,228,117,234,111,1.2f,INK); }
 

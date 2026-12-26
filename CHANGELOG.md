@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.3.0 (26 December 2026)
+## 1.2.4 (26 December 2026)
 - Chromecast connects faster: the watch remembers the router and the Chromecast instead of searching for them each time, and runs at full speed while connecting. If something changed, it searches as before.
 - Chromecast stays connected for 10 minutes after your last button press, with the screen off or on the clock. Raising your wrist or pressing a button brings the screen back.
 - For an hour after you used a connected Chromecast, the watch already connects when you wake it. A failed attempt doesn't start that hour.
+- The menu shows a small Chromecast icon at the top left while the watch is connected.
 - Setting the time and the settings page over your own Wi-Fi also connect faster.
 
 ## 1.2.3 (26 December 2026)

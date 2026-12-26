@@ -12,7 +12,7 @@
 extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
 #define TR(nl,en) (gLang?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.3.0"
+#define SW_VERSION "1.2.4"
 // Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
 #ifndef SW_GTV
 #define SW_GTV 1
@@ -57,7 +57,7 @@ struct Ui {
   uint8_t fn; uint8_t irFlash; const char* tvName; uint16_t learned; uint8_t learnState; uint8_t learnFn; const uint16_t* raw; uint16_t rawLen;
   uint8_t gfn, gtvState, gtvFlash; bool gtvSlow;                               // google tv: 0 koppelen 1 verbinden 2 verbonden
   // chromecast
-  uint8_t castState, castFn, castFlash, castCount, castSel, castCan; bool castMedia, castPlaying; uint32_t castPos, castDur;
+  uint8_t castState, castFn, castFlash, castCount, castSel, castCan; bool castMedia, castPlaying, castLink; uint32_t castPos, castDur;
   char castList[CAST_LIST][32], castDev[32], castApp[32], castTitle[64];
   // geluid
   uint8_t db, dbPeak, dbHist[20];
