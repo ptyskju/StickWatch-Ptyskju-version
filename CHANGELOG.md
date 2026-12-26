@@ -5,6 +5,7 @@
 - Text and icons in the menu, on the side bar and on buttons use the theme's own colours, light or dark depending on what is readable there.
 - Night red is now red everywhere in the menu and apps, also for "good" and "warning". Only the QR code for pairing stays white, so phones can scan it.
 - Paper is now light in the apps too, with darker accent colours so text stays readable.
+- In Night red and Mono, "good" is the lightest shade and "warning" the darkest.
 - In Night red and Mono, charts use different brightness, so you can tell the parts apart.
 - Channels: the other channels are dimmed, so yours and the quietest stand out.
 - The watch faces have not changed.

@@ -8,7 +8,7 @@
 #include <stdio.h>
 
 // Kleurenthema's: achtergrond, tekst, gedempt, accent 1 en 2, twee vlakken met tekstkleur, analoge plaat, de vijf menukleuren, en goed en fout.
-// De menukleuren vullen ook de zijbalk en grote knoppen van de apps. one: maar een tint, dus grafieken verschillen in helderheid. s: de menukleuren voor tekst en grafieken op de achtergrond, alleen als m daar te licht of te donker voor is.
+// De menukleuren vullen ook de zijbalk en grote knoppen van de apps. one: maar een tint, dus grafieken verschillen in helderheid, en goed is lichter en fout donkerder. s: de menukleuren voor tekst en grafieken op de achtergrond, alleen als m daar te licht of te donker voor is.
 struct Theme { const char *nl,*en; uint32_t bg,fg,mut,a1,a2,pa,ia,pb,ib,dial,m[5],ok,bad; bool one; uint32_t s[5]; };
 static const Theme THEMES[THEME_COUNT]={
  {"Origineel","Original",0x101214,0xF4F1EA,0xA9B1B8,0xFF6B4A,0xF2C230,0xF2C230,0x14161A,0xB5330F,0xFFF3D6,0x17395C,{0x7CC4F2,0xBDA9F5,0xF5A9C4,0xF2C230,0xC9D3D6},0x7FE0B0,0xFF6B4A},
@@ -17,8 +17,8 @@ static const Theme THEMES[THEME_COUNT]={
  {"Bos","Forest",0x0D150F,0xF1F3E4,0x9DAE98,0xA4D65E,0xE9C46A,0xCFE39B,0x15210F,0x2F6A3D,0xF1F3E4,0x1C4029,{0xA8D8B0,0xCBD98A,0xE8B48A,0xE9C46A,0xCAD2C0},0xA4D65E,0xF27A54},
  {"Vuur","Fire",0x150805,0xFFF1E3,0xBF9C8B,0xFF7A1A,0xFFC93C,0xFFC93C,0x220C04,0xC22F0B,0xFFF1E3,0x56170A,{0xFFB36B,0xFF9A8A,0xFF8FA3,0xFFC93C,0xDCC9BE},0xB9D95F,0xFF5238},
  {"Papier","Paper",0xF1EDE2,0x1A1C1E,0x676B6C,0xCF2E3A,0x1F5FBF,0xFFFFFF,0x1A1C1E,0xCF2E3A,0xFFFFFF,0xE4DECB,{0x9CC7EE,0xC5B6F0,0xF2AFC6,0xF0C94A,0xCFD3D2},0x1C7340,0xC22733,false,{0x1F5FBF,0x6A4BB8,0xB0305F,0xA05000,0x565B5D}},
- {"Nachtrood","Night red",0x000000,0xFF4A3A,0x9C2A20,0xFF4A3A,0xC2362A,0x8E1D14,0x000000,0x1C0504,0xFF4A3A,0x1A0403,{0xB8352A,0xB8352A,0xB8352A,0xB8352A,0xB8352A},0xFF4A3A,0xFF4A3A,true,{0xD94033,0xD94033,0xD94033,0xD94033,0xD94033}},
- {"Zwart-wit","Mono",0x000000,0xFFFFFF,0x9B9B9B,0xFFFFFF,0xBDBDBD,0xFFFFFF,0x000000,0x262626,0xFFFFFF,0x141414,{0xE8E8E8,0xD6D6D6,0xC4C4C4,0xF4F4F4,0xCCCCCC},0xFFFFFF,0xFFFFFF,true},
+ {"Nachtrood","Night red",0x000000,0xFF4A3A,0x9C2A20,0xFF4A3A,0xC2362A,0x8E1D14,0x000000,0x1C0504,0xFF4A3A,0x1A0403,{0xB8352A,0xB8352A,0xB8352A,0xB8352A,0xB8352A},0xFF7868,0xC2362A,true,{0xD94033,0xD94033,0xD94033,0xD94033,0xD94033}},
+ {"Zwart-wit","Mono",0x000000,0xFFFFFF,0x9B9B9B,0xFFFFFF,0xBDBDBD,0xFFFFFF,0x000000,0x262626,0xFFFFFF,0x141414,{0xE8E8E8,0xD6D6D6,0xC4C4C4,0xF4F4F4,0xCCCCCC},0xFFFFFF,0x7A7A7A,true},
  {"LCARS","LCARS",0x000000,0xFFF3E0,0xB8A08C,0xE8674A,0xFFB65C,0xFF9A2E,0x000000,0x9A5B8F,0xFFFFFF,0x1E1830,{0x99B4FF,0xCC99CC,0xFFBF99,0xFF9A2E,0xDDCCBB},0x9FD98A,0xFF5A4A}};
 static const Theme* th=&THEMES[0]; static uint8_t zf=0;
 const char* themeName(int i){ return gLang?THEMES[i%THEME_COUNT].nl:THEMES[i%THEME_COUNT].en; }
@@ -244,7 +244,7 @@ template<class Fn> static void rows(Cv& c,int count,int sel,uint32_t hi,Fn fn){ 
 static void wifi(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); if(u.busy){ wait(c,TR("Zoeken…","Searching…"),TR("een paar seconden","a few seconds")); return; } if(!u.netCount){ wait(c,TR("Geen netwerken","No networks"),TR("alleen 2,4 GHz","2.4 GHz only")); return; }
   rows(c,u.netCount,u.sel,mix(BG,CBLU,22),[&](int i,int y){ const Net& n=u.nets[i]; char b[32]; TF(c,45,y+20,n.ssid[0]?n.ssid:TR("(verborgen)","(hidden)"),F20,FG,156); sprintf(b,TR("kanaal %d · %s","channel %d · %s"),n.ch,AUTH[n.auth]); T(c,45,y+38,b,F18,authCol(n.auth)); sig(c,207,y+26,n.rssi); sprintf(b,"−%d",-n.rssi); T(c,232,y+41,b,F16,MUT,R_); }); }
 static void wdetail(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); const Net& n=u.nets[u.sel]; char b[24]; int pmf=n.auth==5?2:u.pmf;
-  uint32_t col=n.auth<=2?CRED:pmf==2||n.auth==4||n.auth==5?OK:YEL; const char *a,*d;
+  uint32_t col=n.auth<=2?CRED:pmf==2||n.auth==4||n.auth==5?OK:th->one?mix(BG,FG,th==&THEMES[THEME_RED]?100:75):YEL; const char *a,*d;
   if(n.auth==0){a=TR("Niet veilig","Not secure");d=TR("Geen wachtwoord nodig","No password needed");} else if(n.auth<=2){a=TR("Niet veilig","Not secure");d=TR("Verouderde beveiliging","Outdated security");} else if(pmf==2){a=TR("Goed beveiligd","Well secured");d=TR("Nep-deauth geblokkeerd","Fake deauth blocked");} else if(n.auth==4||pmf==1){a=TR("Goed beveiligd","Well secured");d=TR("Deauth-bescherming deels","Partial deauth protection");} else if(pmf==0){a=TR("Redelijk beveiligd","Fairly secure");d=TR("Gevoelig voor deauth","Vulnerable to deauth");} else {a=TR("Redelijk beveiligd","Fairly secure");d=TR("PMF niet gemeten","PMF not measured");}
   TF(c,45,25,n.ssid[0]?n.ssid:TR("(verborgen)","(hidden)"),F25,FG,190); R(c,36,34,204,43,col); T(c,45,54,a,F20,on(col)); T(c,45,71,d,F18,on(col));
   T(c,45,94,TR("Slot","Lock"),F18,MUT); T(c,82,94,AUTH[n.auth],F18); T(c,45,112,"PMF",F18,MUT); T(c,82,112,u.busy?TR("meten…","checking…"):pmf==2?TR("verplicht","required"):pmf==1?TR("optioneel","optional"):pmf==0?TR("uit","off"):TR("onbekend","unknown"),F18);
@@ -252,7 +252,7 @@ static void wdetail(Cv& c,const Ui& u){ rail(c,u,I_WIFI,th->m[0]); const Net& n=
   sprintf(b,"%02X:%02X:%02X:%02X:%02X:%02X",n.bssid[0],n.bssid[1],n.bssid[2],n.bssid[3],n.bssid[4],n.bssid[5]); T(c,45,130,"MAC",F18,MUT); T(c,82,130,b,F18); }
 static void guard(Cv& c,const Ui& u){ uint32_t col=u.guardAlert?CRED:th->m[0]; rail(c,u,I_SHIELD,col); char b[40];
   T(c,45,24,u.guardAlert?TR("Mogelijke aanval","Possible attack"):TR("Alles rustig","All quiet"),F25,u.guardAlert?CRED:OK); sprintf(b,"%u",u.guardRate); int w=T(c,44,79,b,D56); T(c,50+w,58,"deauth",F18); T(c,50+w,77,"per sec",F18);
-  uint16_t mx=20; for(int i=0;i<13;i++) if(u.guardHist[i]>mx) mx=u.guardHist[i]; for(int i=0;i<13;i++){ int h=u.guardHist[i]*48/mx; if(h<2)h=2; R(c,155+i*6,79-h,4,h,u.guardHist[i]>=5?CRED:mix(BG,FG,42)); }
+  uint16_t mx=20; for(int i=0;i<13;i++) if(u.guardHist[i]>mx) mx=u.guardHist[i]; for(int i=0;i<13;i++){ int h=u.guardHist[i]*48/mx; if(h<2)h=2; R(c,155+i*6,79-h,4,h,u.guardHist[i]>=5?CRED:mix(BG,FG,th->one?25:42)); }
   R(c,45,88,187,1,LINE); if(u.guardAlert||u.guardTotal){ T(c,45,108,TR("Doel","Target"),F18,MUT); TF(c,232,108,u.guardTarget[0]?u.guardTarget:TR("onbekend","unknown"),F18,FG,140,R_); } else { T(c,45,108,TR("Luistert op","Listening on"),F18,MUT); sprintf(b,TR("kanaal %u","channel %u"),u.guardCh); T(c,232,108,b,F18,FG,R_); }
   T(c,45,128,TR("Actief","Active"),F18,MUT); sprintf(b,TR("%u:%02u · %u totaal","%u:%02u · %u total"),(unsigned)(u.guardSecs/60),(unsigned)(u.guardSecs%60),(unsigned)u.guardTotal); T(c,232,128,b,F18,FG,R_); }
 static void chan(Cv& c,const Ui& u){ rail(c,u,I_BARS,th->m[0]); if(u.busy){ wait(c,TR("Meten…","Measuring…"),TR("alle 13 kanalen","all 13 channels")); return; } char b[24]; int best=u.chanBest; const uint32_t mine=th->one?pal.d[1]:YEL,rest=mix(BG,th->one?FG:CBLU,th->one?42:65);   // de rest gedempt, zodat jouw kanaal en het rustigste opvallen
