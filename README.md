@@ -241,7 +241,7 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - **Steps** are counted from about 8 steps in a row, also while the watch sleeps.
 - **Infrared:** point the side with the IR LED at the TV. Changing the TV brand in Settings sends that brand's power code right away, so you can see whether it matches.
 - **Tracker warnings** can miss a tag or be wrong. Don't rely on them alone for your safety.
-- **Themes** colour nine of the eleven faces and the menu. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
+- **Themes** colour nine of the eleven faces, the menu and all apps. Nixie and Horizon keep their own colours. The digit style applies to Rev counter, Block, Horizon, Digital, Rings, Sunset, Twin console and Systems.
 - **Red at night** can be turned off in Settings. Pick another theme during the night and it stays off until the next night.
 - **Motion** only runs while the screen is on and costs some extra battery. In Settings you can turn it off or limit it to the charger. It stops by itself below 20%.
 - **Battery life** is still being measured. The number on the Battery screen is an estimate.

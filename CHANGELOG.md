@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.5 (26 December 2026)
+- All apps, messages and alerts now follow the colour theme completely: background, text, lines, buttons and charts. Before, only Dice and Pomodoro did; the others stayed black with white text and only took the colour of the bar on the left.
+- Text and icons in the menu, on the side bar and on buttons use the theme's own colours, light or dark depending on what is readable there.
+- Night red is now red everywhere in the menu and apps, also for "good" and "warning". Only the QR code for pairing stays white, so phones can scan it.
+- Paper is now light in the apps too, with darker accent colours so text stays readable.
+- In Night red and Mono, charts use different brightness, so you can tell the parts apart.
+- Channels: the other channels are dimmed, so yours and the quietest stand out.
+- The watch faces have not changed.
+
 ## 1.2.4 (26 December 2026)
 - Chromecast connects faster: the watch remembers the router and the Chromecast instead of searching for them each time, and runs at full speed while connecting. If something changed, it searches as before.
 - Chromecast stays connected for 10 minutes after your last button press, with the screen off or on the clock. Raising your wrist or pressing a button brings the screen back.
