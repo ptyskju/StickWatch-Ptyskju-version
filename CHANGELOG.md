@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 (26 December 2026)
+- Turn off watch faces you don't use: the watch skips them when you go to the next face. At least one stays on.
+- Settings page: a preview of every watch face and app, and a short description of every app. The previews come from GitHub Pages, so they take no space on the watch; without internet you see simple placeholders.
+- Settings page: the page, the previews and the placeholders take the colours of the theme you choose.
+- Settings page: new order. Look and watch faces come first, then the apps with their own settings right below them, then alarm and sound, buttons, screen and wrist, and system.
+
 ## 1.2.2 (25 December 2026)
 - Start screen with a progress bar when the watch turns on or restarts, instead of a black screen. Waking from sleep is as fast as before.
 - On the first start, the message that the watch is looking for networks is now visible. It was drawn with the backlight off.

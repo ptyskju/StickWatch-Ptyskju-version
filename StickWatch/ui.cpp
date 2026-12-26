@@ -42,6 +42,8 @@ static const char* const SET_T[2][SET_COUNT]={{"Theme","Digits","Background","Mo
 const char* menuName(int i){ return MENU_NAMES[i%MENU_COUNT]; }
 const char* setName(int i){ return SET_NAMES[i%SET_COUNT]; }
 int menuStep(uint16_t hide,int from,int dir){ int i=from; do i=(i+dir+MENU_COUNT)%MENU_COUNT; while(i!=MENU_COUNT-1&&(hide>>i&1)); return i; }
+int faceStep(uint16_t hide,int from){ for(int n=1;n<FACE_COUNT;n++){ int i=(from+n)%FACE_COUNT; if(!(hide>>i&1)) return i; } return from; }
+uint32_t themeWeb(int i,int k){ const Theme& t=THEMES[i%THEME_COUNT]; const uint32_t c[4]={t.bg,t.fg,t.a1,t.a2}; return k<4?c[k]:t.m[(k-4)%5]; }
 const char* setOpt(int set,int v){                        // de tekst bij stand v van een instelling met meer dan aan/uit
   static const char* const MOT[2][3]={{"off","on","on charger"},{"uit","aan","aan de lader"}}; static const char* const LI[4]={"20%","40%","70%","100%"}; static const char* const OF[3]={"5 s","10 s","20 s"};
   static const char* const WR[2][4]={{"off","normal","sensitive","extra"},{"uit","normaal","gevoelig","extra"}}; static const char* const SN[2][3]={{"off","soft","normal"},{"uit","zacht","normaal"}};

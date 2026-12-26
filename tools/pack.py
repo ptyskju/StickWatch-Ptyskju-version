@@ -2,7 +2,7 @@
 """Compresses what the firmware stores, so it takes less flash.
 
   python3 tools/pack.py           web/ -> StickWatch/pages.h, and any uncompressed font in fonts.h, fonts2.h or nixie.h
-  python3 tools/pack.py --check   fails if pages.h is not what is in web/
+  python3 tools/pack.py --check   fails if pages.h is not what is in web/, or docs/previews/ does not have a picture for every face and app
 
 Edit the pages in web/, never pages.h. Needs only Python 3.
 """
@@ -58,9 +58,24 @@ def check():   # compares the contents: the compressed bytes can differ between 
     print("pages.h is up to date")
 
 
+def previews():   # the height of each file shows how many pictures it holds, see tools/preview.py
+    ui = (SKETCH / "ui.h").read_text()
+    faces = re.search(r"enum \{ (FACE_\w+, .*?)FACE_COUNT", ui)[1].count(",")
+    apps = int(re.search(r"MENU_COUNT = (\d+)", ui)[1]) - 1
+    folder = ROOT / "docs/previews" / re.search(r"PREV=(\d+)", (ROOT / "web/settings.html").read_text())[1]
+    for lang in ("en", "nl"):
+        for theme in range(int(re.search(r"THEME_COUNT = (\d+)", ui)[1])):
+            file = folder / f"{lang}-{theme}.webp"
+            head = file.read_bytes()[:25] if file.exists() else b""
+            if head[12:16] != b"VP8L" or (int.from_bytes(head[21:25], "little") >> 14 & 0x3FFF) + 1 != (faces + apps) * 135:
+                sys.exit(f"{file.relative_to(ROOT)} does not fit the watch faces and apps: raise PREV in web/settings.html and run python3 tools/preview.py")
+    print("the previews are complete")
+
+
 if __name__ == "__main__":
     if "--check" in sys.argv:
         check()
+        previews()
     else:
         fonts()
         pages()

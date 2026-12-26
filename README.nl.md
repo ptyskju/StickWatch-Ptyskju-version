@@ -17,7 +17,7 @@ Vergeleken met [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch)
 | | Hoofdproject | Deze versie |
 |---|---|---|
 | **Instellingen** | Op het horloge, plus een paar op de koppelpagina | Ook in je browser, via het wifi van het horloge of je eigen wifi |
-| **Menu** | Altijd alle functies | Zet uit wat je niet gebruikt |
+| **Menu en wijzerplaten** | Altijd alles | Zet functies en wijzerplaten uit die je niet gebruikt |
 | **Pomodoro** | Niet aanwezig | Timer voor werk en pauze met drie keuzes die je in de browser wijzigt |
 | **Dobbelen** | Niet aanwezig | Een of twee dobbelstenen, een munt of een getal van 1 tot 100 |
 | **Knoppen** | Een vaste indeling | Twee knoppensets: `default`, zoals het hoofdproject, en `ptyskju-variation` |
@@ -51,10 +51,16 @@ Wordt de StickS3 niet gevonden? Maak hem bij de knoppenset `ptyskju-variation` w
 De taal wijzig je later bij Instellingen, Taal.
 
 ## Instellen in je browser
+
+![De instellingenpagina: thema's, wijzerplaten en apps, elk met een voorbeeld](docs/img/settings-page.webp)
+
 Open op het horloge **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de pagina bovenaan op **Instellingen** (of ga naar `http://192.168.4.1/settings`).
 
 - Alles uit het instellingenmenu staat er, plus de wijzerplaat, wektijd en wekdagen, je stappendoel en je plaats voor zonsopkomst en -ondergang. Wijzigingen gelden meteen.
-- Bij **Menu** zet je functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Trackers verbergen stopt het zoeken op de achtergrond niet, daarvoor is de schakelaar Trackers bij Systeem.
+- **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
+- **Wijzerplaten:** tik op een plaatje om die wijzerplaat nu te tonen. Zet er een uit en het horloge slaat hem over bij het wisselen. Er blijft er altijd minstens één aan.
+- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op het horloge; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de drie Pomodoro-keuzes en de controle op trackers, die doorloopt als je de app Trackers uitzet.
+- **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet het horloge. Zonder internet, zoals vaak op het wifi van het horloge zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
 **Via je eigen wifi:** is het horloge gekoppeld, ga dan naar **Instellingen, Web** en druk op KEY1. Op de regel verschijnt het IP-adres van het horloge; typ dat in de browser van een apparaat op hetzelfde netwerk. Ga gerust terug naar de klok, daar zie je wijzigingen meteen. Druk op de regel weer op KEY1 om het uit te zetten.
@@ -112,7 +118,7 @@ Alleen in de versie Chromecast. Bedient via wifi wat er gecast wordt, welke tele
 - **Lang KEY1** (`ptyskju-variation`: **KEY2** als hij stilstaat) kiest de volgende keuze: 25/5, 50/10 of 90/15 minuten werk en pauze. De tijd begint dan opnieuw.
 - **KEY2** (`ptyskju-variation`: de aan/uit-knop) gaat terug naar het menu.
 - De pauze begint vanzelf. Na de pauze wacht het horloge op KEY1. De balk toont links het werk en rechts de pauze.
-- De drie keuzes wijzig je op de instellingenpagina bij **Pomodoro**: 1 tot 99 minuten.
+- De drie keuzes wijzig je op de instellingenpagina bij **Apps**, Pomodoro: 1 tot 99 minuten.
 
 ## Dobbelen
 ![Dobbelen, met twee stenen](docs/img/dice.png)
