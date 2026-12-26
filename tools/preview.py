@@ -14,6 +14,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W, H = 240, 135
+LANGS = "en", "nl", "pl"   # the order of the LANG_ list in ui.h
 
 
 def main():
@@ -37,7 +38,7 @@ def main():
 
         objs = list(pool.map(compile_, enumerate(sources)))
         subprocess.run(["g++", *objs, "-o", f"{tmp}/render", "-lz", "-lpthread"], check=True)
-        for li, lang in enumerate(("en", "nl")):
+        for li, lang in enumerate(LANGS):
             for t in range(themes):
                 raw = subprocess.run([f"{tmp}/render", str(li), str(t)], check=True, capture_output=True).stdout
                 img = Image.frombytes("RGB", (W, len(raw) // (W * 3)), raw)

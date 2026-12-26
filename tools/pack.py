@@ -63,7 +63,7 @@ def previews():   # the height of each file shows how many pictures it holds, se
     faces = re.search(r"enum \{ (FACE_\w+, .*?)FACE_COUNT", ui)[1].count(",")
     apps = int(re.search(r"MENU_COUNT = (\d+)", ui)[1]) - 1
     folder = ROOT / "docs/previews" / re.search(r"PREV=(\d+)", (ROOT / "web/settings.html").read_text())[1]
-    for lang in ("en", "nl"):
+    for lang in ("en", "nl", "pl"):
         for theme in range(int(re.search(r"THEME_COUNT = (\d+)", ui)[1])):
             file = folder / f"{lang}-{theme}.webp"
             head = file.read_bytes()[:25] if file.exists() else b""

@@ -23,12 +23,12 @@ static void demo() {   // made-up values, the same moment as the pictures in doc
   u.timeOk = u.trackOn = true; u.bat = 82; u.daysLeft = 19; u.mAhScreen = 4.4f; u.mAhRadio = 2.6f; u.mAhSleep = 2.1f;
   u.steps = 6482; u.goal = 8000; u.sunriseMin = 527; u.sunsetMin = 992;
   static const uint16_t hist[] = {0, 0, 0, 0, 0, 0, 120, 640, 910, 260, 180, 420, 1150, 380, 240, 610, 1572}; memcpy(u.hist, hist, sizeof hist);
-  net(0, TR("Thuis", "Home"), -47, 6, 5); net(1, "Library", -63, 1, 3); net(2, "Coffee bar", -71, 11, 3); u.netCount = 3;
-  dev(0, TR("Koptelefoon", "Headphones"), "Audio", -52); dev(1, TR("Fietslamp", "Bike light"), "Bluetooth LE", -68); dev(2, "Thermometer", TR("Sensor", "Sensor"), -80); u.devCount = 3;
+  net(0, TR("Thuis", "Home", "Dom"), -47, 6, 5); net(1, "Library", -63, 1, 3); net(2, "Coffee bar", -71, 11, 3); u.netCount = 3;
+  dev(0, TR("Koptelefoon", "Headphones", "Słuchawki"), "Audio", -52); dev(1, TR("Fietslamp", "Bike light", "Lampka rowerowa"), "Bluetooth LE", -68); dev(2, "Thermometer", TR("Sensor", "Sensor", "Czujnik"), -80); u.devCount = 3;
   static const uint8_t load[13] = {38, 30, 14, 9, 28, 62, 34, 12, 8, 22, 47, 25, 6}, aps[13] = {4, 0, 0, 0, 0, 6, 0, 0, 0, 0, 3, 0, 0}; memcpy(u.chanLoad, load, 13); memcpy(u.chanAps, aps, 13); u.myChan = 6; u.chanBest = 10;
   u.guardCh = 6; u.guardSecs = 72;
   u.tvName = "Samsung"; u.fn = 1; u.gfn = 1; u.gtvState = 2;
-  u.castState = CS_ON; u.castMedia = u.castPlaying = true; u.castCan = 31; u.castPos = 754; u.castDur = 2520; strcpy(u.castDev, TR("Woonkamer", "Living room")); strcpy(u.castApp, "Podcasts"); strcpy(u.castTitle, TR("Ochtendshow", "Morning show"));
+  u.castState = CS_ON; u.castMedia = u.castPlaying = true; u.castCan = 31; u.castPos = 754; u.castDur = 2520; strcpy(u.castDev, TR("Woonkamer", "Living room", "Salon")); strcpy(u.castApp, "Podcasts"); strcpy(u.castTitle, TR("Ochtendshow", "Morning show", "Poranna audycja"));
   u.db = 58; u.dbPeak = 74; for (int i = 0; i < 20; i++) u.dbHist[i] = 48 + (i * 37 % 29);
   u.memoState = 1; u.memoSecs = 23; u.memoMax = 300; for (int i = 0; i < 24; i++) u.memoHist[i] = 40 + i * 83 % 200;
   u.swMs = 154300; u.swRun = true; u.laps[0] = 48200; u.laps[1] = 51700; u.laps[2] = 54400; u.lapCount = 3;

@@ -9,10 +9,11 @@
   #include <M5Unified.h>
 #endif
 
-extern uint8_t gLang;                     // 0 = English, 1 = Nederlands
-#define TR(nl,en) (gLang?nl:en)
+enum { LANG_EN, LANG_NL, LANG_PL, LANG_COUNT };         // zelfde volgorde als TX in web/settings.html en LANGS in tools/preview.py
+extern uint8_t gLang;
+#define TR(nl,en,pl) (gLang==LANG_PL?pl:gLang==LANG_NL?nl:en)
 #define SW_NAME "StickWatch Ptyskju version"
-#define SW_VERSION "1.2.5"
+#define SW_VERSION "1.2.6"
 // Welke tv-bediening meegaat. De installatiepagina heeft er een versie van elk; zonder deze vlaggen zitten ze er allebei in.
 #ifndef SW_GTV
 #define SW_GTV 1

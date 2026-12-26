@@ -2,9 +2,9 @@
 
 # StickWatch Ptyskju version
 
-Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met elf wijzerplaten, negen kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, een tv-afstandsbediening en meer. In het Nederlands en Engels.
+Een smartwatch voor de **M5Stack StickS3**, liggend op je pols. Met elf wijzerplaten, negen kleurenthema's, bewegende achtergronden, defensieve wifi- en bluetooth-hulpmiddelen, een tv-afstandsbediening en meer. In het Nederlands, Engels en Pools.
 
-[English](README.md)
+[English](README.md) · [Polski](README.pl.md)
 
 ![De elf wijzerplaten](docs/img/faces.gif)
 
