@@ -206,7 +206,10 @@ Only in the Chromecast build. Controls whatever is being cast, whichever phone o
 - With one device it connects by itself. With more, you choose one and the watch goes straight to it next time.
 - A grey button can't be used now: nothing is playing, or the app doesn't allow it. Skipping doesn't work on most live streams.
 - **Stop casting** closes the app on the Chromecast.
-- Connecting takes a few seconds, because the watch turns Wi-Fi on only for this screen. After 45 seconds without a button press it goes back to sleep.
+- The first connection takes a few seconds. After that the watch remembers your router and the Chromecast, and skips searching for them.
+- After 45 seconds without a button press the screen turns off, but the connection stays for 10 minutes after your last press, also when you go back to the clock. Press a button or raise your wrist to continue. This costs extra battery. Screens that need the radio, such as Wi-Fi scan, end the connection.
+- For an hour after you last used a connected Chromecast, the watch already connects when you wake it. An attempt that didn't connect doesn't start that hour, and if connecting in advance fails, it stops trying until you use Chromecast again.
+- Below 15% battery it does neither.
 - Tested on a real Chromecast.
 - For the home button, arrows and volume on a Google TV, install the Google TV build, which works over Bluetooth.
 

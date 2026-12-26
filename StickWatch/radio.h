@@ -41,7 +41,7 @@ int  bleFollowRssi(uint32_t maxAgeMs);
 void bleStop();
 // tijd
 extern char gTz[48]; extern uint8_t gRegion;   // tijdzone (POSIX) en wifi-regio: 0 onbekend, 1 kanaal 1-13, 2 Noord-Amerika
-bool wifiConnectKnown(uint32_t ms, char* name);
+bool wifiConnectKnown(uint32_t ms, char* name, bool quick = false);   // probeert eerst het vorige toegangspunt; quick: alleen dat, niet zoeken
 extern std::atomic<bool> wifiStop;         // true: wifiConnectKnown moet er meteen mee ophouden (andere taak)
 bool timeSync(uint32_t ms);
 enum { SYNC_SCAN, SYNC_CONN, SYNC_TIME };

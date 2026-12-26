@@ -11,6 +11,7 @@
 #include <DNSServer.h>
 #include <Preferences.h>
 #include <NimBLEDevice.h>
+#include <mbedtls/pkcs5.h>
 #if SW_GTV
 #include <NimBLEHIDDevice.h>
 #endif
@@ -19,11 +20,14 @@ char gTz[48]="UTC0"; uint8_t gRegion=0;
 static void region(){ esp_wifi_set_country_code(gRegion==2?"US":gRegion==1?"NL":"01",true); }   // geldt voor zenden; meeluisteren mag op alle kanalen
 Known known[MAX_KNOWN]; uint8_t knownCount=0;
 static bool bleOn=false, promisc=false;
+// Het vorige toegangspunt, zodat verbinden zonder zoeken kan. Blijft in de slaap bewaard; ch 0 = niets onthouden.
+RTC_DATA_ATTR static struct { char ssid[33], key[65]; uint8_t bssid[6], ch; } fast;
 
 void knownLoad(){ Preferences p; p.begin("wifi",true); knownCount=p.getUChar("n",0); if(knownCount>MAX_KNOWN) knownCount=0; if(knownCount) p.getBytes("k",known,sizeof(Known)*knownCount); p.end(); }
 static void knownAdd(const char* s,const char* w){            // nieuwste vooraan, zonder dubbelen
   static Known out[MAX_KNOWN]; memset(out,0,sizeof out); strlcpy(out[0].ssid,s,33); strlcpy(out[0].pass,w,65); int n=1;
   for(int i=0;i<knownCount&&n<MAX_KNOWN;i++) if(strcmp(known[i].ssid,s)) out[n++]=known[i];
+  memset(&fast,0,sizeof fast);                            // misschien een nieuw wachtwoord
   memcpy(known,out,sizeof known); knownCount=n; Preferences p; p.begin("wifi",false); p.putUChar("n",n); p.putBytes("k",known,sizeof(Known)*n); p.end();
 }
 static void modeOnFrame(); static void promiscOff(){ if(promisc){ esp_wifi_set_promiscuous(false); promisc=false; } modeOnFrame(); }
@@ -138,9 +142,22 @@ void bleStop(){ if(!bleOn) return; NimBLEDevice::getScan()->stop(); NimBLEDevice
 std::atomic<bool> wifiStop{false};
 void (*syncStep)(int,float)=nullptr;
 static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms&&!wifiStop){ if(WiFi.status()==WL_CONNECTED) return true; if(syncStep) syncStep(SYNC_CONN,(millis()-t)/(float)ms); delay(50); } return false; }
-bool wifiConnectKnown(uint32_t ms,char* name){
-  if(!knownCount) return false; if(syncStep) syncStep(SYNC_SCAN,0); bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region(); int n=WiFi.scanNetworks(false,true,false,150); int best=-1,br=-127; for(int i=0;i<n;i++) for(int k=0;k<knownCount;k++) if(WiFi.SSID(i)==known[k].ssid&&WiFi.RSSI(i)>br){ br=WiFi.RSSI(i); best=k; } WiFi.scanDelete();
-  if(wifiStop) return false; if(best<0) best=0; WiFi.begin(known[best].ssid,known[best].pass[0]?known[best].pass:nullptr); if(name) strlcpy(name,known[best].ssid,33); return waitConn(ms);
+// Wacht op het vorige toegangspunt. Geeft het snel op als het er niet is, maar niet als alleen het adres nog moet komen.
+static bool waitFast(uint32_t ms){ uint32_t t=millis(),d; while((d=millis()-t)<ms&&!wifiStop){ wl_status_t s=WiFi.status(); if(s==WL_CONNECTED) return true; if((s==WL_NO_SSID_AVAIL&&d>600)||(s!=WL_IDLE_STATUS&&d>4000)) return false; delay(10); } return false; }
+static void fastSave(const Known& k){
+  wifi_ap_record_t a; if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||a.rssi<-78){ fast.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt
+  if(strcmp(fast.ssid,k.ssid)){ memset(&fast,0,sizeof fast); strlcpy(fast.ssid,k.ssid,33); } memcpy(fast.bssid,a.bssid,6); fast.ch=a.primary;
+  if(a.authmode!=WIFI_AUTH_WPA2_PSK&&a.authmode!=WIFI_AUTH_WPA_WPA2_PSK){ fast.key[0]=0; return; }   // WPA3 heeft het wachtwoord zelf nodig
+  size_t n=strlen(k.pass); if(fast.key[0]||n<8||n>63) return; uint8_t b[32];                          // de sleutel uitrekenen kost elke keer tijd, dus een keer is genoeg
+  if(!mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA1,(const uint8_t*)k.pass,n,(const uint8_t*)k.ssid,strlen(k.ssid),4096,32,b)) for(int i=0;i<32;i++) sprintf(fast.key+2*i,"%02x",b[i]); }
+bool wifiConnectKnown(uint32_t ms,char* name,bool quick){
+  if(!knownCount||(quick&&!fast.ch)) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region();
+  if(fast.ch) for(int k=0;k<knownCount;k++) if(!strcmp(known[k].ssid,fast.ssid)){
+    if(syncStep) syncStep(SYNC_CONN,0); const char* w=fast.key[0]?fast.key:known[k].pass; WiFi.begin(fast.ssid,w[0]?w:nullptr,fast.ch,fast.bssid);
+    if(waitFast(ms)){ if(name) strlcpy(name,fast.ssid,33); fastSave(known[k]); return true; } break; }
+  if(quick||wifiStop) return false; if(fast.ch){ fast.ch=0; fast.key[0]=0; WiFi.mode(WIFI_OFF); WiFi.mode(WIFI_STA); region(); }   // anders blijft de vorige poging het zoeken storen
+  if(syncStep) syncStep(SYNC_SCAN,0); int ch=0; uint8_t mac[6]; int n=WiFi.scanNetworks(false,true,false,150); int best=-1,br=-127; for(int i=0;i<n;i++) for(int k=0;k<knownCount;k++) if(WiFi.SSID(i)==known[k].ssid&&WiFi.RSSI(i)>br){ br=WiFi.RSSI(i); best=k; ch=WiFi.channel(i); memcpy(mac,WiFi.BSSID(i),6); } WiFi.scanDelete();
+  if(wifiStop) return false; if(best<0) best=0; WiFi.begin(known[best].ssid,known[best].pass[0]?known[best].pass:nullptr,ch,ch?mac:nullptr); if(name) strlcpy(name,known[best].ssid,33); if(!waitConn(ms)) return false; fastSave(known[best]); return true;
 }
 bool timeSync(uint32_t ms){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); uint32_t t=millis(); while(millis()-t<ms){ if(sntp_get_sync_status()==SNTP_SYNC_STATUS_COMPLETED){ esp_sntp_stop(); return true; } if(syncStep) syncStep(SYNC_TIME,(millis()-t)/(float)ms); delay(50); } esp_sntp_stop(); return false; }
 
