@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (26 December 2026)
+## 1.2.3 (26 December 2026)
 - Turn off watch faces you don't use: the watch skips them when you go to the next face. At least one stays on.
 - Settings page: a preview of every watch face and app, and a short description of every app. The previews come from GitHub Pages, so they take no space on the watch; without internet you see simple placeholders.
 - Settings page: the page, the previews and the placeholders take the colours of the theme you choose.
