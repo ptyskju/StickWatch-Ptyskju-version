@@ -86,7 +86,7 @@ static bool usbNow(){ if(hostSeen()||usbPower()) return true; delay(5); return u
 // ---- Geluid ---------------------------------------------------------------
 uint8_t sndLevel(){ return cfg.sound; }                 // al het geluid loopt via sound.h
 static void beep(int f,int ms){ sndPlay({{(uint16_t)f,(uint16_t)ms}}); }
-static void ring(){ if(cfg.style) sndPlay({{2093,60},{0,50},{2093,60},{0,50},{2093,60},{0,50},{2093,60}},true); else sndPlay({{2200,120},{0,50},{2700,160}}); }   // wekker, timer en Pomodoro
+static bool hear=false;                                    // net een andere geluidsstijl gekozen: laat hem horen, zie loop()
 
 // ---- Tijd, stappen en verbruik ----------------------------------------------
 static void account(float sec,float mA,float& part){ float m=mA*sec/3600; part+=m; rt.mTotal+=m; rt.hours+=(&part==&rt.mRadio)?0:sec/3600; }
@@ -425,7 +425,7 @@ static void pairApply(const PairCfg& c){                   // instellingen van d
 #define X(f) cfg.f=c.f;
   PAIR_FIELDS(X)
 #undef X
-  strlcpy(cfg.tz,c.tz,sizeof cfg.tz); strlcpy(cfg.place,c.place,sizeof cfg.place); u.face=cfg.face; if(rot) turn(); if(imu) rt.imuOk=false; if(keys){ keysPower(); guideSwitch(); } if((snd||style)&&scr!=S_MEMO&&scr!=S_SOUND){ if(style) ring(); else beep(1800,60); }   // niet door een opname heen
+  strlcpy(cfg.tz,c.tz,sizeof cfg.tz); strlcpy(cfg.place,c.place,sizeof cfg.place); u.face=cfg.face; if(rot) turn(); if(imu) rt.imuOk=false; if(keys){ keysPower(); guideSwitch(); } if(style) hear=true; if(snd&&scr!=S_MEMO&&scr!=S_SOUND) beep(1800,60);   // niet door een opname heen
   if(memcmp(u.slot,c.slot,sizeof u.slot)){ memcpy(u.slot,c.slot,sizeof u.slot); slotsSave(); } if(memcmp(&u.cnt,&c.cnt,sizeof u.cnt)){ u.cnt=c.cnt; cntSetsSave(); if(scr==S_COUNT) cntUi(); }
   guideKept.click=c.click; if(c.tips!=(guideKept.tips==TIPS_ON)) tipsSet(c.tips);
   if(place){ wxGone(); wx.at=0; wxBad=0; } if(place||every) wxNext=wx.at?wx.at+wxSecs():0;
@@ -436,7 +436,7 @@ static void calm(){ settle(); if(tvSoon){ tvSoon=false; irPower(true); irSendKey
 static void setChange(){ const int set=u.setSel; auto step=[&](uint8_t& v){ v=setAfter(set,v); };
   switch(set){ case SET_THEME: nextTheme(); break; case SET_FONT: step(cfg.font); break; case SET_BG: step(cfg.bg); break; case SET_MOTION: step(cfg.motion); break; case SET_NRED: cfg.nred^=1; redPause=false; break;
     case SET_LIGHT: step(cfg.light); break; case SET_OFF: step(cfg.off); break; case SET_WRIST: step(cfg.wrist); rt.imuOk=false; imuSoon=true; break; case SET_AUTO: cfg.autoRot^=1; break; case SET_ROT: if(cfg.autoRot) return; step(cfg.rot); turn(); rt.imuOk=false; imuSoon=true; break;
-    case SET_SOUND: step(cfg.sound); beep(1800,60); break; case SET_STYLE: step(cfg.style); ring(); break; case SET_ALARM: cfg.alarmOn^=1; break; case SET_TRACK: cfg.trackers^=1; break; case SET_SYNC: cfg.sync^=1; break; case SET_NIGHT: cfg.night^=1; break; case SET_TV: step(cfg.tv); tvSoon=true; break; /* stuurt meteen aan/uit, zodat je merkt welk merk past */
+    case SET_SOUND: step(cfg.sound); beep(1800,60); break; case SET_STYLE: step(cfg.style); hear=true; break; case SET_ALARM: cfg.alarmOn^=1; break; case SET_TRACK: cfg.trackers^=1; break; case SET_SYNC: cfg.sync^=1; break; case SET_NIGHT: cfg.night^=1; break; case SET_TV: step(cfg.tv); tvSoon=true; break; /* stuurt meteen aan/uit, zodat je merkt welk merk past */
     case SET_CLOCK: cfg.h12^=1; break; case SET_TEMP: cfg.fahr^=1; break; case SET_WIND: step(cfg.wind); break; case SET_LANG: step(cfg.lang); break; case SET_KEYS: step(cfg.keys); keysPower(); armed=false; /* bij launcher is KEY1 nu nog ingedrukt: loslaten is geen druk voor de nieuwe set */ guideSwitch(); break;
     case SET_CLICK: guideKept.click^=1; if(guideKept.click&&!cfg.sound) cfg.sound=1; break; case SET_TIPS: tipsSet(guideKept.tips!=TIPS_ON); break;
     case SET_ATIME: case SET_HOLD: case SET_PLACE: case SET_WEB: webOpen(set,S_SETTINGS); return; case SET_PAIR: go(S_PAIR); return; case SET_NETS: u.savedSel=0; go(S_NETS); return; }
@@ -643,8 +643,8 @@ static bool anyKey(){ return scr==S_ALARM||scr==S_LINK||(scr==S_PAIR&&!todo&&u.p
 static bool guideQuiet(){ return anyKey()||scr==S_PAIR||scr==S_WEB; }   // die twee zeggen het zelf al
 static bool clicky(){ return cfg.sound&&guideKept.click&&u.memoState==0&&scr!=S_MEMO&&scr!=S_SOUND&&scr!=S_LEARN&&!M5.Mic.isRunning(); }   // de versterker stoort de microfoon en het leren van infrarood
 // De tikjes. Staat het geluid stil, dan belandt het eerste stuk in een oude buffer en klinkt het op het verkeerde moment. Daarom begint elk tikje met LEAD punten stilte, net meer dan een buffer (SND_BUF).
-// Origineel: een toon die zacht begint en uitsterft, dus zonder harde randen. Oldschool: gemeten aan een opname van een telefoon van rond 2000. Elke toets geeft daar dezelfde kale toon van 900 Hz, 94 ms lang, en een melding 1750 Hz, 247 ms. Die melding is hier voor wat niet kan; vasthouden klinkt als nog een druk.
-static const int16_t* tock(int s,size_t& n){ enum { RATE=22050, LEAD=SND_BUF+16 }; static const struct { uint16_t f; uint8_t ms; float fade,amp; } S[2][GS_COUNT]={{{2100,16,3,1},{1250,48,11,.8f},{620,40,9,.9f}},{{900,94,0,.5f},{900,94,0,.5f},{1750,247,0,.3f}}};   // per geluidsstijl, in de volgorde van GS_; fade 0: blijft even hard
+// Origineel: een toon die zacht begint en uitsterft, dus zonder harde randen. Oldschool: gemeten aan een opname van een telefoon van rond 2000. Elke toets geeft daar dezelfde kale toon van 900 Hz, 94 ms lang, en een melding 1750 Hz, 247 ms. Die melding is hier voor wat niet kan. Vasthouden is de toon van een toets, maar langer.
+static const int16_t* tock(int s,size_t& n){ enum { RATE=22050, LEAD=SND_BUF+16 }; static const struct { uint16_t f; uint8_t ms; float fade,amp; } S[2][GS_COUNT]={{{2100,16,3,1},{1250,48,11,.8f},{620,40,9,.9f}},{{900,94,0,.5f},{900,200,0,.5f},{1750,247,0,.3f}}};   // per geluidsstijl, in de volgorde van GS_; fade 0: blijft even hard
   static int16_t* mem[2][GS_COUNT]; const int st=cfg.style; const auto& q=S[st][s]; const int len=RATE*q.ms/1000; n=LEAD+len; int16_t*& m=mem[st][s]; if(m||!(m=(int16_t*)(st?ps_malloc(n*2):malloc(n*2)))) return m; memset(m,0,n*2);
   for(int i=0;i<len;i++){ const float t=i*1000.f/RATE,in=min(1.f,t/(st?4:1)),out=min(1.f,(q.ms-t)/4),w=6.2832f*q.f*i/RATE; m[LEAD+i]=(int16_t)(32000*q.amp*in*in*(3-2*in)*out*(st?.97f*sinf(w)+.03f*sinf(3*w):expf(-t/q.fade)*(.8f*sinf(w)+.2f*sinf(2*w)))); } return m; }
 static void guidePlay(int s){ if(!clicky()||!sndReady()) return; size_t n; if(const int16_t* p=tock(s,n)) sndClick(p,n,22050); }   // liever geen geluid dan een te laat geluid
@@ -705,7 +705,7 @@ static void tick(){
     case S_PAIR: { PairCfg c=pairCfg(); bool ch=false; uint8_t old=u.pairState; bool more=pairTick(u,c,ch); if(ch) pairApply(c); if(u.pairState==PS_OK&&old!=PS_OK){ setVals(); beep(2000,80); } if(u.pairClock){ u.pairClock=false; clockSynced(); } if(old!=u.pairState||h) dirty=true; if(!more){ if(u.pairState==PS_OK) pairDone(S_LINK); else go(pairDoor?webFrom:S_FACE); } } break;
     case S_WEB: webStep(t); if(newS()) dirty=true; break;
     case S_LINK: if(u.linkNoNet&&pairLate()){ u.linkNoNet=false; clockSynced(); dirty=true; } if(t-scrT0>30000) go(S_FACE); break;
-    case S_ALARM: if(t-beepT>1000){ beepT=t; ring(); dirty=true; } if(t-scrT0>60000) go(alarmBack); break;
+    case S_ALARM: if(t-beepT>1000){ beepT=t; sndPlay({{2200,120},{0,50},{2700,160}}); dirty=true; } if(t-scrT0>60000) go(alarmBack); break;
     case S_WEATHER: wxUi(); if(u.wxMark>WXM_BUSY&&t-wxMarkT>=2000){ u.wxMark=WXM_NONE; dirty=true; } if(moving()&&u.wxState==WXS_OK&&(!u.wxPage||u.wxMark)&&t-lastDraw>=80) dirty=true; if(t-lastDraw>=1000) dirty=true; break;
     case S_FACE: if(const int f=faceMs()) if(animMs()/f!=u.ms/f) dirty=true; [[fallthrough]];
     default: if(newS()) dirty=true; break; }
@@ -803,6 +803,7 @@ void loop(){
   else if(gd){ guideClean(canvas); guideDraw(canvas,u,cfg.motion); canvas.pushSprite(0,0); }
   if(dark) ampOn=false; else if(scr!=S_FACE||M5.BtnA.isPressed()||M5.BtnB.isPressed()) ampOn=true;   // wie alleen op de klok kijkt, hoort toch niets
   if(dark){ if(!lamp.now) sndRest(); } else if(ampOn&&!anim&&!todo&&clicky()) sndWarm();   // vast aan, dan komt het tikje bij een druk op tijd
+  if(hear){ if(dark||!clicky()) hear=false; else if(!sndReady()) sndWarm(); else { hear=false; guidePlay(GS_TICK); } }
   if(!anim&&(!dirty||dark)) calm(); if(!dark&&!anim&&!todo) autoTurn(t);
   if(dark&&castOn&&cfg.wrist&&!nightNow()){ static uint32_t p=0; int16_t v[3]; if(t-p>=100){ p=t; if(imuPoll(v)){ lightUp(); if(scr==S_CAST) lastTouch-=37000; } } }   // slaapt niet, dus de polsbeweging zelf lezen; Chromecast dan 8 s tonen in plaats van 45
   if(!onUsb&&u.bat<2&&scr!=S_PAIR&&scr!=S_ALARM&&!usbNow()) goSleep();   // een wekker mag eerst uitklinken

@@ -27,7 +27,7 @@ struct Tag { uint8_t addr[6]; int rssi = -60; std::string name; Bytes maker; std
 struct ChromeDev { std::string id, name, ssid; uint8_t ip[4] = {192, 168, 1, 50}; uint16_t port = 8009; bool up = true; };
 // The far end of a TLS connection. got() receives what StickDesk sends; what you append to out arrives at StickDesk. Set closed to hang up.
 struct Peer { std::string out; bool closed = false; virtual ~Peer() {} virtual void got(const std::string& bytes) = 0; virtual void tick() {} };
-struct Tone { int64_t us; uint16_t hz, ms; bool own; }; struct Click { int64_t us; std::vector<int16_t> wave; uint32_t hz; };   // own: with a wave of its own instead of the library's
+struct Tone { int64_t us; uint16_t hz, ms; }; struct Click { int64_t us; std::vector<int16_t> wave; uint32_t hz; };
 struct Ir { int64_t us; uint32_t hz; std::vector<uint16_t> t; };
 struct Event { int64_t us; std::string what; };            // the log: wakes, sleeps, Wi-Fi, Bluetooth, flash writes
 struct Reply { int code = 0; std::string type, body; std::map<std::string, std::string> head; };

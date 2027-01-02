@@ -5,7 +5,7 @@ In no particular order. *Notes say what the code already has.*
 - [ ] **Try ESP32 core 3.3.13 on a real StickS3.** *StickDesk moved to it from 3.0.2, with M5Unified and M5GFX 0.3.3 and NimBLE-Arduino 2.6.1. The emulator does not contain the core, so check: sleep and its current, waking by button and wrist, Wi-Fi, pairing, the settings page, both TV remotes, trackers, Wi-Fi guard, infrared (sending and learning), sound, memos. The same goes for the 7% that `lean.cpp` and `build_opt.h` leave out. If something acts up, build without those two files first.*
 - [ ] **Check the certificate of the weather service.** *`setInsecure()` in `weather.cpp`: someone on the same network could send made-up weather. The core has a certificate bundle.*
 - [ ] **OTA updates** over Wi-Fi. *The `default_8MB` partition scheme already has two app slots.*
-- [ ] **More sounds** for alarm, timer and Pomodoro. *There are two now, Original and Oldschool, for all three together: `ring()` and `tock()` in `desk.cpp`, the setting is `SET_STYLE`.*
+- [ ] **Choose sounds** for alarm, timer and Pomodoro. *The alarm beep is hard-coded in `desk.cpp`. The setting Sound style (`SET_STYLE`) only changes the buttons, and the owner didn't want the four beeps that were tried there.*
 - [ ] **Listen to the sound style Oldschool on a real StickS3.** *The tones come from a recording, but the small speaker will make them thinner. Are 900 Hz and 1750 Hz about as loud as the click of Original (`S` in `tock()`), and does a fast press cut the tone before it without a crackle?*
 - [ ] **Snooze** for the alarm.
 - [ ] **Torch**, with an SOS mode (screen at full brightness).

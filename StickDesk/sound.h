@@ -8,7 +8,7 @@
 struct Note { uint16_t hz, ms; };
 enum { SND_NOTES = 8, SND_BUF = 128 };                   // meer noten vallen weg; SND_BUF: halve buffers, dan volgt een tikje de knop binnen 50 ms
 void sndSetup();                                         // een keer, bij het opstarten
-void sndPlay(std::initializer_list<Note> notes, bool buzz = false);   // vervangt wat er nog klinkt; stil als Geluid uit staat; {} schrapt alleen wat nog moest komen. buzz: klinkt als een zoemer in plaats van een fluit
+void sndPlay(std::initializer_list<Note> notes);         // vervangt wat er nog klinkt; stil als Geluid uit staat; {} schrapt alleen wat nog moest komen
 bool sndReady();                                         // staat hij aan en klinkt hij meteen?
 void sndClick(const int16_t* s, size_t n, uint32_t hz);  // een tikje bij een druk. Valt weg als hij niet klaar is of als er nog piepen komen; s moet blijven staan
 void sndTick();                                          // elke lus aanroepen

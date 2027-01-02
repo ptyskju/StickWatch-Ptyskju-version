@@ -36,7 +36,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 ![Ten colour themes](docs/img/themes.png)
 
-**Oldschool** is black pixels on a green screen, like a phone of around 2000, down to the icons, the letters and the button labels. The key tone and the beeps of back then are under **Settings, Sound style**, and work with every theme.
+**Oldschool** is black pixels on a green screen, like a phone of around 2000, down to the icons, the letters and the button labels. The key tones of back then are under **Settings, Sound style**, and work with every theme.
 
 ## Install
 
