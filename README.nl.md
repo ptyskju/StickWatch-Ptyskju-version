@@ -9,7 +9,7 @@ Opensource firmware die van de **M5Stack StickS3** een klein bureaugadget maakt:
 
 [English](README.md) · [Polski](README.pl.md)
 
-![De elf wijzerplaten, rechtop](docs/img/faces-upright.png)
+![De twaalf wijzerplaten, rechtop](docs/img/faces-upright.png)
 
 **Waar het vandaan komt:** StickDesk begon als fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch). Dat project was er eerst, en veel van deze code komt daarvandaan. StickWatch maakt van dezelfde StickS3 een smartwatch. Wil je hem dragen, dan moet je daar zijn.
 
@@ -89,7 +89,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **Labels** naast de knoppen laten zien wat ze doen, in de kleuren van je thema. Ze blijven 12 seconden staan, of tot je iets indrukt. Bij `classic` en `launcher` zie je eerst wat een druk doet en daarna wat lang drukken doet.
 - **Een stip in een ring** betekent lang drukken. De ring loopt dicht zolang je vasthoudt, en is hij dicht, dan gebeurt het. Zie je geen ring, dan doet lang drukken met die knop daar niets bijzonders.
 - **KEY1 en KEY2 samen** toont een tekening van StickDesk, gedraaid zoals je hem vasthoudt, met alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: weer beide knoppen, of lang KEY1 (`launcher`: lang KEY2, `classic`: een van beide).
-- **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) zet de labels uit. Zet ze weer aan om elk label opnieuw te zien. Elke knoppenset onthoudt wat je al kent, ook na een update. **Knopgeluid** zet de korte tikjes uit.
+- **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) zet de labels uit. Zet ze weer aan om elk label opnieuw te zien. Elke knoppenset onthoudt wat je al kent, ook na een update. **Knopgeluid** zet de geluidjes bij een druk uit; hoe ze klinken kies je bij **Geluidsstijl**.
 
 Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om Teller te wissen. Laat je eerder los, dan telt het als een gewone druk.
 
@@ -209,6 +209,8 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ## Uiterlijk
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Het thema kleurt ook het menu en alle apps. Nixie en Horizon houden hun eigen kleuren.
 - **LCARS:** de wijzerplaten Dubbele console en Systemen lijken op de panelen uit Star Trek. Ze werken met elk thema; het thema LCARS geeft ze de kleuren uit de serie.
+- **Oldschool:** zwarte puntjes op een groen scherm, zoals een telefoon van rond 2000. Pictogrammen, letters, labels en knoppenuitleg doen mee, en menu en apps hebben een statusbalk met een pictogram, een nummer en een schuifbalk. De wijzerplaat Stand-by hoort erbij, maar werkt met elk thema.
+- **Geluidsstijl** (bij Instellingen) kiest hoe de knoppen klinken: Origineel of Oldschool. Oldschool geeft één toon voor elke knop, een langere als vasthouden gelukt is en een hogere als een knop nu niets kan doen. Dit staat los van het thema. Wissel je, dan hoor je de nieuwe toon meteen, behalve als **Geluid** of **Knopgeluid** uit staat. Timer, wekker en Pomodoro klinken altijd hetzelfde.
 - **Achtergrond:** Sterren, Golven, Sneeuw, Coderegen of Noorderlicht, op Toeren, Digitaal, Ringen en Woorden.
 - **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf. De beperking tot de lader geldt niet voor de app Weer, de grens van 20% wel. De korte bewegingen tussen schermen en het licht dat langzaam aan- en uitgaat werken altijd, behalve met Beweging uit: dan wisselt alles in één keer, en zie je ook de lijn bij lang drukken en het gedimde scherm voor het slapen niet.
 - **Nachtrood** maakt het scherm van 23 tot 7 uur rood. Kies je 's nachts zelf een thema, dan blijft het uit tot de volgende nacht.

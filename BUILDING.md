@@ -29,7 +29,7 @@ Two files keep the firmware small, also when you build it in the Arduino IDE:
 - `StickDesk/build_opt.h` holds compiler options for StickDesk, the core and the libraries. It leaves out C++ exceptions, which nothing here uses. It may only contain options, no comments. After changing it, build in an empty folder: the Arduino tools don't see that older parts are out of date.
 - `StickDesk/lean.cpp` keeps out parts of Espressif's libraries that StickDesk never reaches, such as dial-up networking and error texts nobody gets to see. If the linker reports `multiple definition` after an update of the core, delete the functions it names from that file; the real ones come back by themselves. Should Wi-Fi, the screen or infrared act up after such an update, try a build without this file.
 
-The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English","Polski")` and live mostly in `ui.cpp`; those of the web pages are in `web/`. Letters a language needs that the fonts lack are added with `python3 tools/glyphs.py`.
+The comments in the source are in Dutch. Texts on screen look like `TR("Nederlands","English","Polski")` and live mostly in `ui.cpp`; those of the web pages are in `web/`. Letters a language needs that the fonts lack are added with `python3 tools/glyphs.py`. The pixel letters of the theme Oldschool are drawn in `tools/pixfont.py` and its icons in `tools/pixicons.txt`; after changing one, run `python3 tools/pixfont.py`.
 
 The previews on the settings page are in `docs/previews/`, drawn by StickDesk's own code. After changing how a face or app looks, run `python3 tools/preview.py`. It needs g++, zlib, Pillow and the M5GFX library. They are only online after a push to `main`.
 

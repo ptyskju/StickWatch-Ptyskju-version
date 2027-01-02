@@ -27,12 +27,12 @@ extern uint8_t gLang;
 
 enum Screen : uint8_t { S_FACE, S_MENU, S_WIFI, S_WDETAIL, S_GUARD, S_CHAN, S_BLE, S_TRACK, S_REMOTE, S_LEARN,
                         S_SOUND, S_MEMO, S_STEPS, S_STOPW, S_TIMER, S_BATT, S_SETTINGS, S_PAIR, S_MSG, S_ALARM, S_GTV, S_POMO, S_CAST, S_DICE, S_WEATHER, S_BOOT, S_LINK, S_NETS, S_FORGET, S_COUNT, S_WEB };   // S_LINK: verbonden, met het adres; S_NETS: de opgeslagen netwerken; S_WEB: een instelling gaat naar de telefoon. Nieuwe komen achteraan: guideKept bewaart per nummer wat er geleerd is
-enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_COUNT };
-enum { MENU_COUNT = 19, SET_COUNT = 29 };   // het laatste menu-item is Instellingen en is nooit te verbergen
+enum { FACE_TOEREN, FACE_BLOK, FACE_ANALOOG, FACE_NIXIE, FACE_HORIZON, FACE_DIGI, FACE_RINGEN, FACE_RETRO, FACE_WOORD, FACE_CONSOLE, FACE_SYSTEEM, FACE_STANDBY, FACE_COUNT };
+enum { MENU_COUNT = 19, SET_COUNT = 30 };   // het laatste menu-item is Instellingen en is nooit te verbergen
 // In deze volgorde lopen de instellingen rond op StickDesk.
 enum { SET_THEME, SET_FONT, SET_BG, SET_MOTION,          // uiterlijk
        SET_LIGHT, SET_OFF, SET_AUTO, SET_ROT,            // scherm
-       SET_WRIST, SET_NRED, SET_NIGHT, SET_SOUND,        // wekken, nacht en geluid
+       SET_WRIST, SET_NRED, SET_NIGHT, SET_SOUND, SET_STYLE,   // wekken, nacht en geluid
        SET_ALARM, SET_ATIME, SET_CLOCK, SET_SYNC, SET_LANG,   // tijd en taal
        SET_TRACK, SET_TV, SET_TEMP, SET_WIND,            // apps
        SET_KEYS, SET_HOLD, SET_CLICK, SET_TIPS,          // knoppen
@@ -133,7 +133,7 @@ struct Ui {
   int sunsetMin, sunriseMin;
 };
 typedef lgfx::LGFX_Sprite Cv;
-enum { THEME_COUNT = 9, THEME_NEON = 1, THEME_RED = 6 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
+enum { THEME_COUNT = 10, THEME_NEON = 1, THEME_RED = 6, THEME_OLD = 9 }; enum { BG_UIT, BG_STERREN, BG_GOLVEN, BG_SNEEUW, BG_CODE, BG_LICHT, BG_COUNT }; const char* bgName(int i);
 const char* themeName(int i); const char* fontName(int i); int fontCount(); const char* faceName(int i);
 const char* menuName(int i); const char* setName(int i); const char* setOpt(int set, int v);   // zelfde teksten op StickDesk en op de webpagina
 enum { MENU_GTV = 5, MENU_CAST = 6, MENU_WEATHER = 10, MENU_TIMER = 13, MENU_POMO = 14, MENU_COUNTER = 15, MENU_MISSING = (DESK_GTV ? 0 : 1 << MENU_GTV) | (DESK_CAST ? 0 : 1 << MENU_CAST) };   // MENU_MISSING: niet in deze versie, altijd verborgen
