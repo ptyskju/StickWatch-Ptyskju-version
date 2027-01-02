@@ -2,7 +2,7 @@
 """Packs the pixel letters and icons of the theme Oldschool into StickDesk/pixfont.h.
 
   python3 tools/pixfont.py           write StickDesk/pixfont.h
-  python3 tools/pixfont.py --show    print what the letters look like, accents included
+  python3 tools/pixfont.py --show    print what the letters look like, accents included, plain, narrow, bold, and bold and narrow
 
 The letters are drawn below, one block per row of letters: 7 dots high, with 2 rows under the line for the tails. Accents are put on top here, so a letter with an accent needs no drawing of its own.
 StickDesk makes every size out of these, see pixel.h. The icons are in tools/pixicons.txt, in the order of the menu.
@@ -44,11 +44,11 @@ LETTERS = [
     ("nopqrstuvwxyz", """
 ..... ..... ..... ..... .... ..... .#.. ..... ..... ....... ..... ..... .....
 ..... ..... ..... ..... .... ..... .#.. ..... ..... ....... ..... ..... .....
-####. .###. ####. .#### #.## .#### #### #...# #...# #..#..# #...# #...# #####
+####. .###. ####. .#### #.## .#### #### #...# #...# #.....# #...# #...# #####
 #...# #...# #...# #...# ##.. #.... .#.. #...# #...# #..#..# .#.#. #...# ...#.
 #...# #...# #...# #...# #... .###. .#.. #...# #...# #..#..# ..#.. #...# ..#..
-#...# #...# #...# #...# #... ....# .#.. #...# .#.#. #..#..# .#.#. #...# .#...
-#...# .###. ####. .#### #... ####. ..## .#### ..#.. .##.##. #...# .#### #####
+#...# #...# #...# #...# #... ....# .#.. #...# .#.#. #.#.#.# .#.#. #...# .#...
+#...# .###. ####. .#### #... ####. ..## .#### ..#.. .#...#. #...# .#### #####
 ..... ..... #.... ....# .... ..... .... ..... ..... ....... ..... ....# .....
 ..... ..... #.... ....# .... ..... .... ..... ..... ....... ..... .###. ....."""),
     ("0123456789", """
@@ -92,14 +92,31 @@ LETTERS = [
 . ..... .... .... ..... .... ..... ... ..... ..... ..... ..... ....... .....
 . ..... .... .... ..... .... ..... ... ..... ..... ..... ..... ....... ....."""),
 ]
-ACUTE, GRAVE, DOTS, RING, HAT, TILDE, DOT, CARON = ("...#.", "..#.."), (".#...", "..#.."), (".#.#.", ""), ("..##.", "..##."), ("..#..", ".#.#."), (".#.#.", "#.#.."), ("..#..", ""), (".#.#.", "..#..")
-ACCENTS = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ý": "y", "ć": "c", "ń": "n", "ś": "s", "ź": "z", "Á": "A", "É": "E", "Ó": "O", "Ú": "U", "Ć": "C", "Ń": "N", "Ś": "S", "Ź": "Z"}
-OTHER = {GRAVE: "àaèeìiòoùuÀAÈE", DOTS: "äaëeïiöoüuÄAËEÏIÖOÜU", RING: "åaÅA", HAT: "âaêeîiôoûuÂAÊE", TILDE: "ãañnõoÑN", DOT: "żzŻZ", CARON: "čcěeřršsžzČCŠSŽZ"}
-HIGH = 2   # rows above the capitals, for their accents
+# Accents, two rows each, for letters that are 3, 4, 5 and 6 columns wide. Under it stays an empty row, or it grows onto the letter. Bold letters are at least 5 wide and have bold accents.
+MARKS = {
+    "acute": ({3: "..# .#.", 4: "..#. .#..", 5: "...#. ..#..", 7: "....#.. ...#..."}, {4: "..## .##.", 5: "..##. .##..", 6: "...##. ..##.."}),
+    "grave": ({3: "#.. .#.", 4: ".#.. ..#.", 5: ".#... ..#.."}, {4: "##.. .##.", 5: ".##.. ..##.", 6: ".##... ..##.."}),
+    "dots": ({3: "... #.#", 4: ".... #..#", 5: "..... .#.#."}, {4: ".... #..#", 5: "..... ##.##", 6: "...... ##..##"}),
+    "ring": ({4: ".##. .##.", 5: "..#.. .#.#."}, {5: ".###. .#.#.", 6: "..##.. .#..#."}),
+    "hat": ({3: ".#. #.#", 4: ".##. #..#", 5: "..#.. .#.#."}, {4: ".##. #..#", 5: ".###. ##.##", 6: "..##.. ##..##"}),
+    "tilde": ({4: ".#.# #.#.", 5: ".##.# #.##."}, {5: ".##.# #.##.", 6: ".###.# #.###."}),
+    "dot": ({4: ".... .#..", 5: "..... ..#.."}, {5: "..... .##..", 6: "...... ..##.."}),
+    "caron": ({4: "#..# .##.", 5: ".#.#. ..#.."}, {5: "##.## .###.", 6: "##..## ..##.."}),
+}
+OTHER = {"acute": "áaéeíióoúuýyćcńnśsźzÁAÉEÓOÚUĆCŃNŚSŹZ", "grave": "àaèeìiòoùuÀAÈE", "dots": "äaëeïiöoüuÄAËEÏIÖOÜU", "ring": "åaÅA", "hat": "âaêeîiôoûuÂAÊE", "tilde": "ãañnõoÑN", "dot": "żzŻZ", "caron": "čcěeřršsžzČCŠSŽZ"}
+HIGH = 3   # rows above the capitals, for their accents
+ROWS = HIGH + 9
+# Bold letters that are too wide to just make every stem a dot thicker.
+BOLD = {"M": "##....## ###..### ######## ##.##.## ##....## ##....## ##....##", "W": "##....## ##....## ##....## ##.##.## ######## ###..### ##....##",
+        "m": "######## ##.##.## ##.##.## ##.##.## ##.##.##", "w": "##....## ##.##.## ##.##.## ######## .##..##."}
 
 
-def letters():
-    """{letter: columns}, a column is a number with bit 0 for the row at the top, two rows above the capitals"""
+def columns(rows, top):
+    return [sum((r[x] == "#") << y + top for y, r in enumerate(rows)) for x in range(len(rows[0]))]
+
+
+def drawn():
+    """{letter: columns} without accents, a column is a number with bit 0 for the row at the top, HIGH rows above the capitals"""
     out = {}
     for names, art in LETTERS:
         rows = [r.split() for r in art.strip("\n").split("\n")]
@@ -107,38 +124,56 @@ def letters():
         for i, ch in enumerate(names):
             g = [r[i] for r in rows]
             assert len({len(r) for r in g}) == 1, ch
-            out[ch] = [sum((g[y][x] == "#") << y + HIGH for y in range(9)) for x in range(len(g[0]))]
-    marks = {ch: (base, ACUTE) for ch, base in ACCENTS.items()}
-    for mark, pairs in OTHER.items():
-        marks.update({pairs[i]: (pairs[i + 1], mark) for i in range(0, len(pairs), 2)})
-    for ch, (base, mark) in marks.items():
-        g = list(out["ı"] if base == "i" and "ı" in out else out[base])
-        if base == "i":
-            g = [0, *[c & ~(1 << HIGH) for c in g], 0]   # the dot makes room for the accent
-        while len(g) < 3:
-            g.append(0)
-        n = len(g)
-        for y, row in enumerate(mark):
-            for x, v in enumerate(row):
-                k = x - 2 + n // 2
-                if v == "#" and 0 <= k < n:
-                    g[k] |= 1 << y + (0 if base.isupper() else 2)
-        out[ch] = g
-    for ch in "ąĄęĘ":
-        g = list(out[{"ą": "a", "Ą": "A", "ę": "e", "Ę": "E"}[ch]])
-        x = len(g) - (1 if ch in "ąĄĘ" else 2)
-        g[x - 1] |= 1 << 7 + HIGH
-        g[x] |= 1 << 8 + HIGH
-        out[ch] = g
-    out["ç"] = [c | (1 << 8 + HIGH if x == 1 else 3 << 7 + HIGH if x == 2 else 0) for x, c in enumerate(out["c"])]
-    return dict(sorted(out.items()))
+            out[ch] = columns(g, HIGH)
+    return out
 
 
 def narrow(ch, g):
-    """One column less for a letter of five, so that a long word still fits with big dots."""
-    if len(g) != 5 or ch in "MWTYVvxXkK%&#*+×1mw…@$€4QNy":
+    """One column less for a letter of five, so that a long word still fits with big dots. Never an accented letter: its accent would lose a column too."""
+    if len(g) != 5 or ch in "MWTYVvxXkK%&#*+×1mw…@$€4QNy/\\±":
         return g
-    return [g[0], g[1], g[2], g[4]] if ch in "2zZżŻ?" else [g[0], g[2], g[3], g[4]] if ch == "7" else [g[0], g[1], g[3], g[4]]
+    if ch in "2zZ?":
+        return [g[0], g[1], g[2], g[3] | g[4]]   # a slanted line has a dot in every column
+    return [g[0], g[2], g[3], g[4]] if ch in "7R" else [g[0], g[1], g[3], g[4]]
+
+
+def bold(ch, g):
+    if ch in BOLD:
+        rows = BOLD[ch].split()
+        return columns(rows, HIGH + 7 - len(rows))
+    return [a | b for a, b in zip([*g, 0], [0, *g])]
+
+
+def letters(slim=False, fat=False):
+    """{letter: columns}, accents included"""
+    base = drawn()
+    if slim:
+        base = {ch: narrow(ch, g) for ch, g in base.items()}
+    if fat:
+        base = {ch: bold(ch, g) for ch, g in base.items()}
+    out = dict(base)
+    for mark, pairs in OTHER.items():
+        for ch, b in zip(pairs[::2], pairs[1::2]):
+            g = list(base[b])
+            if b == "i":   # its dot makes room for the accent
+                side = [0, 0] if fat and mark == "dots" else [0]
+                g = [*side, *[c & ~(1 << HIGH) for c in g], *side]
+            m = columns(MARKS[mark][fat][len(g)].split(), 0 if b.isupper() else 2)
+            out[ch] = [c | k for c, k in zip(g, m)]
+    for ch, b in zip("ąĄęĘ", "aAeE"):
+        g = list(base[b])
+        x = len(g) - (1 if ch in "ąĄĘ" else 2)
+        for i in range(x - 1 - fat, x + 1):
+            g[i] |= (i < x) << 7 + HIGH | (i >= x - fat) << 8 + HIGH
+        out[ch] = g
+    g = list(base["c"])
+    x = (len(g) - 1) // 2
+    g[x] |= 3 << 7 + HIGH
+    g[x - 1] |= 1 << 8 + HIGH
+    if fat:
+        g[x + 1] |= 1 << 7 + HIGH
+    out["ç"] = g
+    return dict(sorted(out.items()))
 
 
 def icons():
@@ -152,26 +187,25 @@ def icons():
 
 
 def main():
-    font = letters()
+    fonts = [letters(slim, fat) for fat in (False, True) for slim in (False, True)]
     if "--show" in sys.argv:
-        for ch, g in font.items():
-            n = narrow(ch, g)
+        for ch in fonts[0]:
             print(ch)
-            for y in range(11):
-                print("  " + "".join(".#"[c >> y & 1] for c in g).ljust(10) + "".join(".#"[c >> y & 1] for c in n).replace(".", "·"))
+            for y in range(ROWS):
+                print("  " + "  ".join("".join(".#"[c >> y & 1] for c in f[ch]).ljust(8) for f in fonts))
         return
-    codes, at, cols = [], [0], []
-    for ch, g in font.items():
-        codes.append(ord(ch))
-        cols += g
-        at.append(len(cols))
-    drop = [next((i for i in range(5) if narrow(ch, g) != g and [*g[:i], *g[i + 1:]] == narrow(ch, g)), 15) for ch, g in font.items()]
+    codes, at, cols = [ord(ch) for ch in fonts[0]], [], []
+    for f in fonts:
+        at.append([])
+        for g in f.values():
+            at[-1].append(len(cols))
+            cols += g
+        at[-1].append(len(cols))
     pics = icons()
     lines = ["// Letters and icons of the theme Oldschool, made by tools/pixfont.py. Don't change this file, change that one.", "#pragma once", "#include <stdint.h>",
-             f"enum {{ PXN = {len(codes)}, PXHIGH = {HIGH}, PXROWS = 11 }};",
+             f"enum {{ PXN = {len(codes)}, PXHIGH = {HIGH}, PXROWS = {ROWS} }};",
              "static const uint16_t PXCODE[PXN]={" + ",".join(map(str, codes)) + "};",
-             "static const uint16_t PXAT[PXN+1]={" + ",".join(map(str, at)) + "};",
-             "static const uint8_t PXDROP[PXN]={" + ",".join(map(str, drop)) + "};   // the column a narrow letter does without, 15: none",
+             "static const uint16_t PXAT[4][PXN+1]={" + ",".join("{" + ",".join(map(str, a)) + "}" for a in at) + "};   // plain, narrow, bold, bold and narrow",
              f"static const uint16_t PXCOL[{len(cols)}]={{" + ",".join(map(str, cols)) + "};"]
     rows = []
     where = []
@@ -182,7 +216,7 @@ def main():
     lines += [f"enum {{ PXICONS = {len(pics)} }};", "static const struct { uint16_t at; uint8_t w,h; } PXICON[PXICONS]={" + ",".join("{%d,%d,%d}" % w for w in where) + "};",
               f"static const uint32_t PXROW[{len(rows)}]={{" + ",".join(f"{r:#x}" for r in rows) + "};"]
     (ROOT / "StickDesk/pixfont.h").write_text("\n".join(lines) + "\n")
-    print(f"{len(codes)} letters, {len(pics)} icons, {len(codes) * 5 + 2 + 2 * len(cols) + 4 * len(rows) + 4 * len(pics)} bytes")
+    print(f"{len(codes)} letters, {len(pics)} icons, {len(codes) * 10 + 8 + 2 * len(cols) + 4 * len(rows) + 4 * len(pics)} bytes")
 
 
 if __name__ == "__main__":

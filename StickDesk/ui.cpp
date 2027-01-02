@@ -513,10 +513,12 @@ static void counter(Cv& c,const Ui& u){ rail(c,u,I_COUNT,menuCol(MENU_COUNTER));
 static void letter(Cv& c,float x,float y,char ch,float k,uint32_t col){   // letter op de munt, k = hoe breed je hem ziet; in lijnen, want lettertypes zijn niet in te drukken
   static const struct { char ch; int8_t n; int8_t p[8][4]; } LT[]={{'H',3,{{-12,-18,-12,18},{12,-18,12,18},{-12,0,12,0}}},{'T',2,{{-14,-18,14,-18},{0,-18,0,18}}},{'K',3,{{-11,-18,-11,18},{12,-18,-9,3},{-4,-1,13,18}}},{'O',8,{{-6,-18,6,-18},{6,-18,14,-9},{14,-9,14,9},{14,9,6,18},{6,18,-6,18},{-6,18,-14,9},{-14,9,-14,-9},{-14,-9,-6,-18}}},{'R',6,{{-11,18,-11,-18},{-11,-18,5,-18},{5,-18,12,-9},{12,-9,5,0},{5,0,-11,0},{0,0,13,18}}},{'M',4,{{-16,18,-16,-18},{16,18,16,-18},{-16,-18,0,8},{16,-18,0,8}}}};
   for(auto& l:LT) if(l.ch==ch) for(int i=0;i<l.n;i++) seg(c,x+l.p[i][0]*k,y+l.p[i][1],x+l.p[i][2]*k,y+l.p[i][3],4.5f*(.5f+k/2),col); }
-static void coin(Cv& c,const Ui& u,int x,int y,int r,uint32_t col){ float k=fabsf(u.diceTurn); bool head=(u.diceVal[0]==1)==(u.diceTurn>=0); int w=(int)(r*k+.5f); if(w>r-2) c.fillSmoothCircle(x,y,r,K(c,col)); else c.fillEllipse(x,y,w<2?2:w,r,K(c,col)); if(k>.35f) letter(c,x,y,head?TR('K','H','O'):TR('M','T','R'),k,th->bg); }
-static void dice(Cv& c,const Ui& u){ rail(c,u,I_DICE,th->m[3]); uint32_t col=u.diceLit?th->fg:mix(th->bg,th->fg,52),pill=mix(th->bg,th->fg,14); char b[8]; const int x=138,y=52;
-  if(u.dice==DICE_1) die(c,x-44,y-44,88,u.diceVal[0],col,th->bg);
-  else if(u.dice==DICE_2){ die(c,47,y-42,84,u.diceVal[0],col,th->bg); die(c,145,y-42,84,u.diceVal[1],col,th->bg); }
+// Een dobbelsteen van het spel. In Oldschool is hij voor en tijdens de worp een omtrek met grijze ogen, want een heel vlak in grijs leidt af.
+static void gdie(Cv& c,const Ui& u,int x,int y,int s,int n,uint32_t col){ if(!old()||u.diceLit){ die(c,x,y,s,n,col,th->bg); return; } c.fillSmoothRoundRect(x,y,s,s,(s*13+50)/100,K(c,FG)); die(c,x+2,y+2,s-4,n,BG,mix(BG,FG,50)); }
+static void coin(Cv& c,const Ui& u,int x,int y,int r,uint32_t col){ float k=fabsf(u.diceTurn); bool head=(u.diceVal[0]==1)==(u.diceTurn>=0); int w=(int)(r*k+.5f); if(w>r-2) c.fillSmoothCircle(x,y,r,K(c,col)); else c.fillEllipse(x,y,w<2?2:w,r,K(c,col)); const bool thin=old()&&!u.diceLit; if(thin&&w>4) c.fillEllipse(x,y,w-2,r-2,K(c,BG)); if(k>.35f) letter(c,x,y,head?TR('K','H','O'):TR('M','T','R'),k,thin?mix(BG,FG,50):th->bg); }
+static void dice(Cv& c,const Ui& u){ rail(c,u,I_DICE,th->m[3]); uint32_t col=u.diceLit||old()?th->fg:mix(th->bg,th->fg,52),pill=mix(th->bg,th->fg,14); char b[8]; const int x=138,y=52;
+  if(u.dice==DICE_1) gdie(c,u,x-44,y-44,88,u.diceVal[0],col);
+  else if(u.dice==DICE_2){ gdie(c,u,47,y-42,84,u.diceVal[0],col); gdie(c,u,145,y-42,84,u.diceVal[1],col); }
   else if(u.dice==DICE_COIN) coin(c,u,x,y,44,col);
   else { sprintf(b,"%u",u.diceVal[0]); T(c,x,y+36,b,D102,col,C_); }
   for(int i=0;i<DICE_MODES;i++){ int px=43+i*49; bool s=i==u.dice; uint32_t bg=s?YEL:pill,fg=s?on(YEL):th->mut; c.fillSmoothRoundRect(px,106,46,24,5,K(c,bg)); if(i<=DICE_2){ T(c,px+13,125,i?"2":"1",F20,fg,C_); die(c,px+22,110,16,5,fg,bg); } else { const char* n=i==DICE_COIN?TR("Munt","Coin","Moneta"):"100"; T(c,px+23,125,n,W(c,n,F20)>42?F16:F20,fg,C_); } } }
@@ -574,6 +576,7 @@ int uiDots(Screen s,const Ui& u,int& at){ at=0; auto list=[&](int n,int sel){ at
 // Tot en met DOTS is er een stip per ding en loopt de actieve erlangs. Bij meer rekt de actieve zich uit naar de volgende stip, waarna de hele rij hem terugbrengt naar het midden: zo loop je eindeloos rond. De randen vervagen.
 static void dots(Cv& c,const Ui& u,int n,int at){ if(n<2) return; enum { STEP=9 }; const bool tall=c.height()>c.width(); const int x=tall?60:18,y=tall?15:61; const int s=n>DOTS&&u.glide&&u.rev?-1:1;   // terug: de rij schuift de andere kant op
  
+  if(old()){ const uint32_t v=c.readPixelRGB(x,tall?2:40).g<128?BG:FG; for(int i=0;i<std::min<int>(n,DOTS);i++){ const int d=(2*i-std::min<int>(n,DOTS)+1)*STEP/2; odot(c,tall?x+d:x,tall?y:y+d,n>DOTS?i==DOTS/2:i==at,v); } return; }   // oude stippen glijden niet
   const auto q=tall?c.readPixelRGB(x,2):c.readPixelRGB(x,40); const uint32_t bg=q.r<<16|q.g<<8|q.b,k=on(bg); const float t=u.glide?u.glide/100.f:1;
   auto go=[&](float a,float b){ const float v=t<=a?0:t>=b?1:(t-a)/(b-a); return v*v*(3-2*v); }; auto px=[&](float d){ return tall?x+s*d:x; }; auto py=[&](float d){ return tall?y:y+s*d; };
   auto dot=[&](float d,int a){ c.fillSmoothCircle((int)lroundf(px(d)),(int)lroundf(py(d)),2,K(c,mix(bg,k,a))); }; auto act=[&](float a,float b){ seg(c,px(a),py(a),px(b),py(b),3,k); };
@@ -597,7 +600,7 @@ static void plain(Cv& c,Screen s,const Ui& u){ const bool tall=c.height()>c.widt
 #endif
     case S_POMO: DRAW(pomodoro); break; case S_COUNT: DRAW(counter); break; case S_DICE: DRAW(dice); break; case S_WEATHER: DRAW(weather); break; case S_MSG: DRAW(msg); break; case S_BOOT: DRAW(boot); break;
   } if(old()&&!(s==S_FACE&&u.face==FACE_STANDBY)) hard(c); }
-void uiDraw(Cv& c,Screen s,const Ui& u){ plain(c,s,u); if(old()){ obar(c,s,u); return; } int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
+void uiDraw(Cv& c,Screen s,const Ui& u){ plain(c,s,u); int at; const int n=uiDots(s,u,at); dots(c,u,n,at); }
 // Een bmp met 16 bits per punt, rij 0 bovenaan. De kop zegt welke bits rood, groen en blauw zijn; rijen zijn een veelvoud van 4 bytes. Een Cv bewaart de hoge byte eerst, een bmp de lage.
 static int bmpRow(int w){ return (w*2+3)&~3; }
 enum { BMP_HEAD=66 };

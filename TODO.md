@@ -7,6 +7,7 @@ In no particular order. *Notes say what the code already has.*
 - [ ] **OTA updates** over Wi-Fi. *The `default_8MB` partition scheme already has two app slots.*
 - [ ] **Choose sounds** for alarm, timer and Pomodoro. *The alarm beep is hard-coded in `desk.cpp`. The setting Sound style (`SET_STYLE`) only changes the buttons, and the owner didn't want the four beeps that were tried there.*
 - [ ] **Listen to the sound style Oldschool on a real StickS3.** *The tones come from a recording, but the small speaker will make them thinner. Are 900 Hz and 1750 Hz about as loud as the click of Original (`S` in `tock()`), and does a fast press cut the tone before it without a crackle?*
+- [ ] **Look at the greys of Oldschool on a real StickS3.** *Dice blinked a little: a grey was made of single points in turn, and now of blocks of 2 by 2. Are the dots of the dice, the bars in Channels and the ring in Pomodoro steady now?*
 - [ ] **Snooze** for the alarm.
 - [ ] **Torch**, with an SOS mode (screen at full brightness).
 - [ ] **Level and inclinometer**, using the built-in BMI270.
