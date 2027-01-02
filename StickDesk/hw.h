@@ -26,6 +26,9 @@ void     pwrOff();                         // wacht op loslaten en schakelt de v
 uint16_t batteryMv();
 uint16_t usbMv();
 void     lcdDrain();
+uint8_t  pwrCause();
+bool     pwrNow();
+void     pwrAgain();
 uint8_t  lcdState();
 bool     usbPower();
 bool     charging();                       // de lader is bezig; false als de accu vol is of er geen lader aan zit

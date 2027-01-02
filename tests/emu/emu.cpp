@@ -55,7 +55,7 @@ struct State {
 }; static State* const S = new State;
 #define D (S->d)
 // The wire to the display: M5GFX's driver on one end, the chip on the other. Data goes out low byte first.
-struct LcdBus: lgfx::IBus {
+struct LcdBus: lgfx::Bus_SPI {
   lgfx::bus_type_t busType() const override { return lgfx::bus_type_t::bus_spi; } bool init() override { return true; } void release() override {} void beginTransaction() override {} void endTransaction() override {} void wait() override {} bool busy() const override { return false; } void initDMA() override {} void execDMAQueue() override {} void flush() override {}
   std::vector<uint8_t> buf; uint8_t* getDMABuffer(uint32_t n) override { buf.resize(std::max<size_t>(buf.size(), n)); return buf.data(); }
   void addDMAQueue(const uint8_t* d, uint32_t n) override { writeBytes(d, n, true, true); }
@@ -131,7 +131,7 @@ int mbedtls_pkcs5_pbkdf2_hmac_ext(int, const uint8_t* p, size_t pn, const uint8_
 
 // ---- Sleep and pins ------------------------------------------------------------------------------------------------------------
 esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return D->cause; } uint64_t esp_sleep_get_ext1_wakeup_status() { return D->pins; } void esp_sleep_enable_timer_wakeup(uint64_t us) { D->sleepUs = us; } void esp_sleep_enable_ext1_wakeup(uint64_t m, int) { D->mask = m; } int esp_reset_reason() { return D->cause ? 8 : 1; }
-void esp_deep_sleep_start() { S->rested = S->pm[0x10] & 4 && !(S->pm[0x11] & 4) && D->sleepUs >= 1000000; M5.Display.bright = 0; D->sleeping = true; D->sleepT = S->now; D->wakeT = S->now + (int64_t)(D->sleepUs / (1 + W.ppm / 1e6)); char b[60]; snprintf(b, sizeof b, "sleep for %.1f s%s", D->sleepUs / 1e6, D->mask >> 13 & 1 ? "" : ", IRQ not armed"); note(b); home(); abort(); }
+void esp_deep_sleep_start() { S->rested = !S->btn && S->pm[0x10] & 4 && !(S->pm[0x11] & 4) && D->sleepUs >= 1000000; M5.Display.bright = 0; D->sleeping = true; D->sleepT = S->now; D->wakeT = S->now + (int64_t)(D->sleepUs / (1 + W.ppm / 1e6)); char b[60]; snprintf(b, sizeof b, "sleep for %.1f s%s", D->sleepUs / 1e6, D->mask >> 13 & 1 ? "" : ", IRQ not armed"); note(b); home(); abort(); }
 static void edge(int p, int v) { if (S->pin[p] == v) return; S->pin[p] = v; if (!live()) return; auto& i = D->isr[p]; if (i.f && (i.mode == CHANGE || (i.mode == FALLING) == !v)) { const bool was = S->inEv; S->inEv = true; i.f(); S->inEv = was; } }
 void pinMode(uint8_t, uint8_t) { charge(1); } int digitalRead(uint8_t p) { charge(1); return S->pin[p]; } void digitalWrite(uint8_t, uint8_t) {} int gpio_ll_get_level(GpioDev*, gpio_num_t p) { return S->pin[p]; } void attachInterrupt(uint8_t p, void (*f)(), int m) { D->isr[p] = {f, m}; } void detachInterrupt(uint8_t p) { D->isr[p] = {}; }
 
@@ -141,11 +141,11 @@ static void pmEvent(uint8_t reg, uint8_t bit) { if ((S->pm[0x16] >> 2 & 3) == 1)
 static uint16_t cell() { static const uint16_t v[] = {3300, 3500, 3600, 3680, 3740, 3770, 3800, 3850, 3920, 4000, 4080, 4150}; static const uint8_t p[] = {0, 4, 8, 15, 25, 35, 45, 57, 70, 82, 93, 100}; double m = 4150; for (int i = 1; i < 12; i++) if (W.pct <= p[i]) { m = v[i - 1] + (v[i] - v[i - 1]) * (W.pct - p[i - 1]) / (p[i] - p[i - 1]); break; } if (m > 4000) m = 4000 + (m - 4000) * (W.topMv - 4000) / 150; return m + (charging_() ? W.liftMv : W.usb ? 0 : W.afterMv) > 4200 ? 4200 : m + (charging_() ? W.liftMv : W.usb ? 0 : W.afterMv); }   // charging lifts the voltage, and it takes a while to settle afterwards (afterMv)
 static uint8_t pmRead(uint8_t r) { switch (r) { case 0x02: return 5; case 0x03: return W.pmFw; case 0x12: return !charging_() | S->pmLine << 1 | 1 << 4; case 0x22: return cell() & 255; case 0x23: return cell() >> 8; case 0x24: return W.usb ? 5000 & 255 : 0; case 0x25: return W.usb ? 5000 >> 8 : 0; case 0x48: { if (W.pmFw < 6) return 0; const uint8_t v = S->btn | S->btnWas << 7; S->btnWas = false; return v; } default: return S->pm[r]; } }
 static void cut() { note("power off"); S->off = true; M5.Display.bright = 0; S->panelOk = false; }
-static void pmWrite(uint8_t r, uint8_t v) { if (r >= 0x40 && r <= 0x42) S->pm[r] &= v; else if (r == 0x0C && v == 0xA1) { cut(); home(); } else S->pm[r] = v; pmIrq(); }
+static void pmWrite(uint8_t r, uint8_t v) { if (r >= 0x40 && r <= 0x42) S->pm[r] &= v; else if (r == 0x0C && v == 0xA1) { cut(); home(); } else if (r == 0x0C && v == 0xA2) { note("power chip restart"); S->pm[0x05] |= 0x10; S->pm[0x07] = 0; S->again = true; home(); } else S->pm[r] = v; pmIrq(); }
 namespace emu { bool ledLit() { return !S->off && !(S->pm[0x13] & 0x20) && !!(S->pm[0x06] & 0x10) == W.ledHigh; } uint8_t pm(uint8_t r) { return S->pm[r]; } void pmPoke(uint8_t r, uint8_t v) { S->pm[r] = v; } }
 // The chip wants to blink its LED when it may report a press but not restart or switch off. It can only do that while the pin is push-pull.
 static void pressPower(bool d) {
-  if (d == S->btn) return; S->btn = d; const uint32_t turn = ++S->clickTurn; if (S->off) { if (d) { S->off = false; S->again = true; } return; }
+  if (d == S->btn) return; S->btn = d; const uint32_t turn = ++S->clickTurn; if (S->off) { if (d) { S->pm[0x05] |= 4; S->off = false; S->again = true; } return; }
   const uint8_t c = S->pm[0x49]; static const int MS[4] = {125, 250, 500, 1000}, LONG[4] = {1000, 2000, 3000, 4000}; if (d) { S->btnWas = true; S->btnT = S->now; if (!(c & 0x80)) after(LONG[c >> 3 & 3], false, [turn] { if (S->clickTurn == turn) { note("download mode"); S->download = S->off = true; } }); return; }
   if (S->now - S->btnT > 1000000) { S->clicks = 0; return; } S->clicks++; after(MS[c >> 1 & 3], false, [turn] { if (S->clickTurn != turn) return; const int n = S->clicks; S->clicks = 0; if (n >= 2) { if (S->pm[0x4A] & 1) pmEvent(0x42, 4); else cut(); } else if (S->pm[0x49] & 1) pmEvent(0x42, 1); else S->again = true; }); }
 

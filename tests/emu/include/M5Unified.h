@@ -4,6 +4,8 @@
 #include <M5GFX.h>
 #include "utility/Button_Class.hpp"
 enum i2c_port_t { I2C_NUM_0, I2C_NUM_1 };
+#include <lgfx/v1/Bus.hpp>
+namespace lgfx { struct Bus_SPI: IBus { struct config_t { uint32_t freq_read = 16000000; } cfg; const config_t& config() const { return cfg; } void config(const config_t& c) { cfg = c; } }; }   // only what hw.cpp uses
 namespace m5 {
 enum class board_t { board_unknown, board_M5StickS3 = 153 };
 struct Bus { bool begin(i2c_port_t, int, int); void release(); uint8_t readRegister8(uint8_t dev, uint8_t r, uint32_t hz); bool writeRegister8(uint8_t dev, uint8_t r, uint8_t v, uint32_t hz); bool readRegister(uint8_t dev, uint8_t r, uint8_t* b, size_t n, uint32_t hz); bool writeRegister(uint8_t dev, uint8_t r, const uint8_t* b, size_t n, uint32_t hz); };

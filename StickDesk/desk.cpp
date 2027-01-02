@@ -159,7 +159,7 @@ static constexpr uint16_t CV_MV=4170,SETTLE_S=600; RTC_DATA_ATTR static float li
 // Vol is hij pas als we de lader hem vol zagen maken: hij laadde tot bij de top (cvSeen), en toen hield hij op. Alleen "laadt niet" zegt niets, want zo staat de lader er ook bij als hij niet begonnen is: dan telt gewoon de spanning. Vol blijft vol tot de kabel eruit gaat, ook als hij even bijlaadt.
 // Waar een volle accu daarna op blijft staan verschilt per accu. fullMv onthoudt dat (omhoog pas na tien minuten rust, want net na het laden is de spanning nog te hoog), en boven 4 V telt de stand daar naartoe; 20 mV eraf, want op de accu trekt het scherm hem iets omlaag.
 static constexpr uint16_t TOP_MV=4000; RTC_DATA_ATTR static uint16_t fullMv; RTC_DATA_ATTR static bool full; static uint16_t calcMv; static bool batSoon=false;   // batSoon: meteen nog eens lezen, want net na het insteken meldt de lader zich nog niet
-RTC_DATA_ATTR static bool cvSeen; RTC_DATA_ATTR static float chgS; RTC_DATA_ATTR static uint16_t fullKept,liftKept,onMv; RTC_DATA_ATTR static uint8_t lcdSaid[2];   // chgS: zo lang laadt hij al, onMv: laatste spanning tijdens het laden, Kept: wat er bewaard is, lcdSaid: lcdState() voor en na de slaap bij een koude start
+RTC_DATA_ATTR static bool cvSeen; RTC_DATA_ATTR static float chgS; RTC_DATA_ATTR static uint16_t fullKept,liftKept,onMv; RTC_DATA_ATTR static uint8_t lcdSaid[3];   // chgS: zo lang laadt hij al, onMv: laatste spanning tijdens het laden, Kept: wat er bewaard is, lcdSaid: lcdState() voor en na de slaap bij een koude start, en pwrCause()
 // 4100 tot hij het weet: op een echte StickS3 zakte een bijna volle accu (4,14 V aan de lader) los naar 4,09 V. De naam is fullmv; onder "full" stond in een testversie soms een te lage waarde.
 static void batLoad(){ if(fullMv) return; Preferences p; p.begin("diag",true); fullMv=fullKept=constrain(p.getUShort("fullmv",4100),4050,4150); liftMv=liftKept=constrain(p.getUShort("lift",LIFT_MV),20,LIFT_MAX); p.end(); }
 static uint8_t batPct(uint16_t mv){ batLoad(); return mv<=TOP_MV?batteryPct(mv):min(100,82+18*(mv-TOP_MV)/(fullMv-TOP_MV)); }
@@ -170,7 +170,7 @@ static uint8_t batRead(bool busy){ const uint16_t mv=batteryMv(); static uint32_
   if(full){ estMv=0; if(!busy){ batPct(mv); const uint16_t f=constrain(mv-20,4050,4150); if(f<fullMv||millis()-idleT>SETTLE_S*1000u) { fullMv=f; batKeep("fullmv",f,fullKept); } } calcMv=fullMv; return 100; } if(!busy){ calcMv=mv; return batPct(mv); }
   if(!liftT) liftT=nowS(); if(restMv&&nowS()-liftT<30) liftMv=mv>restMv?min<uint16_t>(mv-restMv,LIFT_MAX):0; else if(mv>=CV_MV) liftK*=expf(-dt/900);
   calcMv=estMv=mv-(uint16_t)(liftMv*liftK); return min<uint8_t>(batPct(estMv),98); }   // 98: vol is hij pas als de lader dat zegt, en dan gaat ook de led uit
-static void batVals(){ u.batMv=batteryMv(); u.batUsb=usbMv(); u.batFull=fullMv; u.batCalc=calcMv; u.lcd[0]=lcdSaid[0]; u.lcd[1]=lcdSaid[1]; }   // gemeten zoals het is, dus zonder afvlakken
+static void batVals(){ u.batMv=batteryMv(); u.batUsb=usbMv(); u.batFull=fullMv; u.batCalc=calcMv; u.lcd[0]=lcdSaid[0]; u.lcd[1]=lcdSaid[1]; u.lcd[2]=lcdSaid[2]; }   // gemeten zoals het is, dus zonder afvlakken
 static void refresh(){
   static uint32_t slow=0,plug=0; time_t t=time(nullptr); localtime_r(&t,&u.now); u.timeOk=t>1767225600; look(); runNow(); if(!anim&&!todo&&millis()-plug>=2000){ plug=millis(); if((hostSeen()||usbPower())!=onUsb) slow=0; }   // de lader erin of eruit: de led en het scherm volgen binnen 2 s
   if(slow&&(anim||todo||millis()-slow<15000)){ u.steps=rt.steps; return; } slow=millis();
@@ -761,12 +761,13 @@ void setup(){
   esp_sleep_wakeup_cause_t why=esp_sleep_get_wakeup_cause(); for(int p:{PIN_KEY1,PIN_KEY2,PIN_IRQ}){ rtc_gpio_deinit((gpio_num_t)p); } pinMode(PIN_KEY1,INPUT_PULLUP); pinMode(PIN_KEY2,INPUT_PULLUP); pinMode(PIN_IRQ,INPUT_PULLUP); cfgLoad(); slotsLoad(); cntSetsLoad(); guideLoad(); guideInit(view,guidePlay); cfgApply(); facePic=picDraw;
   bool tap=false,cold=rt.magic!=MAGIC||why==ESP_SLEEP_WAKEUP_UNDEFINED; bootWhy=why; bootCold=cold; if(!cold){ i2cStart(); wakeLog(why); ampOn=wlog_[(wlogN+23)%24].pin&3; drift(); cntWatch(); if(why==ESP_SLEEP_WAKEUP_TIMER&&!rt.cntLate) background(); if(rt.cnt.show) detachInterrupt(PIN_KEY1); tap=cntHit||rt.cntLate||keyLow(PIN_KEY1)||(why==ESP_SLEEP_WAKEUP_EXT1&&(esp_sleep_get_ext1_wakeup_status()>>PIN_KEY1&1)); cntHit=rt.cntLate=false; if(cfg.autoRot){ const uint8_t r=imuTurn(cfg.rot); if(r!=cfg.rot){ cfg.rot=r; cfgSoon=true; } } }   // anders staat het eerste beeld nog zoals voor het slapen
   Serial.begin(115200); Serial.setTxTimeoutMs(50);
-  tm_[0]=millis(); i2cStart(); pm1Wake(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
+  tm_[0]=millis(); i2cStart(); pm1Wake(); bool held=cold&&pwrNow(); if(cold&&!coldWhy) lcdSaid[2]=pwrCause(); M5.In_I2C.release(); tm_[1]=millis();            // voedingschip eerst wekken, anders wordt het scherm niet gevonden
   auto c=M5.config(); c.internal_imu=false; c.pmic_button=false;   /* anders wist M5Unified de klik voordat wij hem zien */
   c.output_power=false; c.clear_display=cold&&!coldWhy;   /* na de slaap hieronder start het scherm precies zoals bij gewoon wakker worden */  c.led_brightness=0; c.fallback_board=m5::board_t::board_M5StickS3; M5.begin(c); sndSetup(); tm_[2]=millis(); displayOn=true; M5.Display.setBrightness(0); M5.BtnA.setHoldThresh(500); M5.BtnB.setHoldThresh(500);
   // Na echt uitzetten bleef het scherm zwart met de verlichting aan, tot StickDesk een keer geslapen had. Een reset van het scherm of een herstart van de chip helpt niet, en 2 seconden slapen alleen niet altijd; geprobeerd op een echte StickS3. Waarschijnlijk was het scherm dan nooit helemaal zonder stroom.
   // Dus bij een koude start: het scherm leegtrekken en dan 2 seconden echt slapen. rt is dan nog leeg, dus daarna is het nog steeds een koude start.
   if(cold) lcdSaid[coldWhy?1:0]=lcdState();
+  if(cold&&(held||pwrNow())){ pm1Setup(); keysPower(); pwrAgain(); }   // komt alleen terug als de knop niet losgelaten wordt
   if(cold&&!coldWhy){ coldWhy=max(1,(int)esp_reset_reason()); pm1Setup(); keysPower(); lcdDrain(); pm1BeforeSleep(); esp_sleep_enable_timer_wakeup(2000000); esp_deep_sleep_start(); }
   canvas.setColorDepth(16); turn(); uiInit(); if(cold) boot(.1f,TR("opstarten…","starting…","uruchamianie…")); pm1Setup(); keysPower(); knownLoad(); tm_[3]=millis();
   coldBoot=cold;

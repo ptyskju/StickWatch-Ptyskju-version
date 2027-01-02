@@ -90,7 +90,7 @@ struct Ui {
   uint8_t slot[FACE_COUNT][SLOTS];
   tm now; bool timeOk, h12, trackOn;
   uint8_t bat; bool charging; float daysLeft; float mAhScreen, mAhRadio, mAhSleep;
-  uint8_t batPage; uint16_t batMv, batUsb, batFull, batCalc; uint8_t lcd[2];   // tweede bladzijde van Accu, in mV: gemeten, de kabel, waar deze accu vol is, en waar het percentage uit komt
+  uint8_t batPage; uint16_t batMv, batUsb, batFull, batCalc; uint8_t lcd[3];   // tweede bladzijde van Accu, in mV: gemeten, de kabel, waar deze accu vol is, en waar het percentage uit komt
   uint32_t steps, goal; uint16_t hist[24];
   uint8_t face, menu, theme, font, bg; uint32_t hide; uint32_t ms;   // ms: tijd voor de animaties, 0 = stilstaand
   // wifi

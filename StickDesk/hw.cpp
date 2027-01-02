@@ -14,7 +14,7 @@ static auto& bus=M5.In_I2C;
 void i2cStart(){ bus.begin(I2C_NUM_1,47,48); }
 static uint8_t rd(uint8_t r){ return bus.readRegister8(PM1,r,F1); }
 static void wr(uint8_t r,uint8_t v){ if(!bus.writeRegister8(PM1,r,v,F1)){ delay(5); bus.writeRegister8(PM1,r,v,F1); } }
-static void rmw(uint8_t r,uint8_t mask,uint8_t v){ wr(r,(rd(r)&~mask)|(v&mask)); }
+static void rmw(uint8_t r,uint8_t mask,uint8_t v){ uint8_t o; if(!bus.readRegister(PM1,r,&o,1,F1)){ delay(10); if(!bus.readRegister(PM1,r,&o,1,F1)) return; } wr(r,(o&~mask)|(v&mask)); }   // mislukt het lezen, dan niet schrijven: de andere bits zouden 0 worden
 void pm1ClearIrq(){ wr(0x40,0); wr(0x41,0); wr(0x42,0); }
 void pm1Wake(){ for(int i=0;i<5;i++){ uint8_t b; bool ok=bus.readRegister(PM1,0x00,&b,1,F1); delay(3); if(ok) break; } wr(0x09,0x00); }   // de eerste aanroep na slaap wekt de chip alleen
 // ---- Led -----------------------------------------------------------------
@@ -40,7 +40,8 @@ void pm1Setup(){
 // Het scherm echt zonder stroom zetten. Alleen L3B uitschakelen is te weinig: de condensatoren houden een slapend scherm nog seconden half wakker, en via R41 voedt een hoge CS het ook. Dan start het daarna soms zwart.
 // Dus: niet laten slapen, de datalijnen laag, en de verlichting aan, want die hangt aan dezelfde voeding en trekt hem leeg. RST pas laag als hij leeg is, anders gaat het scherm zuinig doen.
 void lcdDrain(){ M5.Display.waitDisplay(); M5.Display.setBrightness(255); rmw(0x11,0b00000100,0); for(int p:{39,40,41,45}){ pinMode(p,OUTPUT); digitalWrite(p,LOW); } pinMode(21,INPUT); delay(150); pinMode(21,OUTPUT); digitalWrite(21,LOW); M5.Display.setBrightness(0); }
-uint8_t lcdState(){ auto* p=M5.Display.getPanel(); return p?p->readCommand(0x0A,0,1):0; }   // wat het scherm zelf zegt: aan, wakker, spanning. Alleen om te vergelijken
+// Wat het scherm zelf zegt: 9C is aan, wakker en onder spanning. M5GFX leest op 16 MHz en slaat eerst een bit over; dat is voor het geheugen van het scherm, en bij dit commando gaat het dan mis.
+uint8_t lcdState(){ auto* p=(lgfx::Panel_Device*)M5.Display.getPanel(); auto* b=p?(lgfx::Bus_SPI*)p->getBus():nullptr; if(!b||b->busType()!=lgfx::bus_type_t::bus_spi) return 0; const auto pc=p->config(); const auto bc=b->config(); auto q=pc; auto c=bc; q.dummy_read_bits=0; c.freq_read=5000000; M5.Display.waitDisplay(); p->config(q); b->config(c); const uint8_t v=p->readCommand(0x0A,0,1); p->config(pc); b->config(bc); return v; }
 void pm1BeforeSleep(){
   rmw(0x11,0b00001100,0);                   // versterker (G3) en L3B (G2: scherm, microfoon, speaker) uit
   pm1ClearIrq();
@@ -75,7 +76,12 @@ int pwrPoll(){
   bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; if(click) pwrT1=t; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
 void pwrOff(){
   uint8_t v=1; for(int i=0;i<1500&&!pwrOld&&!pwrFlag;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
-  delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); lcdDrain(); rmw(0x07,0b00000100,0b00000100); wr(0x0C,0xA1); delay(1500); }   // 0x07: G2 blijft laag als hij uit is. Anders zweeft die, en staat het scherm al die tijd half aan
+  delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); lcdDrain(); rmw(0x07,0b00000100,0b00000100); wr(0x0C,0xA1); delay(1500); }   // 0x07: G2 blijft laag als hij uit is
+uint8_t pwrCause(){ const uint8_t v=rd(0x05); wr(0x05,0); return v; }   // waarom de voedingschip aanging: 01 tijd, 02 kabel, 04 knop, 08 herstart met de knop, 10 pwrAgain()
+bool pwrNow(){ uint8_t v; return bus.readRegister(PM1,0x48,&v,1,F1)&&(v&1); }
+// Is de aan/uit-knop nog ingedrukt bij het opstarten, dan blijft het scherm zwart, ook na lcdDrain() en slapen; na een korte druk niet. Gezien op een echte StickS3, waardoor is niet bekend.
+// Dus: wachten tot hij los is, met de led en de verlichting aan zodat je weet dat je mag loslaten, en dan alles een keer echt zonder stroom. Dat is ook een nieuwe start van de ESP32, nu met de knop los. Blijft hij ingedrukt, dan gaat het starten gewoon door.
+void pwrAgain(){ chargeLed(true); M5.Display.setBrightness(90); bool p=true; for(int i=0;i<500&&(p=pwrNow());i++) delay(20); chargeLed(false); M5.Display.setBrightness(0); if(p) return; delay(300); lcdDrain(); wr(0x0C,0xA2); delay(1500); }
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
 uint16_t usbMv(){ return rd16(0x24); }
