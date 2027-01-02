@@ -25,6 +25,8 @@ const char* pwrInfo();                     // chipversie en laatste knopstand, v
 void     pwrOff();                         // wacht op loslaten en schakelt de voeding uit
 uint16_t batteryMv();
 uint16_t usbMv();
+void     lcdDrain();
+uint8_t  lcdState();
 bool     usbPower();
 bool     charging();                       // de lader is bezig; false als de accu vol is of er geen lader aan zit
 void     chargeLed(bool on);               // de groene led

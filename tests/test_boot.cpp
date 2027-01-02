@@ -16,3 +16,4 @@ TEST("the display starts after the power was really off") {
   start(); CHECK(displayOk()); hold(POWER, 3500); run(3000); REQUIRE(off()); press(POWER); run(4000); CHECK(!off()); CHECK(displayOk()); CHECK(backlight() > 0);
   sleepNow(); press(KEY1); run(1000); CHECK(displayOk()); reset(); run(3000); CHECK(displayOk());
   hold(POWER, 3500); run(3000); REQUIRE(off()); plug(true); run(6000); CHECK(!off()); CHECK(displayOk()); CHECK(backlight() > 0); }
+TEST("turned off, the display's supply is held off; running, the chip lets go of it") { start(); CHECK(!(pm(0x07) & 4)); hold(POWER, 3500); run(3000); REQUIRE(off()); CHECK(pm(0x07) & 4); CHECK(pm(0x10) & 4); CHECK(!(pm(0x11) & 4)); press(POWER); run(5000); CHECK(!off()); CHECK(!(pm(0x07) & 4)); CHECK(pm(0x11) & 4); CHECK(displayOk()); }

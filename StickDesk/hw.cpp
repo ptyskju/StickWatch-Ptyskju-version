@@ -29,6 +29,7 @@ void pm1Setup(){
   pm1Wake();
   wr(0x09,0x00);
   rmw(0x16,0b00001100,0b00000100);          // G1: onderbreking naar ESP32 (GPIO13)
+  rmw(0x07,0b00000100,0);                   // alleen pwrOff() houdt G2 vast; zet de chip zichzelf uit, dan moet het scherm mee uit
   rmw(0x17,0b00000011,0);                   // G4: gewone ingang, komt van de bewegingssensor
   rmw(0x10,0b00010010,0b00000010);
   rmw(0x13,0b00100010,0b00100000); led=false;   // en de led uit
@@ -36,6 +37,10 @@ void pm1Setup(){
   wr(0x43,0x0F); wr(0x44,0x3F); wr(0x45,0x07); // alleen G4 mag melden
   pm1ClearIrq();
 }
+// Het scherm echt zonder stroom zetten. Alleen L3B uitschakelen is te weinig: de condensatoren houden een slapend scherm nog seconden half wakker, en via R41 voedt een hoge CS het ook. Dan start het daarna soms zwart.
+// Dus: niet laten slapen, de datalijnen laag, en de verlichting aan, want die hangt aan dezelfde voeding en trekt hem leeg. RST pas laag als hij leeg is, anders gaat het scherm zuinig doen.
+void lcdDrain(){ M5.Display.waitDisplay(); M5.Display.setBrightness(255); rmw(0x11,0b00000100,0); for(int p:{39,40,41,45}){ pinMode(p,OUTPUT); digitalWrite(p,LOW); } pinMode(21,INPUT); delay(150); pinMode(21,OUTPUT); digitalWrite(21,LOW); M5.Display.setBrightness(0); }
+uint8_t lcdState(){ auto* p=M5.Display.getPanel(); return p?p->readCommand(0x0A,0,1):0; }   // wat het scherm zelf zegt: aan, wakker, spanning. Alleen om te vergelijken
 void pm1BeforeSleep(){
   rmw(0x11,0b00001100,0);                   // versterker (G3) en L3B (G2: scherm, microfoon, speaker) uit
   pm1ClearIrq();
@@ -70,7 +75,7 @@ int pwrPoll(){
   bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; if(click) pwrT1=t; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
 void pwrOff(){
   uint8_t v=1; for(int i=0;i<1500&&!pwrOld&&!pwrFlag;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
-  delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
+  delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); lcdDrain(); rmw(0x07,0b00000100,0b00000100); wr(0x0C,0xA1); delay(1500); }   // 0x07: G2 blijft laag als hij uit is. Anders zweeft die, en staat het scherm al die tijd half aan
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
 uint16_t usbMv(){ return rd16(0x24); }
