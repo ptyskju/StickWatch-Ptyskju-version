@@ -1,4 +1,5 @@
 #include "emu/desk.h"
+#include <set>
 // Every screen, drawn from values no normal day shows: the longest names, the biggest numbers, empty and full lists. Run with --san: then a text that is too long for its buffer stops the test.
 
 static Cv cv; static Ui v; static int w() { return cv.width(); } static int h() { return cv.height(); }
@@ -62,3 +63,12 @@ TEST("each move from screen to screen ends in the picture at rest") { between(KE
 TEST("each move ends in the picture at rest, upright and in classic") { between(KEYS_CLASSIC, true); }
 TEST("a move that is broken off halfway, at any moment, ends well") { start(); uint32_t t = 1000, r = 7; fill(true); v.netCount = v.devCount = 4; v.savedSel = 1; for (bool tall : {false, true, false}) { size(tall); v.rot = tall; for (int i = 0; i < 400; i++) { r = r * 1103515245 + 12345; const Screen s = ALL[(r >> 16) % (sizeof ALL)]; v.rev = r >> 8 & 1; v.menu = (r >> 9) % MENU_COUNT; v.setSel = (r >> 12) % SET_COUNT; v.face = (r >> 20) % FACE_COUNT; v.sel = (r >> 24) % 4; v.theme = (r >> 26) % THEME_COUNT; if (i % 50 == 0) ends(s, t, "broken off,"); else { t += 10 + (r >> 5) % 120; uiShow(cv, s, v, t, true); } } } }
 TEST("turning the screen in the middle of a move ends well") { start(); uint32_t t = 1000; fill(true); static uint8_t mem[240 * 135 * 2 + 4]; auto turn_ = [](int r) { v.rot = r; cv.setBuffer(mem, r & 1 ? 135 : 240, r & 1 ? 240 : 135, 16); }; turn_(0); ends(S_FACE, t, "start"); for (int i = 0; i < 24; i++) { uiShow(cv, S_MENU, v, t += 60, true); turn_(i * 7 % 4); uiShow(cv, S_FACE, v, t += 60, true); ends(i & 1 ? S_FACE : S_MENU, t, "turned,"); } }
+
+// ---- Oldschool: a screen of black points on green glass has no other colours ----------------------------------------------------------------------
+static uint16_t tint(int p, int q = 0) { const uint32_t a = 0x9DC51C, b = 0x0F1508; uint32_t o = 0; for (int k = 0; k < 24; k += 8) o |= (uint32_t)(((a >> k & 255) * (100 - p) + (b >> k & 255) * p) / 100) << k; o += q; return __builtin_bswap16((o >> 19 & 31) << 11 | (o >> 10 & 63) << 5 | (o >> 3 & 31)); }
+static void twoTones(uint8_t lang) { start(); std::set<uint16_t> ok = {tint(0), tint(100), tint(27, 0x10), tint(73, 0x10)}; for (bool tall : {false, true}) { size(tall); for (bool big : {false, true}) { gLang = lang; cfg.keys = KEYS_GUIDE; cfg.lang = lang; setVals(); fill(big); v.keys = KEYS_GUIDE; v.theme = THEME_OLD; int n = 0; each([&](Screen s) { if (s == S_BOOT || (s == S_FACE && v.face == FACE_STANDBY)) return; v.bg = n++ % BG_COUNT; v.ms = n * 37; for (auto q : draw(s)) if (!ok.count(q)) { failed(__FILE__, __LINE__, "screen " + std::to_string(s) + (tall ? " upright" : "") + " has another colour: " + std::to_string(q), false); break; } }); CHECK(n > 250); } } }
+TEST("Oldschool in English: two colours and the lines between the points, on every screen") { twoTones(LANG_EN); }
+TEST("Oldschool in Dutch: two colours and the lines between the points, on every screen") { twoTones(LANG_NL); }
+TEST("Oldschool in Polish: two colours and the lines between the points, on every screen") { twoTones(LANG_PL); }
+// What isn't meant for Oldschool may not notice it: a theme looks the same before and after Oldschool was on the screen.
+TEST("other themes look the same after Oldschool") { start(); fill(true); for (bool tall : {false, true}) { size(tall); for (Screen s : {S_FACE, S_MENU, S_TIMER, S_ALARM, S_WEATHER, S_SETTINGS, S_DICE, S_BATT}) for (int t : {0, 5, 7}) { v.face = FACE_TOEREN; v.theme = t; const auto a = draw(s); v.theme = THEME_OLD; const auto b = draw(s); v.theme = t; CHECK(a == draw(s)); CHECK(a != b); } } }

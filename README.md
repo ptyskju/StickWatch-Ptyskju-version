@@ -9,9 +9,9 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 **[Install it from your browser](https://ptyskju.github.io/StickDesk/)** · [Changelog](CHANGELOG.md) · [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
-![The eleven clock faces, upright](docs/img/faces-upright.png)
+![The twelve clock faces, upright](docs/img/faces-upright.png)
 
-- **Eleven clock faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
+- **Twelve clock faces** in ten colour themes. [You choose what each one shows](#settings-in-your-browser).
 - **Eighteen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
 - **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
 - **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
@@ -24,7 +24,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 | | |
 |---|---|
-| **Clock faces** | Rev counter, Block, Analog, Nixie, Horizon, Digital, Rings, Sunset, Words, Twin console and Systems, with moving backgrounds and eight digit styles |
+| **Clock faces** | Rev counter, Block, Analog, Nixie, Horizon, Digital, Rings, Sunset, Words, Twin console, Systems and Standby, with moving backgrounds and eight digit styles |
 | **Time** | Pomodoro, stopwatch, timer, and an alarm for the days you choose |
 | **Weather** | Now and the next hours, high and low, feels-like, wind and rain |
 | **Remotes** | Google TV and Android TV, Chromecast, and infrared for seven TV brands. It learns other codes |
@@ -34,7 +34,9 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 ![Moving backgrounds, sideways](docs/img/motion.gif)
 
-![Nine colour themes](docs/img/themes.png)
+![Ten colour themes](docs/img/themes.png)
+
+**Oldschool** is black pixels on a green screen, like a phone of around 2000, down to the icons, the letters and the button labels. The key tone and the beeps of back then are under **Settings, Sound style**, and work with every theme.
 
 ## Install
 

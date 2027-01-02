@@ -9,7 +9,7 @@ Otwarte oprogramowanie, które zmienia **M5Stack StickS3** w mały gadżet na bi
 
 [English](README.md) · [Nederlands](README.nl.md)
 
-![Jedenaście tarcz w pionie](docs/img/faces-upright.png)
+![Dwanaście tarcz w pionie](docs/img/faces-upright.png)
 
 **Skąd się wziął:** StickDesk zaczął się jako fork projektu [StickWatch autorstwa Badwordz](https://github.com/Badwordz/StickWatch). Tamten projekt był pierwszy i stamtąd pochodzi duża część tego kodu. StickWatch zmienia to samo StickS3 w smartwatch. Jeśli chcesz nosić je na ręce, zajrzyj tam.
 
@@ -89,7 +89,7 @@ KEY1 to duży przycisk z przodu. Gdy trzymasz StickS3 pionowo, z KEY1 pod ekrane
 - **Etykiety** przy przyciskach pokazują, co robią, w kolorach Twojego motywu. Zostają przez 12 sekund albo do naciśnięcia przycisku. W `classic` i `launcher` najpierw widzisz, co robi naciśnięcie, a potem przytrzymanie.
 - **Kropka w pierścieniu** oznacza przytrzymanie. Pierścień domyka się, gdy trzymasz przycisk, i gdy jest zamknięty, akcja się wykonuje. Brak pierścienia oznacza, że przytrzymanie tego przycisku nie robi na tym ekranie nic szczególnego.
 - **KEY1 i KEY2 razem** pokazują rysunek StickDesk, obrócony tak, jak go trzymasz, i wszystko, co przyciski robią na tym ekranie. Możesz je tam wypróbować: podświetlają się i nic nie robią. Aby zamknąć, znów naciśnij oba albo przytrzymaj KEY1 (`launcher`: KEY2, `classic`: dowolny z nich).
-- **Podpowiedzi** w Ustawieniach (lub na stronie ustawień) wyłączają etykiety. Włącz je ponownie, aby znów zobaczyć każdą z nich. Każdy układ pamięta, co już znasz, także po aktualizacji. **Dźwięk klawiszy** wyłącza krótkie kliknięcia.
+- **Podpowiedzi** w Ustawieniach (lub na stronie ustawień) wyłączają etykiety. Włącz je ponownie, aby znów zobaczyć każdą z nich. Każdy układ pamięta, co już znasz, także po aktualizacji. **Dźwięk klawiszy** wyłącza dźwięki przy naciskaniu; jak brzmią, wybierasz w **Styl dźwięku**.
 
 Przytrzymanie trwa w `classic` i `launcher` pół sekundy, a sekundę, aby wyzerować Licznik. Jeśli puścisz wcześniej, liczy się jako zwykłe naciśnięcie.
 
@@ -209,6 +209,8 @@ Steruje przez Wi-Fi tym, co jest przesyłane, niezależnie od telefonu lub aplik
 ## Wygląd
 - **Motyw** i **Cyfry** wybierasz w Ustawieniach albo przytrzymując przycisk na zegarze. Motyw koloruje też menu i wszystkie aplikacje. Nixie i Horyzont zachowują własne kolory.
 - **LCARS:** tarcze Podwójna konsola i Systemy przypominają panele ze Star Treka. Działają z każdym motywem; motyw LCARS nadaje im kolory z serialu.
+- **Oldschool:** czarne punkty na zielonym ekranie, jak w telefonie z okolic 2000 roku. Obejmuje też ikony, litery, etykiety i opis przycisków, a menu i aplikacje mają pasek stanu z ikoną, numerem i suwakiem. Tarcza Czuwanie powstała razem z nim, ale działa z każdym motywem.
+- **Styl dźwięku** (w Ustawieniach) określa, jak brzmią przyciski, minutnik, budzik i Pomodoro: Oryginalny albo Oldschool. Oldschool to jeden ton dla każdego przycisku, wyższy, gdy przycisk nic teraz nie robi, i cztery krótkie sygnały na koniec czasu. Nie zależy od motywu. Po zmianie od razu słyszysz sygnały, chyba że **Dźwięk** jest wyłączony.
 - **Słowa:** podaje czas tak, jak się go mówi, np. „za pięć wpół do piątej”, z dokładnością do pięciu minut. Kropki po prawej liczą minuty pomiędzy.
 - **Tło:** Gwiazdy, Fale, Śnieg, Deszcz kodu lub Zorza, na tarczach Obrotomierz, Cyfrowa, Pierścienie i Słowa.
 - **Animacja** działa tylko przy włączonym ekranie i zużywa nieco więcej baterii. Możesz ją wyłączyć albo zezwolić na nią tylko przy ładowaniu. Poniżej 20% zatrzymuje się sama. Ograniczenie do ładowania nie dotyczy aplikacji Pogoda, ale próg 20% już tak. Krótkie przejścia między ekranami i płynne zapalanie oraz gaszenie ekranu działają zawsze, chyba że wyłączysz animację: wtedy wszystko przełącza się od razu, a linia przy przytrzymaniu i przyciemnienie przed uśpieniem się nie pojawiają.

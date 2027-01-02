@@ -153,6 +153,7 @@ static void spin(Cv& c,Cv& a,int aw,Cv& b,int turn,float p){ const int w=c.width
     spinRow(o+x0,x1-x0+1,pix(a),aw,m.u+x0*m.du,m.v+x0*m.dv,m.du,m.dv,pix(b),w,n.u+x0*n.du,n.v+x0*n.dv,n.du,n.dv,k); if(x0) o[x0]=dim5(o[x0],16); if(x1<w-1) o[x1]=dim5(o[x1],16); } }   // de rand iets zachter
 
 static uint8_t change(Cv& c,const Seen& o,const Seen& n,const Ui& u,bool& fwd){ const bool tall=c.height()>c.width(); fwd=true;
+  if(n.theme==THEME_OLD&&n.s!=S_BOOT){ if(o.s==S_PAIR&&n.s==S_LINK) return MV_NONE; return o.s!=n.s||o.cur!=n.cur||o.face!=n.face||o.theme!=n.theme||o.lang!=n.lang||o.mode!=n.mode||strcmp(o.val,n.val)?MV_FADE:MV_NONE; }   // Oldschool: een oud glas schuift niet, het wordt alleen traag donker
   if(o.s==S_PAIR&&n.s==S_LINK) return MV_NONE;   // hetzelfde beeld
   if((o.s==S_WEB||n.s==S_WEB)&&(o.s==S_WEB||o.s==S_SETTINGS)&&(n.s==S_WEB||n.s==S_SETTINGS)&&o.theme==n.theme&&o.lang==n.lang){ if(n.s==S_SETTINGS&&o.cur!=n.cur) return MV_PAGE; const bool a=o.s==S_WEB&&o.mode==WEB_CODE,b=n.s==S_WEB&&n.mode==WEB_CODE; if(a!=b){ fwd=b; return MV_OPEN; } return o.s==n.s&&o.mode==n.mode&&o.cur==n.cur&&!strcmp(o.val,n.val)?MV_NONE:MV_FADE; }   // van een instelling naar de telefoon en terug: alles houdt zijn plek
   if(o.s!=n.s){ if((o.s==S_MENU&&level(n.s)==2)||(n.s==S_MENU&&level(o.s)==2)){ fwd=o.s==S_MENU; return MV_FOLD; } if(under(o.s,n.s)) return MV_SIDE; if(under(n.s,o.s)){ fwd=false; return MV_SIDE; } if(o.s==S_MSG&&level(n.s)==2) return MV_FADE; fwd=level(n.s)>=level(o.s); return MV_COVER; }
@@ -162,7 +163,7 @@ static uint8_t change(Cv& c,const Seen& o,const Seen& n,const Ui& u,bool& fwd){ 
   if(n.s==S_MENU){ if(o.cur!=n.cur){ const int d=u.rev?-1:1; int i=o.cur,k=0; do{ i=menuStep(u.hide,i,d); k++; } while(i!=n.cur&&k<4); if(k<4) roll=std::min(std::max(roll-d*k,-2.6f),2.6f); } return MV_NONE; }   // vaker drukken dan hij bijhoudt: dan slaat hij over
   if(o.cur!=n.cur){ Spot a,b; int p,q,at; if(choice(n.s,u,tall,o.cur,a,p)&&choice(n.s,u,tall,n.cur,b,q)&&p==q){ if(mv.kind!=MV_PILL){ mv.x=a.x; mv.y=a.y; } mv.a=a; mv.b=b; return MV_PILL; } fwd=!u.rev; return uiDots(n.s,u,at)>1?MV_PAGE:MV_NONE; }
   return o.mode!=n.mode?MV_FADE:MV_NONE; }
-static void begin(Cv& c,Ui& u,uint8_t kind,bool fwd,const Seen& n,uint32_t t){ static const int MS[]={0,280,260,260,240,190,300,180}; const bool busy=mv.kind; int ms=MS[kind]; rk[0]=rk[1]=-1; pk.on=false;
+static void begin(Cv& c,Ui& u,uint8_t kind,bool fwd,const Seen& n,uint32_t t){ static const int MS[]={0,280,260,260,240,190,300,180}; const bool busy=mv.kind; int ms=u.theme==THEME_OLD?140:MS[kind]; rk[0]=rk[1]=-1; pk.on=false;
   if(busy&&mv.from!=mv.to&&n.s==seen_.s){ uiDraw(c,n.s,u); keep(*mvB,c); return; }   // het scherm is nog onderweg: alleen wat eraan komt verandert
   mv.fwd=fwd; if(!fwd&&kind!=MV_SIDE) ms-=50;   // terug mag vlotter
   if(busy&&mv.kind==kind&&(kind<=MV_SIDE||kind==MV_OPEN)&&n.s!=seen_.s&&n.s==mv.from&&seen_.s==mv.to){ std::swap(mvA,mvB); const float x=un(1-ease((t-mv.t0)/(float)mv.ms)); mv.t0=t-16-(uint32_t)(x*ms); }   // halverwege bedacht: dezelfde weg terug
@@ -175,7 +176,7 @@ bool uiShow(Cv& c,Screen s,Ui& u,uint32_t t,bool on){ enum { GLIDE=280 }; static
   int at; const int nd=uiDots(s,u,at); if(on&&s==seen_.s&&s!=S_MENU&&at!=dotAt&&nd>1){ dotT=t; u.dotFrom=dotAt; } if(nd<2||s!=seen_.s||t-dotT>=GLIDE) dotT=0; dotAt=at;   // de actieve stip is onderweg, zie dots()
   if(on&&seen_.w&&seen_.rot!=n.rot){ memcpy(pix(*mvA),pix(c),c.width()*c.height()*2); uiDraw(c,s,u); keep(*mvB,c); const int d=(n.rot-seen_.rot)&3; mv.kind=MV_TURN; mv.fwd=true; mv.t0=t-30; mv.ms=d==2?320:240; mv.from=mv.to=s; turn_=d==3?-1:d; turnW=seen_.w; roll=0; dotT=0; pk.on=false; rk[0]=rk[1]=-1; }   // op het doek staat nog het oude beeld, in de oude maten
   else if(!on||seen_.w!=n.w){ mv.kind=MV_NONE; roll=0; dotT=0; pk.on=false; } else { const float was=roll; bool fwd; const uint8_t kind=change(c,seen_,n,u,fwd); if(roll!=was||s!=S_SETTINGS) pk.on=false; if(kind==MV_PICK){ if(roll||mv.kind) uiDraw(c,s,u); roll=0; mv.kind=MV_NONE; pickTo(c,u,seen_.mode,t); } else if(kind) begin(c,u,kind,fwd,n,t); else if(s!=mv.to||(roll!=was&&mv.kind!=MV_FOLD)) mv.kind=MV_NONE; if(roll!=was) last=t-16; }
-  seen_=n; u.glide=dotT?1+(t-dotT)*99/GLIDE:0;
+  seen_=n; if(u.theme==THEME_OLD) dotT=0; u.glide=dotT?1+(t-dotT)*99/GLIDE:0;
   if(mv.kind){ const float x=(t-mv.t0)/(float)mv.ms; if(x>=1) mv.kind=MV_NONE; else { last=t; const float p=ease(x); Cv &a=*mvA,&b=*mvB; const bool rail=railed(mv.from,u)&&railed(mv.to,u);
     switch(mv.kind){ case MV_FOLD: fold(c,u,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?mv.to:mv.from,mv.fwd?p:1-p); break; case MV_COVER: cover(c,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?p:1-p,u.keys==KEYS_GUIDE); break; case MV_SIDE: if(s==S_FACE&&u.keys==KEYS_GUIDE) unveil(c,a,b,u.rot==1||u.rot==2,p); else side(c,a,b,rest(c,rail),s==S_FACE?8:0,mv.fwd,p); break;
       case MV_PAGE: pages(c,a,b,rest(c,true),mv.fwd,p); break; case MV_PILL: pill(c,a,b,p); break; case MV_TURN: spin(c,a,turnW,b,turn_,p); break; case MV_OPEN: unfold(c,mv.fwd?a:b,mv.fwd?b:a,mv.fwd?p:1-p); break; default: blend(c,a,b,rest(c,false),p); }
