@@ -1,0 +1,14 @@
+#include "emu/desk.h"
+// Dice: fair, nothing outside the range, and a roll is over when it stops.
+
+static void roll(int mode) { rt.dice = mode; diceRoll(); run(1000); }
+
+TEST("every number comes up about as often, and nothing else") { start(); open(S_DICE); for (int m = 0; m < DICE_MODES; m++) { const int N = m == DICE_COIN ? 2 : m == DICE_100 ? 100 : 6, EACH = 2000; std::vector<int> seen(256); rt.dice = m; for (int i = 0; i < N * EACH; i++) seen[diceRnd()]++; int sum = 0; for (int v = 1; v <= N; v++) { CHECK_NEAR(seen[v], EACH, EACH * .12); sum += seen[v]; } CHECK_EQ(sum, N * EACH); } }
+TEST("what it shows when it stops is what was rolled, and it stays") { start(); open(S_DICE); for (int m = 0; m < DICE_MODES; m++) for (int i = 0; i < 20; i++) { roll(m); lastTouch = millis(); CHECK(!diceRun); CHECK(u.diceLit); CHECK_EQ((int)u.diceVal[0], (int)rt.diceVal[m][0]); CHECK_EQ((int)u.diceVal[1], (int)rt.diceVal[m][1]); CHECK_EQ(u.diceTurn, 1.f); const uint8_t v = u.diceVal[0]; run(200); CHECK_EQ((int)u.diceVal[0], (int)v); } }
+TEST("the second die is its own die") { start(); open(S_DICE); int same = 0; rt.dice = DICE_2; for (int i = 0; i < 300; i++) { diceRun = false; diceRoll(); same += rt.diceVal[DICE_2][0] == rt.diceVal[DICE_2][1]; } CHECK_NEAR(same, 50, 25); }
+TEST("a press while it rolls doesn't change the result") { start(); open(S_DICE); rt.dice = DICE_2; press(KEY1); CHECK(diceRun); const uint8_t a = rt.diceVal[DICE_2][0], b = rt.diceVal[DICE_2][1]; for (int i = 0; i < 3; i++) press(KEY1, 60); CHECK_EQ((int)rt.diceVal[DICE_2][0], (int)a); CHECK_EQ((int)rt.diceVal[DICE_2][1], (int)b); run(1000); CHECK(!diceRun); }
+TEST("the keys in every button set: roll, next and back") { start(); open(S_DICE); rt.dice = 0; press(KEY1); CHECK(diceRun); run(1000); press(KEY2); CHECK_EQ((int)rt.dice, 1); for (int i = 0; i < 3; i++) press(KEY2); CHECK_EQ((int)rt.dice, 0); hold(KEY1, 1000); CHECK_EQ(scr, S_MENU);
+  start({.keys = KEYS_LAUNCHER}); open(S_DICE); rt.dice = 0; press(KEY2); CHECK_EQ((int)rt.dice, DICE_MODES - 1); press(KEY1); CHECK_EQ((int)rt.dice, 0); hold(KEY1); CHECK(diceRun); run(1000); hold(KEY2); CHECK_EQ(scr, S_MENU);
+  start({.keys = KEYS_CLASSIC}); open(S_DICE); rt.dice = 0; press(KEY1); CHECK(diceRun); run(1000); hold(KEY1); CHECK_EQ((int)rt.dice, 1); press(KEY2); CHECK_EQ(scr, S_MENU); }
+TEST("another choice while it rolls stops the roll and stays in range") { start(); open(S_DICE); rt.dice = DICE_1; press(KEY1); CHECK(diceRun); press(KEY2); CHECK(!diceRun); CHECK_EQ((int)rt.dice, DICE_2); CHECK(u.diceVal[0] >= 1 && u.diceVal[0] <= 6); run(1000); CHECK(!u.diceLit); }
+TEST("the last roll is still there after sleep") { start(); open(S_DICE); roll(DICE_100); const uint8_t v = rt.diceVal[DICE_100][0]; sleepNow(); press(KEY1); run(500); open(S_DICE); CHECK_EQ((int)u.dice, DICE_100); CHECK_EQ((int)u.diceVal[0], (int)v); CHECK(!u.diceLit); }

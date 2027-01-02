@@ -2,6 +2,42 @@
 
 Up to 1.4.0 this project was called StickWatch Ptyskju version.
 
+## Not released yet
+Longer on a battery, and every app tested on an emulated StickDesk. *Parts of it are tested on a real StickS3: turning on and off, Chromecast and infrared. The rest not yet.*
+- **New theme: Oldschool.** Black pixels on a green screen, like a phone of around 2000. It has its own letters and 19 new icons, the button labels are tabs at the edge of the screen, and the help screen is a drawing of StickDesk. The menu and the apps get a status bar: the app's icon (in the menu the battery), the number you are at, and a dotted scrollbar. The other themes look exactly as before.
+- **New clock face: Standby**, the idle screen of such a phone: big digits, the date, your steps on the left and the battery on the right. It works with every theme.
+- **Sound style**, a new setting after Sound: what the buttons sound like, Original or Oldschool, with any theme. Oldschool is one tone of 900 Hz for every button, a longer one when a hold has worked, and a high one of 1750 Hz when a button can't do anything right now. They were measured on a recording of a real phone; only the one for a hold is longer. The timer, the alarm and Pomodoro sound as before.
+- **Something lying on a button no longer empties the battery.** In a bag or under a book, a button that stayed down kept the screen on, or woke StickDesk again and again until it was empty. Now it goes to sleep, ignores that button, and checks every 10 minutes whether it is free again.
+- **One agenda for everything that is due.** Timer, Pomodoro, alarm, weather, clock, trackers and the hourly step count each worked out their own moment to wake up. Now one list does, so they share a wake and can't get in each other's way.
+- **Weather rests when nobody looks.** After each update that nobody saw, StickDesk waits twice as long for the next one, up to 3 hours. The forecast on the screen keeps following the clock. Look at the weather, and the time you chose applies again. Left alone, StickDesk now connects about 6 times a day instead of 33.
+- **The clock is set together with the weather**, once a day, instead of connecting separately at 4 am. Without automatic weather updates it still does that at 4 am. Left on the charger it now does so too; before, the clock was never set there.
+- **Searching for Wi-Fi costs less.** Away from your networks, StickDesk listens once and stops: about 2 seconds instead of 7. With a hidden network nearby it tries one of your networks each time, in turn, instead of all of them.
+- **The background check for trackers follows your steps:** every 15 minutes while you walk or while a tag is new, otherwise once an hour. A tag that lies next to you on a desk isn't following you. This halves what the check costs on a day at home.
+- **Chromecast stays connected for 1 minute after your last press, instead of 10.** StickDesk can't sleep while it is connected, so ten uses of two minutes cost as much as two hours of Wi-Fi. For an hour after that, a press connects it again in about 2 seconds. Want it longer? Choose 3 or 10 minutes under Chromecast on the settings page.
+- **Wi-Fi guard can stop by itself on battery:** after 30 minutes, 1 hour or 2 hours without a press or an alert. You choose, on the settings page; it is off unless you turn it on, and then a full battery lasts about 2.5 hours. The next time you press a button it tells you that it stopped. On the charger it always goes on.
+- **The green LED now means charging, and nothing else.** It is on while the battery charges and goes out when the charger says it is full, or when you unplug. Before, it could stay on or blink on battery, also while StickDesk slept. *Not tested on a device yet.*
+- **The screen no longer stays black after turning StickDesk off and on.** The backlight came on, but without a picture, until StickDesk had slept once. Now it empties the display's supply and sleeps for 2 seconds when it starts. If you hold the button while turning it on, the LED and the backlight come on when you can let go, and then it starts. *Tested on a real StickS3.*
+- **A full battery shows 100%.** Once StickDesk has seen the charger fill the battery, it shows 100% until you unplug, instead of 91 or 95%. It also learns how high your battery's voltage gets, because that differs between batteries.
+- **See the real voltage.** Press KEY2 in Battery (KEY1 in `classic`) for a second page. It shows what the battery measures, every second, the voltage on the cable, at how many volts StickDesk calls your battery full, and from which voltage the percentage is worked out.
+- **The LED also comes on when you turn StickDesk off and on while it charges.** It stayed dark until you plugged it in again.
+- **The battery no longer jumps from 91% to 100% when you unplug.** While charging it got stuck near the end, and just after unplugging the voltage is still too high to go by. Now it keeps counting up, and for the first 10 minutes on battery it shows no more than it did on the charger.
+- **Plug in a sleeping StickDesk** and the LED comes on, while the screen stays off. Any button turns the screen on.
+- **Buttons work while StickDesk is busy in the background.** A press while it fetched the weather, set the clock or looked for trackers was lost. So were a turn of the wrist, the power button and the charger.
+- **The alarm no longer skips a day.** It could stay silent when it fell during a voice memo, in the same second as the end of a timer, or just when the clock was set. Now it rings as soon as it can, up to 10 minutes late. An alarm set to a time that has just passed waits for the next day.
+- **Setting the clock no longer changes what is running.** Timer, Pomodoro and Stopwatch go on counting correctly when the time on the network turns out to be different.
+- An alarm during pairing or while the Wi-Fi guard is on takes you back there afterwards.
+- **In `classic` and `launcher`, one press no longer counts as several** when the button bounces. `default` already had this.
+- **Trackers:** in a crowd, the tag in your bag is found even with more than 24 devices around. A second tag that follows you is announced too, and one you ignored stays ignored for a week.
+- **Learning a remote** works for RC5 and RC6 remotes, which change their code with every press. Long codes are kept whole or refused, no longer cut in half.
+- **Voice memos** use the full length, and a recording is kept when the battery runs out.
+- **Smaller fixes:** week 53 in January 2027; the seconds on the clock are on time; no "Next" where there is only one; an app you hide on the settings page no longer opens from the menu; a long network name, 1000 minutes on the stopwatch and "100%" next to "79 dagen" fit on the screen; the days change at midnight in time zones with half hours; **Again** in Chromecast works after losing the connection; a timer that has rung doesn't ring again after a restart.
+- **Built with maintained parts again:** ESP32 core 3.3.13 instead of 3.0.2, whose ESP-IDF 5.1 stopped getting security fixes in December 2025. Also M5Unified and M5GFX 0.3.3, and NimBLE-Arduino 2.6.1.
+- **The battery percentage no longer jumps when you plug in.** Charging lifts the voltage at once, and StickDesk took that for charge: 7% became 15% in a minute, while only about 1% had gone in. Now it measures that lift and leaves it out. It shows at most 98% until the charger is done.
+- **The firmware is 7% smaller, and nothing is gone.** Parts of Espressif's libraries that StickDesk never reaches are left out. That leaves more room for new features; you won't notice it in speed or battery life.
+- For research over USB: `g` now also shows the battery voltage before each sleep, so one night shows what each hour costs.
+- **The next clock face appears from the side of KEY2 in every position.** At 180° and 270° it came from the opposite side.
+- **Stars fall when StickDesk is upright.** They drifted sideways in every position, which looked as if they hadn't turned along. Sideways nothing changes.
+
 ## 1.6.0 (31 December 2026)
 Settings without pages.
 - **Settings shows one setting at a time, with all its options.** Each option keeps its place and the coloured button moves to your choice. With more than four, the options roll along. The name of the next setting is always at the bottom, the list rolls on smoothly, and after the last setting the first one comes back.

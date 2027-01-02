@@ -280,19 +280,20 @@ static const uint32_t RAMP[THEME_COUNT][BANDS]={
  {0xB9B2EE,0x9FBBF2,0xAEDAF3,0xA9DFD2,0xC6E3A2,0xF6E088,0xF8BE82,0xF19C8C},   // Papier
  {0x0C0000,0x140302,0x1C0403,0x240604,0x2D0705,0x370906,0x420B07,0x4E0E09},   // Nachtrood: warmer is iets lichter, maar donker genoeg voor de nacht
  {0,0,0,0,0,0,0,0},                                                           // Zwart-wit: blijft zwart
- {0x6A4A9C,0x5A74DC,0x99B4FF,0x9AD0D0,0xBBD996,0xFFCC66,0xFF9A2E,0xE8674A}};  // LCARS
+ {0x6A4A9C,0x5A74DC,0x99B4FF,0x9AD0D0,0xBBD996,0xFFCC66,0xFF9A2E,0xE8674A},
+ {0x9DC51C,0x9DC51C,0x9DC51C,0x9DC51C,0x9DC51C,0x9DC51C,0x9DC51C,0x9DC51C}};  // LCARS
 static int cel(int t){ return (int)lroundf(t/10.f); }   // tienden naar hele graden, zoals op het scherm
-static bool mono(){ return th==&THEMES[7]; }
+static bool mono(){ return th==&THEMES[7]||old(); }
 static uint32_t tempCol(int t){ return RAMP[th-THEMES][band(cel(t))]; }
-static uint32_t chip(int t){ static const uint8_t g[BANDS]={18,24,30,38,46,56,68,82}; return th->one?mix(BG,FG,g[band(cel(t))]):tempCol(t); }   // voor kleuren naast elkaar; Zwart-wit en Nachtrood verschillen daar in helderheid
+static uint32_t chip(int t){ if(old()) return BG; static const uint8_t g[BANDS]={18,24,30,38,46,56,68,82}; return th->one?mix(BG,FG,g[band(cel(t))]):tempCol(t); }   // voor kleuren naast elkaar; Zwart-wit en Nachtrood verschillen daar in helderheid
 static float wlum(uint32_t v){ float o=0; static const float f[3]={.0722f,.7152f,.2126f}; for(int k=0;k<3;k++){ float q=(v>>k*8&255)/255.f; o+=f[k]*(q<=.04045f?q/12.92f:powf((q+.055f)/1.055f,2.4f)); } return o; }
 static float contrast(uint32_t a,uint32_t b){ float x=wlum(a)+.05f,y=wlum(b)+.05f; return x>y?x/y:y/x; }
 static uint32_t wink(uint32_t v){ return contrast(v,BG)>=contrast(v,FG)?BG:FG; }   // nauwkeuriger dan on(): deze vlakken liggen dichter bij de grens
-static uint32_t seam(){ return mono()?BG:0x101418; }   // naad tussen balk, landschap en uren, want de balk kan dezelfde kleur hebben als het weer
+static uint32_t seam(){ return old()?FG:mono()?BG:0x101418; }   // naad tussen balk, landschap en uren, want de balk kan dezelfde kleur hebben als het weer
 static uint32_t pxCol(char ch){ uint32_t v; switch(ch){
   case 'o': v=0x4A2E14; break; case 'b': v=0xE9C27C; break; case 'l': v=0xF8E4B8; break; case 's': v=0xC8944E; break; case 'e': v=0xCF9548; break; case 'E': v=0xA86F30; break; case 'n': v=0x1E1410; break; case 'w': v=0xFFFFFF; break; case 'c': v=0xC8372D; break; case 'y': v=0xFFD24A; break;
   case 'G': v=0x8F979F; break; case 'H': v=0xBAC1C7; break; case 'D': v=0x69717A; break; case 'O': v=0x30353B; break; case 'Y': v=0xD9291C; break; case 'Z': v=0xF2574A; break; case 'X': v=0xA5190F; break; case 'R': v=0xF2F6F8; break; case 'K': v=0x3E0B08; break; case 'm': v=0xF4F1EA; break; default: v=0xC9D6DE; }
-  if(th->one){ int l=((v>>16)*30+(v>>8&255)*59+(v&255)*11)/255; v=mix(BG,FG,l<14&&mono()?14:l); } return v; }
+  if(th->one){ int l=((v>>16)*30+(v>>8&255)*59+(v&255)*11)/255; if(old()) return ch=='y'||ch=='m'?mix(BG,FG,50):strchr("oblseEnwcGHDOYZXRK",ch)?l<38?FG:l<72?mix(BG,FG,50):BG:FG; v=mix(BG,FG,l<14&&mono()?14:l); } return v; }
 static void spr(Cv& c,const Spr& s,int x,int y,int32_t one=-1,int z=2){ const char* p=s.px; for(int j=0;j<s.h;j++) for(int i=0;i<s.w;){ const char ch=p[i+j*s.w]; int n=1; while(i+n<s.w&&p[i+n+j*s.w]==ch) n++; if(ch!='.') R(c,x+i*z,y+j*z,n*z,z,one>=0?(uint32_t)one:pxCol(ch)); i+=n; } }   // z keer vergroot
 // De hond, aangekleed voor de temperatuur. De app Weer (groot) en de wijzerplaten (klein) kiezen zijn kleren allebei hier, dus hij draagt overal hetzelfde.
 struct Dog { const Spr *a,*b,*sweater,*jacket; int z; };
@@ -315,8 +316,8 @@ static void degTxt(char* b,const Ui& u,int t){ const int v=deg(u,t); sprintf(b,"
 // De temperatuur in het groot. Minteken en gradenteken zijn getekend, want de cijferletters hebben geen gradenteken en maar een klein minteken. Geeft de breedte.
 static int num(Cv& c,int x,int y,int v,Fnt& f,int h,uint32_t ink,Al a=L,bool draw=true){
   char b[8]; sprintf(b,"%d",abs(v)); const int mw=v<0?h*26/100:0,mg=v<0?h*8/100+1:0,w=W(c,b,f),r=(h*12+50)/100,rt=(h*5+50)/100,dg=h*4/100+1,all=mw+mg+w+dg+2*r+1;
-  if(!draw) return all; if(a==C_) x-=(all-(v<0?0:dg+r))/2; else if(a==R_) x-=all;
-  if(v<0) R(c,x,y-h/2-h*5/100,mw,h*11/100+1,ink); T(c,x+mw+mg,y,b,f,ink); c.fillArc(x+mw+mg+w+dg+r,y-h+r,r-rt,r,0,360,K(c,ink)); return all; }
+  if(!draw) return all; if(a==C_) x-=(all-(v<0?0:dg+r))/2; else if(a==R_) x-=all; if(old()) R(c,x-4,y-h-4,all+8,h+8,BG);   // geen sneeuw tegen de cijfers
+  if(v<0){ if(old()) block(c,x,y-h/2-h*5/100,mw/3,h>60?3:2,3,FG); else R(c,x,y-h/2-h*5/100,mw,h*11/100+1,ink); } T(c,x+mw+mg,y,b,f,ink); if(old()){ const int n=h>60?5:4,X=x+mw+mg+w+dg,Y=y-h; block(c,X,Y,n,1,3,FG); block(c,X,Y+n*3-3,n,1,3,FG); block(c,X,Y+3,1,n-2,3,FG); block(c,X+n*3-3,Y+3,1,n-2,3,FG); } else c.fillArc(x+mw+mg+w+dg+r,y-h+r,r-rt,r,0,360,K(c,ink)); return all; }
 
 // ---- Balk en landschap ------------------------------------------------------------
 struct Box { int x0,y0,x1,y1,gy; int w() const { return x1-x0; } };   // het landschap, met de grond op gy
@@ -328,11 +329,11 @@ static void scene(Cv& c,const Ui& u,const Box& a){ const WxNow& w=u.wx; const ui
   for(int i=0;i<8;i++){ const int S=WI+20,x=a.x0-10+(int)fmodf(i*37+S*2-fmodf(u.ms*.026f,S),S); if(x>=a.x0) R(c,x,a.gy+2+(i%2)*3,6,2,tuft); }
   if(snow) for(int i=0;i<30;i++){ const uint32_t q=rnd(i*131+9); const int y=(int)fmodf((q>>8)%H+t*(14+i%3*7),H),x=(q%WI+(int)(sinf(t+i)*4)+WI)%WI,s=i%3?2:4; R(c,a.x0+(x&~1),a.y0+(y&~1),s,s,mix(bg,th->one?FG:0xFFFFFF,62)); }
   if(w.c==WX_DRIZZLE||w.c==WX_RAIN||w.c==WX_STORM){ const uint32_t k=th->one?mix(BG,FG,60):mix(bg,contrast(bg,0x1B4F9C)>contrast(bg,0xDDF1FF)?0x1B4F9C:0xDDF1FF,75); for(int i=0;i<(w.c==WX_DRIZZLE?16:34);i++){ const uint32_t q=rnd(i*77+5); const int y=(int)fmodf((q>>8)%H+t*(90+i%3*20),H),x=(q%(WI+20)-y/4+WI*2)%WI; R(c,a.x0+(x&~1),a.y0+(y&~1),2,6,k); } } }
-static void sky(Cv& c,const Ui& u,int x,int y){ const WxNow& w=u.wx; const int dx=(int)(sinf(u.ms/1000.f*.3f)*4)&~1; const bool dark=w.c==WX_STORM||w.c==WX_RAIN||w.c==WX_DRIZZLE; const Spr& orb=w.night?SP_MOON:SP_SUN; const int32_t grey=!dark?-1:th->one?(int32_t)mix(BG,FG,45):0x7D8893;
+static void sky(Cv& c,const Ui& u,int x,int y){ const WxNow& w=u.wx; const int dx=(int)(sinf(u.ms/1000.f*.3f)*4)&~1; const bool dark=w.c==WX_STORM||w.c==WX_RAIN||w.c==WX_DRIZZLE; const Spr& orb=w.night?SP_MOON:SP_SUN; const int32_t grey=old()?(int32_t)FG:!dark?-1:th->one?(int32_t)mix(BG,FG,45):0x7D8893;
   if(w.c==WX_CLEAR){ spr(c,orb,x+10,y,w.night||band(cel(w.t))!=5||th->one?-1:0xFFF6D0); return; }   // lichter op het gele vlak
   if(w.c==WX_PARTLY) spr(c,orb,x+22,y-2); else spr(c,SP_CLOUD,x+30-dx,y-2,grey); spr(c,SP_CLOUD,x+dx,y+10,grey); if(w.c==WX_STORM) spr(c,SP_BOLT,x+20+dx,y+28); }
-static void strip(Cv& c,const Ui& u,int x0,int x1,int y,int h,int n){ R(c,x0,y-2,x1-x0,h+2,seam()); Fnt* f=&F20; for(int i=0;i<n;i++){ char b[8]; degTxt(b,u,u.wx.next[i]); while(f!=&F16&&W(c,b,*f)>(x1-x0)/n-4) f=f==&F20?&F18:&F16; }   // een lettergrootte voor alle uren, en elk uur in zijn eigen kleur: boven het uur, onder de temperatuur
-  for(int i=0;i<n;i++){ const int a=x0+(x1-x0)*i/n+(i?1:0),z=x0+(x1-x0)*(i+1)/n,m=(a+z)/2; const uint32_t v=chip(u.wx.next[i]),q=wink(v); char b[8]; R(c,a,y,z-a,h,v); sprintf(b,"%d",H12(u,(u.now.tm_hour+1+i)%24)); T(c,m,y+14,b,F16,q,C_); degTxt(b,u,u.wx.next[i]); T(c,m+1,y+h-3,b,*f,q,C_); } }
+static void strip(Cv& c,const Ui& u,int x0,int x1,int y,int h,int n){ R(c,x0,y-2,x1-x0,h+2,seam()); Fnt* f=&F20; for(int i=0;i<n;i++){ char b[10]; degTxt(b,u,u.wx.next[i]); while(f!=&F16&&W(c,b,*f)>(x1-x0)/n-4) f=f==&F20?&F18:&F16; }   // een lettergrootte voor alle uren, en elk uur in zijn eigen kleur: boven het uur, onder de temperatuur
+  for(int i=0;i<n;i++){ const int a=x0+(x1-x0)*i/n+(i?1:0),z=x0+(x1-x0)*(i+1)/n,m=(a+z)/2; const uint32_t v=chip(u.wx.next[i]),q=wink(v); char b[10]; R(c,a,y,z-a,h,v); sprintf(b,"%d",H12(u,(u.now.tm_hour+1+i)%24)); T(c,m,y+14,b,F16,q,C_); degTxt(b,u,u.wx.next[i]); T(c,m+1,y+h-3,b,*f,q,C_); } }
 
 // ---- De schermen -----------------------------------------------------------------
 static void wxText(char* b,size_t n,const Ui& u){ const WxNow& w=u.wx; const char* s; switch(w.c){ case WX_CLEAR: s=w.night?TR("Helder","Clear","Bezchmurnie"):TR("Zonnig","Sunny","Słonecznie"); break; case WX_PARTLY: s=TR("Half bewolkt","Partly cloudy","Trochę chmur"); break; case WX_CLOUDY: s=TR("Bewolkt","Cloudy","Pochmurno"); break; case WX_FOG: s=TR("Mist","Fog","Mgła"); break; case WX_DRIZZLE: s=TR("Lichte regen","Light rain","Lekki deszcz"); break; case WX_RAIN: s=TR("Regen","Rain","Deszcz"); break; case WX_SNOW: s=TR("Sneeuw","Snow","Śnieg"); break; default: s=TR("Onweer","Thunderstorm","Burza"); }
@@ -347,20 +348,21 @@ static bool wxNone(const Ui& u,const char*& a,const char*& b){ switch(u.wxState)
 int wxStep(const WxNow& w,int page,int dir){ do page=(page+dir+WXP_COUNT)%WXP_COUNT; while(page&&!(w.has>>page&1)); return page; }
 static int windIn(const Ui& u,int kmh){ return u.windUnit==WU_MS?(int)lroundf(kmh/3.6f):u.windUnit==WU_MPH?(int)lroundf(kmh/1.609344f):kmh; }
 static void pageIcon(Cv& c,int m,int x,int y,bool snow,uint32_t k,uint32_t b){   // 28 x 28
+  if(old()){ oico(c,x+14,y+14,m==WXP_FEEL?PX_FEEL:m==WXP_DAY?PX_DAY:m==WXP_WIND?PX_WIND:snow?PX_FLAKE:PX_DROP,1,k); return; }
   if(m==WXP_FEEL){ seg(c,x+14,y+6,x+14,y+19,4.5f,k); c.fillSmoothCircle(x+14,y+21,7,K(c,k)); seg(c,x+14,y+7,x+14,y+19,1.6f,b); c.fillSmoothCircle(x+14,y+21,4,K(c,b)); seg(c,x+14,y+14,x+14,y+20,1.4f,k); c.fillSmoothCircle(x+14,y+21,2,K(c,k)); }
   else if(m==WXP_DAY){ c.fillTriangle(x+14,y+2,x+5,y+12,x+23,y+12,K(c,k)); c.fillTriangle(x+14,y+26,x+5,y+16,x+23,y+16,K(c,k)); }
   else if(m==WXP_WIND){ seg(c,x+3,y+10,x+18,y+10,1.3f,k); c.fillArc(x+18,y+6,3,5,-90,90,K(c,k)); c.fillArc(x+18,y+6,3,5,180,270,K(c,k)); seg(c,x+3,y+15,x+24,y+15,1.3f,k); seg(c,x+6,y+20,x+16,y+20,1.3f,k); c.fillArc(x+16,y+24,3,5,-90,90,K(c,k)); }
   else if(snow){ for(int i=0;i<3;i++){ const float a=i*(float)M_PI/3+(float)M_PI/6,X=cosf(a)*11,Y=sinf(a)*11; seg(c,x+14-X,y+14-Y,x+14+X,y+14+Y,1.3f,k); } }
   else { c.fillSmoothCircle(x+14,y+17,8,K(c,k)); c.fillTriangle(x+14,y+1,x+7,y+13,x+21,y+13,K(c,k)); } }
-static void pageBar(Cv& c,const Ui& u,bool snow=false){ const uint32_t col=th->m[3],k=on(col); char h[4],m[4],b[8]; hhmm(h,m,u); const bool tall=c.height()>c.width();   // dezelfde balk als in de andere apps; de stippen komen van uiDraw
+static void pageBar(Cv& c,const Ui& u,bool snow=false){ if(old()){ const bool tall=c.height()>c.width(); R(c,0,0,tall?PW:38,tall?32:135,BG); orail(c,u,-2); if(u.wxPage==WXP_MAIN) wxIcon(c,tall?5:4,tall?2:5,tall?26:28,u.wx.c,u.wx.night,FG,BG); else pageIcon(c,u.wxPage,tall?5:4,tall?1:5,snow,FG,BG); return; } const uint32_t col=th->m[3],k=on(col); char h[4],m[4],b[8]; hhmm(h,m,u); const bool tall=c.height()>c.width();   // dezelfde balk als in de andere apps; de stippen komen van uiDraw
   if(tall){ R(c,0,0,PW,HD,col); R(c,0,HD,PW,2,seam()); sprintf(b,"%s:%s",h,m); T(c,PR,22,b,F20,k,R_); } else { R(c,0,0,36,135,col); R(c,36,0,2,135,seam()); T(c,18,106,h,D23,k,C_); T(c,18,127,m,D23,k,C_); }
   if(u.wxPage==WXP_MAIN) wxIcon(c,tall?2:4,tall?2:5,tall?26:28,u.wx.c,u.wx.night,k,col); else pageIcon(c,u.wxPage,tall?2:4,tall?1:5,snow,k,col); }
 // De hoogste en laagste temperatuur van vandaag, elk op een vlak in de eigen kleur.
 static const char* dayTip(const WxNow& w){ const int h=cel(w.hi),l=cel(w.lo); return h>=30?TR("Drink genoeg water","Drink some water","Pij dużo wody"):h<0?TR("De hele dag vorst","Freezing all day","Mróz cały dzień"):l<0?TR("Pas op voor gladheid","Watch out for ice","Uważaj na lód"):h-l>=12?TR("Kleed je in laagjes","Dress in layers","Weź coś na wierzch"):h-l<=4?TR("Weinig verschil","Hardly any change","Prawie bez zmian"):TR("Een gewone dag","Nothing unusual","Dzień jak co dzień"); }
 static void dayFact(const Ui& u,char* b,size_t n,bool tall){ const WxNow& w=u.wx; char a[12]; if(w.old) sprintf(a,"%d:%02d",H12(u,w.atH),w.atM); else degTxt(a,u,w.t); const char* f=w.old?tall?TR("Stand van %s","As of %s","Stan z %s"):"%s":TR("Nu %s","Now %s","Teraz %s"); const int q=snprintf(b,n,f,a); if(!tall) snprintf(b+q,n-q," · %s",dayTip(w)); }
-static void dayPage(Cv& c,const Ui& u){ const bool tall=c.height()>c.width(); const uint32_t low=th->one?mix(BG,FG,mono()?18:4):0x101418,txt=th->one?FG:0xF4F1EA; char f[64]; R(c,tall?0:38,32*tall,PW+67*!tall,240,seam());
+static void dayPage(Cv& c,const Ui& u){ const bool tall=c.height()>c.width(); const uint32_t low=old()?BG:th->one?mix(BG,FG,mono()?18:4):0x101418,txt=th->one?FG:0xF4F1EA; char f[64]; R(c,tall?0:38,32*tall,PW+67*!tall,240,seam());
   for(int i=0;i<2;i++){ const int t=i?u.wx.lo:u.wx.hi,x=tall?0:38+i*102,y=tall?32+i*81:0,w=tall?PW:100,m=x+w/2; const uint32_t v=chip(t),q=wink(v); R(c,x,y,w,tall?79:104,v); T(c,m,y+(tall?19:26),i?TR("Laagste","Low","Najniższa"):TR("Hoogste","High","Najwyższa"),F20,q,C_); num(c,m,y+(tall?75:86),deg(u,t),Z0M,49,q,C_); }
-  dayFact(u,f,sizeof f,tall); if(tall){ R(c,0,192,PW,48,low); Tfit(c,PX,210,dayTip(u.wx),PT,{&F20,&F18,&F16},txt); Tfit(c,PX,232,f,PT,{&F18,&F16},txt); if(u.wxMark) mark(c,95,214,u); } else { R(c,38,104,202,31,low); Tfit(c,46,126,f,188,{&F20,&F18,&F16},txt); if(u.wxMark) mark(c,200,107,u); }
+  dayFact(u,f,sizeof f,tall); if(tall){ R(c,0,192,PW,48,low); Tfit(c,PX,210,dayTip(u.wx),PT,{&F20,&F18,&F16},txt); Tfit(c,PX,232,f,PT,{&F18,&F16},txt); if(u.wxMark) mark(c,95,214,u); } else { R(c,38,104,202,31,low); if(old()) R(c,45,104,187,1,LINE); Tfit(c,46,126,f,188,{&F20,&F18,&F16},txt); if(u.wxMark) mark(c,200,107,u); }
   pageBar(c,u); }
 struct Say { const char *name,*unit,*tip; char fact[56],brief[40]; int v; uint8_t b; bool snow; };   // name: wat het getal is, voluit; brief: het feit voor het smalle, staande scherm; b: stap in RAMP
 static void pageText(const Ui& u,Say& s){ const WxNow& w=u.wx; char a[12],b[12]; s.snow=false; s.unit="";
@@ -380,12 +382,12 @@ static void pageText(const Ui& u,Say& s){ const WxNow& w=u.wx; char a[12],b[12];
       case WXT_WET: strcpy(s.fact,TR("Het houdt nog uren aan","No end in sight yet","Szybko nie przejdzie")); strcpy(s.brief,TR("Nog uren zo","No end in sight","Potrwa godziny")); break;
       default: strcpy(s.fact,TR("De komende uren droog","Dry for the next hours","Kilka godzin bez opadów")); strcpy(s.brief,TR("Blijft droog","Stays dry","Bez opadów")); } }
   if(w.old){ char t[56]; sprintf(a,"%d:%02d",H12(u,w.atH),w.atM); snprintf(t,sizeof t,"%s · %s",a,s.brief); strcpy(s.fact,t); snprintf(s.brief,sizeof s.brief,TR("Stand van %s","As of %s","Stan z %s"),a); } }   // zo oud zijn de gegevens; staand is er alleen plaats voor de tijd
-static void page(Cv& c,const Ui& u){ if(u.wxPage==WXP_DAY){ dayPage(c,u); return; } Say s; pageText(u,s); const bool tall=c.height()>c.width(),feel=u.wxPage==WXP_FEEL; const uint32_t bg=RAMP[th-THEMES][s.b],k=wink(bg),low=th->one?mix(BG,FG,mono()?18:4):0x101418,txt=th->one?FG:0xF4F1EA; uint32_t hi=th->one?FG:bg; for(int i=0;i<10&&contrast(hi,low)<4.5f;i++) hi=mix(hi,0xFFFFFF,15);
+static void page(Cv& c,const Ui& u){ if(u.wxPage==WXP_DAY){ dayPage(c,u); return; } Say s; pageText(u,s); const bool tall=c.height()>c.width(),feel=u.wxPage==WXP_FEEL; const uint32_t bg=RAMP[th-THEMES][s.b],k=wink(bg),low=old()?BG:th->one?mix(BG,FG,mono()?18:4):0x101418,txt=th->one?FG:0xF4F1EA; uint32_t hi=th->one?FG:bg; for(int i=0;i<10&&contrast(hi,low)<4.5f;i++) hi=mix(hi,0xFFFFFF,15);
   char b[8]; sprintf(b,"%d",s.v); const int uw=s.unit[0]?W(c,s.unit,F20)+8:0;
-  if(tall){ R(c,0,32,PW,132,bg); R(c,0,164,PW,76,low); Tfit(c,PC,52,s.name,PT+8,{&F20,&F18,&F16},k,C_); const bool big=(feel?num(c,0,0,s.v,D102,74,0,L,false):W(c,b,D102))<=PW-6; Fnt& f=big?D102:Z0M; const int h=big?74:49,y=(feel?137:131)-(big?0:12);   // lange getallen kleiner
+  if(tall){ R(c,0,32,PW,132,bg); R(c,0,164,PW,76,low); if(old()) R(c,PX,166,PT,1,LINE); Tfit(c,PC,52,s.name,PT+8,{&F20,&F18,&F16},k,C_); const bool big=(feel?num(c,0,0,s.v,D102,74,0,L,false):W(c,b,D102))<=PW-6; Fnt& f=big?D102:Z0M; const int h=big?74:49,y=(feel?137:131)-(big?0:12);   // lange getallen kleiner
     if(feel) num(c,PC,y,s.v,f,h,k,C_); else { T(c,PC,y,b,f,k,C_); T(c,PC,155,s.unit,F20,k,C_); }
-    Fnt& q=wraps(c,s.tip,F25,PT)<=2&&&fitWord(c,s.tip,PT,F25,F20)==&F25?F25:F20; wrap(c,PX,186,s.tip,q,txt,PT,22,L,2); Tfit(c,PX,232,s.brief,PT,{&F18,&F16},hi); if(u.wxMark) mark(c,95,213,u); }
-  else { R(c,38,0,202,104,bg); R(c,38,104,202,31,low); Tfit(c,48,23,s.name,186-uw,{&F20,&F18,&F16},k); if(uw) T(c,234,23,s.unit,F20,k,R_); if(feel) num(c,48,88,s.v,Z0M,49,k); else T(c,48,88,b,Z0M,k);
+    Fnt& q=!old()&&wraps(c,s.tip,F25,PT)<=2&&&fitWord(c,s.tip,PT,F25,F20)==&F25?F25:F20; wrap(c,PX,186,s.tip,q,txt,PT,22,L,2); Tfit(c,PX,232,s.brief,PT,{&F18,&F16},hi); if(u.wxMark) mark(c,95,213,u); }
+  else { R(c,38,0,202,104,bg); R(c,38,104,202,31,low); if(old()) R(c,45,104,187,1,LINE); Tfit(c,48,23,s.name,186-uw,{&F20,&F18,&F16},k); if(uw) T(c,234,23,s.unit,F20,k,R_); if(feel) num(c,48,88,s.v,Z0M,49,k); else T(c,48,88,b,Z0M,k);
     Fnt& q=fitWord(c,s.tip,86,F18,F16); wrap(c,150,54,s.tip,q,k,86,18,L,3); Tfit(c,46,126,s.fact,188,{&F20,&F18,&F16},hi); if(u.wxMark) mark(c,200,107,u); }
   pageBar(c,u,s.snow); }
 

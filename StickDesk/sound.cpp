@@ -18,5 +18,6 @@ void sndTick(){ const uint32_t t=millis(); if(pos>=count||(int32_t)(t-nextT)<0||
   const Note q=list[pos++]; if(q.hz){ on(volume()); M5.Speaker.tone(q.hz,q.ms,CH_NOTE); } nextT=t+q.ms; }
 void sndStop(){ count=0; if(M5.Speaker.isRunning()) M5.Speaker.stop(); }
 void sndOff(){ count=0; M5.Speaker.end(); }
+void sndRest(){ if(!count&&!sndLeft()&&M5.Speaker.isRunning()) M5.Speaker.end(); }
 void sndStream(const int16_t* s,size_t n,uint32_t hz){ on(170); M5.Speaker.playRaw(s,n,hz,false,1,CH_STREAM); }
 int sndLeft(){ return M5.Speaker.isPlaying(CH_STREAM); }

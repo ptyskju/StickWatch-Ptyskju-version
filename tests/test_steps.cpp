@@ -1,0 +1,18 @@
+#include "emu/desk.h"
+// The Steps and Battery screens. That steps land in the right hour and day is in test_sleep.cpp.
+
+static uint32_t flashed(const char* k) { const auto& b = W.nvs["watch"][k]; uint32_t v = 0; memcpy(&v, b.data(), min<size_t>(4, b.size())); return v; }
+
+TEST("the screen follows your steps within 16 s") { start(); walk(1234); open(S_STEPS); run(15500); lastTouch = millis(); CHECK_EQ(u.steps, 1234u); for (int i = 0; i < 3; i++) { walk(50); run(16000); lastTouch = millis(); CHECK_EQ(u.steps, 1234u + 50 * (i + 1)); } CHECK_EQ(scr, S_STEPS); }
+TEST("the bars together are the steps of today") { start(); for (int h = 0; h < 5; h++) { walk(300 + h); sleepNow(); run(3600000); } press(KEY1); open(S_STEPS); uint32_t sum = 0; for (int h = 0; h < 24; h++) sum += u.hist[h]; CHECK_EQ(u.steps, 1510u); CHECK_EQ(sum, 1510u); }
+TEST("a goal from the page counts at once") { start(); open(S_SETTINGS); u.setSel = SET_WEB; press(KEY1); REQUIRE(until(pageUp, 10000)); http("GET", "/set.json"); CHECK_EQ(http("POST", "/set", {{"goal", "12000"}}).code, 200); run(300); CHECK_EQ((int)cfg.goal, 12000); for (const char* g : {"999", "50001", "0", "-5", "abc", "999999999"}) CHECK_EQ(http("POST", "/set", {{"goal", g}}).code, 400); CHECK_EQ((int)cfg.goal, 12000); open(S_STEPS); run(16000); CHECK_EQ((int)u.goal, 12000); }
+TEST("more steps in an hour than fit in a bar don't wrap") { start(); for (int i = 0; i < 5; i++) { walk(15000); stepsUpdate(); } uint32_t top = 0; for (auto q : rt.hist) top = max<uint32_t>(top, q); CHECK_EQ(rt.steps, 75000u); CHECK_EQ(top, 65535u); }
+TEST("a jump of the sensor that nobody can walk is not counted") { start(); walk(100); stepsUpdate(); walk(30000); stepsUpdate(); CHECK_EQ(rt.steps, 100u); walk(40); stepsUpdate(); CHECK_EQ(rt.steps, 140u); }
+TEST("the steps are kept when it is turned off, also in the middle of the hour") { start(); walk(777); hold(POWER, 3300); run(2500); REQUIRE(off()); CHECK_EQ(flashed("st"), 777u); press(POWER); run(4000); CHECK_EQ(rt.steps, 777u); }
+TEST("looking at the steps costs no flash") { start(); run(3000); walk(500); W.log.clear(); open(S_STEPS); run(15000); CHECK_EQ(count("flash watch/st"), 0); }
+
+TEST("the battery level is steady and only goes down while you look") { start(); open(S_BATT); int was = 101; for (int i = 0; i < 20; i++) { lastTouch = millis(); run(15500); CHECK(u.bat <= was); was = u.bat; } CHECK_NEAR(was, batteryPct(), 4); }
+TEST("the days left are between 0 and 79, whatever was used") { start(); for (float perDay : {0.f, 1.f, 9.f, 60.f, 5000.f}) { rt.hours = 48; rt.mTotal = perDay * 2; run(16000); lastTouch = millis(); CHECK(u.daysLeft >= 0 && u.daysLeft <= 79); } }
+TEST("what the screen, the radio and sleep used starts again at midnight") { start(); rt.mScreen = 5; rt.mRadio = 7; rt.mSleep = 1; date("2026-12-22 22:59:00"); deviceClock(); run(1000); stepsUpdate(); date("2026-12-22 23:00:05"); deviceClock(); stepsUpdate(); CHECK(rt.mScreen < .2f && rt.mRadio < .2f && rt.mSleep < .2f); }
+TEST("what it reckons itself is near what was used, for a night of sleep and looks") { start(); sleepNow(); stats(true); const float was = rt.mTotal; for (int i = 0; i < 20; i++) { run(20 * 60000.); press(KEY1); run(300); sleepNow(); } press(KEY1); run(6000); const double real = stats().mAh, own = rt.mTotal - was; CHECK(own > real * .8 && own < real * 1.25); if (own <= real * .8 || own >= real * 1.25) printf("    own %.2f, used %.2f mAh\n", own, real); }
+TEST("on the charger it says so within 2 s, and gone again after") { start(); open(S_BATT); plug(true); run(2300); CHECK(u.charging); plug(false); run(2300); CHECK(!u.charging); }

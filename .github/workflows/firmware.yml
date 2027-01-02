@@ -18,7 +18,10 @@ concurrency:
   cancel-in-progress: false   # a test build waits for a release, it never stops one
 
 env:
-  CORE: 3.0.2
+  # A build uses the versions pinned in the branch it compiles, see "Use the versions of this branch". tools/deps.py reads them too.
+  CORE: 3.3.13
+  M5UNIFIED: M5Unified@0.3.3
+  LIBS: M5GFX@0.3.3 NimBLE-Arduino@2.6.1
   FQBN: esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi
   ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
@@ -35,21 +38,25 @@ jobs:
           ref: ${{ matrix.build == 'test' && format('refs/heads/{0}', inputs.branch) || github.sha }}
           persist-credentials: false
 
+      - name: Use the versions of this branch   # a test build runs main's workflow, and an update has to be tried before it is merged
+        run: |
+          sed -nE 's/^  (CORE|M5UNIFIED|LIBS): ([A-Za-z0-9@. -]+)$/\1=\2/p' .github/workflows/firmware.yml | tee -a "$GITHUB_ENV"
+
       - uses: arduino/setup-arduino-cli@v2
 
       - name: Install the ESP32 core and libraries
         run: |
           arduino-cli core update-index
           arduino-cli core install "esp32:esp32@$CORE"
-          arduino-cli lib install M5GFX@0.3.1 NimBLE-Arduino@2.6.0
-          arduino-cli lib install --no-deps M5Unified@0.3.1
+          arduino-cli lib install $LIBS
+          arduino-cli lib install --no-deps "$M5UNIFIED"
 
       - name: Check that the packed web pages are current
         run: python3 tools/pack.py --check
 
       - name: Compile
         run: |
-          flags="-MMD -c -DCONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED"   # -MMD -c is what the ESP32 core has here itself; StickDesk never uses the Bluetooth central role
+          flags="-DCONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED"   # StickDesk never uses the Bluetooth central role
           arduino-cli compile -b "$FQBN" --build-path "$RUNNER_TEMP/build" --build-property "compiler.cpp.extra_flags=$flags" --build-property "compiler.c.extra_flags=$flags" StickDesk
 
       - name: Collect the firmware

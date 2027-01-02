@@ -6,7 +6,7 @@
 // ---- Uitlezen ------------------------------------------------------------------
 static const char* after(const char* p,const char* key){ if(p) p=strstr(p,key); return p?p+strlen(key):nullptr; }
 // n getallen vanaf p, met komma's ertussen. Een ontbrekende waarde staat er als null en telt als fout.
-static bool nums(const char* p,int n,double lo,double hi,double* v){ if(!p) return false; for(int i=0;i<n;i++){ char* e; v[i]=strtod(p,&e); if(e==p||!(v[i]>=lo&&v[i]<=hi)) return false; p=e; if(i<n-1&&*p++!=',') return false; } return true; }
+static bool nums(const char* p,int n,double lo,double hi,double* v){ if(!p) return false; for(int i=0;i<n;i++){ char* e; v[i]=strtod(p,&e); if(e==p||!(v[i]>=lo&&v[i]<=hi)) return false; p=e; if(i<n-1?*p++!=',':!*p) return false; } return true; }
 // Hetzelfde, maar wat ontbreekt of niet klopt wordt NAN: zonder deze waarden is er nog gewoon weer.
 static void loose(const char* p,int n,double lo,double hi,double* v){ for(int i=0;i<n;i++) v[i]=NAN; for(int i=0;p&&i<n;i++){ char* e; const double x=strtod(p,&e); if(e!=p){ if(x>=lo&&x<=hi) v[i]=x; } else if(!strncmp(p,"null",4)) e=(char*)p+4; else return; if(*e!=',') return; p=e+1; } }
 static void more(const char* p,bool list,int n,WxMore* m){ double v[WX_HOURS]; auto get=[&](const char* k,double lo,double hi){ char b[40]; snprintf(b,sizeof b,list?"\"%s\":[":"\"%s\":",k); loose(after(p,b),n,lo,hi,v); }; auto u8=[](double x){ return (uint8_t)(isnan(x)?WX_NONE:x>250?250:lround(x)); };
@@ -44,7 +44,7 @@ bool wxView(const Wx& w,uint32_t now,uint32_t oldAfter,WxNow& v){
 #include <Arduino.h>
 #include <WiFi.h>
 #include <NetworkClientSecure.h>
-static std::atomic<bool> quit,running; static bool shared_,ok_,dead_,fresh_,clock__; bool wxClock; static float la_,lo_; static Wx out;
+static std::atomic<bool> quit,running; static uint8_t shared_; static bool ok_,dead_,fresh_,clock__,weather_,calm_; uint8_t wxClock; static float la_,lo_; static Wx out;
 static constexpr char HOST[]="api.open-meteo.com"; static constexpr size_t MAX_=6144;
 bool wxFetch(float lat,float lon,Wx& w){
   cpuFast(FAST_WX,true); bool ok=false; char* b=(char*)malloc(MAX_);   /* de versleuteling is op 80 MHz traag */
@@ -55,10 +55,11 @@ bool wxFetch(float lat,float lon,Wx& w){
       const char* body=strstr(b,"\r\n\r\n"); ok=!quit&&n>12&&!strncmp(b+9,"200",3)&&body&&wxParse(body,w); } }
   free(b); cpuFast(FAST_WX,false); return ok; }
 // Haalt het weer op. false = geen internet: ook de tijdserver zwijgt. Doet alleen de weerdienst het niet, dan helpt een ander netwerk niet.
-static bool work(){ if(clock__) wxClock=timeSync(5000,&quit); if(quit) return false; ok_=wxFetch(la_,lo_,out); if(ok_||wxClock) return true; if(quit||clock__||knownCount<2) return false; return wxClock=timeSync(4000,&quit); }
-static void task(void*){ dead_=!(shared_?work():wifiOnline(work)); if(quit) ok_=false; running=false; vTaskDelete(nullptr); }
-void wxStart(float lat,float lon,bool shared,bool clock){ wxStop(); clock__=clock; wxClock=false; la_=lat; lo_=lon; shared_=shared; ok_=dead_=false; quit=false; wifiStop=false; fresh_=true; running=true; if(xTaskCreatePinnedToCore(task,"weer",14*1024,nullptr,1,nullptr,0)!=pdPASS) running=false; }
-uint8_t wxPoll(Wx& w){ if(running) return WXR_BUSY; if(!fresh_) return WXR_IDLE; fresh_=false; if(!shared_) radioOff(); if(!ok_) return dead_?WXR_DEAD:WXR_FAIL; w=out; return WXR_OK; }
+static bool clockGet(uint32_t ms){ const bool ok=timeSync(ms,&quit); wxClock=ok?WXC_SET:WXC_ASKED; return ok; }
+static bool work(){ if(clock__) clockGet(5000); if(quit) return false; if(!weather_) return wxClock==WXC_SET; ok_=wxFetch(la_,lo_,out); if(ok_||wxClock==WXC_SET) return true; if(quit||clock__||knownCount<2) return false; return clockGet(4000); }
+static void task(void*){ dead_=!(shared_?work():wifiOnline(work,calm_)); if(quit) ok_=false; running=false; vTaskDelete(nullptr); }
+void wxStart(float lat,float lon,uint8_t shared,bool clock,bool weather,bool calm){ wxStop(); calm_=calm; clock__=clock; weather_=weather; wxClock=WXC_NO; la_=lat; lo_=lon; shared_=shared; ok_=dead_=false; quit=false; wifiStop=false; fresh_=true; running=true; if(xTaskCreatePinnedToCore(task,"weer",14*1024,nullptr,1,nullptr,0)!=pdPASS) running=false; }
+uint8_t wxPoll(Wx& w){ if(running) return WXR_BUSY; if(!fresh_) return WXR_IDLE; fresh_=false; if(shared_!=WX_LENT) radioOff(); if(!ok_) return dead_?WXR_DEAD:WXR_FAIL; w=out; return WXR_OK; }
 bool wxHalt(){ if(!fresh_) return true; quit=true; if(!shared_) wifiStop=true; return !running; }
-void wxStop(){ if(!fresh_) return; quit=true; if(!shared_) wifiStop=true; while(running) delay(5); quit=false; wifiStop=false; fresh_=false; if(!shared_) radioOff(); }
+void wxStop(){ if(!fresh_) return; quit=true; if(!shared_) wifiStop=true; while(running) delay(5); quit=false; wifiStop=false; fresh_=false; if(shared_!=WX_LENT) radioOff(); }
 #endif

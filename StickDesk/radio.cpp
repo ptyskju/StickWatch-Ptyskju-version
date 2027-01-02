@@ -76,7 +76,7 @@ int8_t pmfMeasure(const Net& n){ memcpy(pmfB,n.bssid,6); pmfR=-1; listen(n.ch); 
 static uint32_t gHop,gSec,gStart,gLock; static uint8_t gCh; static bool gAlertOld;
 void guardStart(){ gCount=gTotal=0; gHit=false; bssN=0; gCh=1; gStart=gSec=gHop=millis(); gLock=0; listen(1); }
 bool guardTick(Ui& u){
-  uint32_t t=millis(); if(gHit){ gHit=false; gLock=t; for(int k=0;k<bssN;k++) if(!memcmp(bss[k].b,gTarget,6)){ strlcpy(u.guardTarget,bss[k].s,33); break; } }
+  uint32_t t=millis(); if(gHit){ gHit=false; gLock=t; u.guardTarget[0]=0; for(int k=0;k<bssN;k++) if(!memcmp(bss[k].b,gTarget,6)){ strlcpy(u.guardTarget,bss[k].s,33); break; } }
   if(t-gHop>300&&(!gLock||t-gLock>4000)){ gHop=t; gCh=gCh%13+1; listen(gCh); }
   if(t-gSec<1000) return false; gSec+=1000; uint32_t c=gCount; gCount=0; memmove(u.guardHist,u.guardHist+1,12*sizeof(uint16_t)); u.guardHist[12]=c; u.guardRate=c; u.guardTotal=gTotal; u.guardCh=gCh; u.guardSecs=(t-gStart)/1000;
   uint32_t last10=0; for(int i=3;i<13;i++) last10+=u.guardHist[i]; u.guardAlert=last10>=15; return true;   // losse deauths horen bij normaal verkeer
@@ -85,17 +85,17 @@ bool guardTick(Ui& u){
 static void modeOnFrame(){ pCb=onFrame; pFilter=WIFI_PROMIS_FILTER_MASK_MGMT; }
 
 // ---- Kanaalmeter ----------------------------------------------------------
-struct Ap { uint8_t b[6]; uint8_t ch; }; static Ap aps[60]; static volatile uint8_t apN; static volatile uint32_t airUs; static volatile int8_t mine;
+struct Ap { uint8_t b[6]; uint8_t ch; }; static Ap aps[60]; static volatile uint8_t apN; static volatile uint32_t airUs; static volatile int8_t mine,mineR;
 static void IRAM_ATTR onAir(void* buf,wifi_promiscuous_pkt_type_t type){
   static const uint16_t leg[16]={10,20,55,110,10,20,55,110,480,240,120,60,540,360,180,90}, mcs[8]={65,130,195,260,390,520,585,650};   // 0,1 Mbit/s
   auto* p=(wifi_promiscuous_pkt_t*)buf; auto& x=p->rx_ctrl; uint32_t rate=x.sig_mode?mcs[x.mcs&7]*(x.cwb?2:1):leg[x.rate&15]; airUs=airUs+(x.sig_mode?40:rate<=110?192:24)+x.sig_len*80/rate;
   if(type!=WIFI_PKT_MGMT) return; const uint8_t* d=p->payload; int len=x.sig_len-4; uint8_t st=d[0]&0xFC; if((st!=0x80&&st!=0x50)||len<38) return;
   const uint8_t *e=d+36,*end=d+len; uint8_t ch=x.channel; const uint8_t* ss=nullptr; uint8_t sl=0; while(e+2<=end&&e+2+e[1]<=end){ if(e[0]==0&&e[1]<=32){ ss=e+2; sl=e[1]; } if(e[0]==3&&e[1]==1) ch=e[2]; e+=2+e[1]; }
-  if(ch<1||ch>13) return; int k=0; while(k<apN&&memcmp(aps[k].b,d+16,6)) k++; if(k<60){ if(k==apN){ memcpy(aps[k].b,d+16,6); apN=k+1; } aps[k].ch=ch; }
-  if(ss&&sl) for(int i=0;i<knownCount;i++) if(strlen(known[i].ssid)==sl&&!memcmp(known[i].ssid,ss,sl)) mine=ch;
+  if(ch<1||ch>13) return; int k=0; while(k<apN&&memcmp(aps[k].b,d+16,6)) k++; if(k<60){ aps[k].ch=ch; if(k==apN){ memcpy(aps[k].b,d+16,6); apN=k+1; } }
+  if(!ss||!sl||(x.rssi<=mineR&&ch!=mine)) return; char s[33]; memcpy(s,ss,sl); s[sl]=0; if(knownAt(s)>=0){ mine=ch; mineR=x.rssi; }   // bij meer toegangspunten telt het sterkste
 }
 static float busy_[13]; static uint8_t cCh, cSweep; static uint32_t cT;
-void chanStart(){ promiscOff(); pCb=onAir; pFilter=WIFI_PROMIS_FILTER_MASK_MGMT|WIFI_PROMIS_FILTER_MASK_DATA|WIFI_PROMIS_FILTER_MASK_CTRL; apN=0; mine=-1; memset(busy_,0,sizeof busy_); cCh=0; cSweep=0; listen(1); airUs=0; cT=micros(); }
+void chanStart(){ promiscOff(); pCb=onAir; pFilter=WIFI_PROMIS_FILTER_MASK_MGMT|WIFI_PROMIS_FILTER_MASK_DATA|WIFI_PROMIS_FILTER_MASK_CTRL; apN=0; mine=-1; mineR=-128; memset(busy_,0,sizeof busy_); cCh=0; cSweep=0; listen(1); airUs=0; cT=micros(); }
 bool chanTick(Ui& u){                                  // 150 ms per kanaal, hele ronde in 2 seconden
   uint32_t el=micros()-cT; if(el<150000) return false; float b=100.f*airUs/el; if(b>100) b=100; busy_[cCh]=cSweep?busy_[cCh]*.6f+b*.4f:b;
   u.chanLoad[cCh]=busy_[cCh]+.5f; memset(u.chanAps,0,13); for(int i=0;i<apN;i++) if(u.chanAps[aps[i].ch-1]<99) u.chanAps[aps[i].ch-1]++; u.myChan=mine; u.chanNow=cCh;
@@ -136,10 +136,11 @@ static uint8_t tagOf(const NimBLEAdvertisedDevice* d,char* kind){
 }
 class ScanCb: public NimBLEScanCallbacks { void onResult(const NimBLEAdvertisedDevice* d) override {
   uint8_t a[6]; memcpy(a,d->getAddress().getVal(),6); int r=d->getRSSI(); if(r>-1) r=-1; if(fol){ if(!memcmp(a,folA,6)){ folR=r; folT=millis(); } return; }
-  int i=0; while(i<listN&&memcmp(listA[i],a,6)) i++; bool nw=i==listN; if(nw&&listN>=24) return; Dev& v=list_[i]; char k[26]=""; uint8_t tag=tagOf(d,k);
+  int i=0; while(i<listN&&memcmp(listA[i],a,6)) i++; const bool nw=i==listN; char k[26]=""; const uint8_t tag=tagOf(d,k);
+  if(tag){ int s=0; while(s<seenCount&&memcmp(seen[s].addr,a,6)) s++; if(s<12){ memcpy(seen[s].addr,a,6); seen[s].tag=tag; seen[s].rssi=r; if(s==seenCount) seenCount=seenCount+1; } }   // eerst de tags: in een volle trein is de lijst al vol voordat die in je tas aan de beurt is
+  if(i>=24){ i=-1; for(int j=0;j<24;j++) if(!list_[j].warn&&(i<0||list_[j].rssi<list_[i].rssi)) i=j; if(i<0||(!tag&&r<=list_[i].rssi)) return; } Dev& v=list_[i];   // vol: de zwakste maakt plaats
   if(nw){ memset(&v,0,sizeof v); memcpy(listA[i],a,6); } v.rssi=r; if(d->haveName()) strlcpy(v.name,d->getName().c_str(),24); if(!v.name[0]) sprintf(v.name,"%02X:%02X:%02X:%02X:%02X:%02X",a[5],a[4],a[3],a[2],a[1],a[0]);
-  if(k[0]) strlcpy(v.kind,k,26); else if(!v.kind[0]) strcpy(v.kind,d->getAddress().getType()==0||(a[5]&0xC0)==0xC0?TR("vast adres","fixed address","stały adres"):TR("wisselend adres","rotating address","zmienny adres")); v.warn=v.warn||tag; if(nw) listN=listN+1;
-  if(tag){ int s=0; while(s<seenCount&&memcmp(seen[s].addr,a,6)) s++; if(s<12){ memcpy(seen[s].addr,a,6); seen[s].tag=tag; seen[s].rssi=r; if(s==seenCount) seenCount=seenCount+1; } }
+  if(k[0]) strlcpy(v.kind,k,26); else if(!v.kind[0]) strcpy(v.kind,d->getAddress().getType()==0||(a[5]&0xC0)==0xC0?TR("vast adres","fixed address","stały adres"):TR("wisselend adres","rotating address","zmienny adres")); v.warn=v.warn||tag; if(i==listN) listN=listN+1;
 } };
 static ScanCb scanCb;
 static void bleBegin(){ if(bleOn) return; promiscOff(); if(WiFi.getMode()!=WIFI_OFF) WiFi.mode(WIFI_OFF); NimBLEDevice::init(""); bleOn=true; }
@@ -165,7 +166,7 @@ static bool waitConn(uint32_t ms){ uint32_t t=millis(); while(millis()-t<ms&&!wi
 // Wacht op het vorige toegangspunt. Geeft het snel op als het er niet is, maar niet als alleen het adres nog moet komen.
 static bool waitFast(uint32_t ms){ uint32_t t=millis(),d; while((d=millis()-t)<ms&&!wifiStop){ wl_status_t s=WiFi.status(); if(s==WL_CONNECTED) return true; if((s==WL_NO_SSID_AVAIL&&d>600)||(s!=WL_IDLE_STATUS&&d>4000)) return false; delay(10); } return false; }
 static void fastSave(Fast& f,const Known& k){
-  wifi_ap_record_t a; if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||a.rssi<-78){ f.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt
+  wifi_ap_record_t a; RTC_DATA_ATTR static uint32_t look; const uint32_t t=time(nullptr); if(esp_wifi_sta_get_ap_info(&a)!=ESP_OK||(a.rssi<-78&&t-look>21600)){ look=t; f.ch=0; return; }   // te zwak: de volgende keer zoeken naar een beter punt, maar niet elke keer, want misschien is dat er niet
   if(strcmp(f.ssid,k.ssid)){ memset(&f,0,sizeof f); strlcpy(f.ssid,k.ssid,33); } memcpy(f.bssid,a.bssid,6); f.ch=a.primary;
   if(a.authmode!=WIFI_AUTH_WPA2_PSK&&a.authmode!=WIFI_AUTH_WPA_WPA2_PSK){ f.key[0]=0; return; }   // WPA3 heeft het wachtwoord zelf nodig
   size_t n=strlen(k.pass); if(f.key[0]||n<8||n>63) return; uint8_t b[32];                          // de sleutel uitrekenen kost elke keer tijd, dus een keer is genoeg
@@ -179,9 +180,10 @@ static bool hopLate(const WifiHop& h,int k){ return h.slot==HOP_NET&&(h.dead>>k&
 // Het volgende netwerk dat er is: eerst het gewenste, dan het sterkste, hotspots als laatste. Voor internet komen de netwerken zonder daar nog achter.
 static int hopBest(const WifiHop& h){ int b=-1; for(int k=0;k<h.count;k++) if(h.at[k].ch&&!(h.tried>>k&1)&&(b<0||(k==h.wish||b==h.wish?k==h.wish:hopLate(h,k)!=hopLate(h,b)?hopLate(h,b):h.hot[k]!=h.hot[b]?h.hot[b]:h.at[k].rssi>h.at[b].rssi))) b=k; return b; }
 static bool hopWish(const WifiHop& h){ return h.wish>=0&&!(h.tried>>h.wish&1)&&!h.at[h.wish].ch&&(h.hidden||!h.gone); }   // niet gezien, maar misschien is het er toch
-bool wifiMore(WifiHop& h){ if(h.count<2) return false; if(!h.scanned) hopScan(h); return hopBest(h)>=0||hopWish(h); }
+static bool hopAll(const WifiHop& h){ return h.tried==(1<<h.count)-1; }   // alles is geprobeerd, dus zoeken heeft geen zin meer
+bool wifiMore(WifiHop& h){ if(h.count<2||hopAll(h)) return false; if(!h.scanned) hopScan(h); return hopBest(h)>=0||hopWish(h); }
 bool wifiNext(WifiHop& h,uint32_t ms,char* name){
-  if(!h.count) return false; Fast& f=fasts[h.slot];
+  if(hopAll(h)) return false; Fast& f=fasts[h.slot];
   if(!h.begun){ h.begun=true; if(!f.ch){ if(h.slot) f=fasts[HOP_WEB]; else if(!h.dead) f=fasts[HOP_NET]; }
     int q=-1; if(f.ch) for(int k=0;k<h.count;k++) if(!strcmp(h.list[k].ssid,f.ssid)&&(h.wish>=0?k==h.wish:h.quick||(!h.hot[k]&&!hopLate(h,k))||h.count==1)) q=k;   // een hotspot niet: eerst kijken of er iets beters is
     if(h.quick&&q<0) return false; bleStop(); promiscOff(); WiFi.persistent(false); WiFi.mode(WIFI_STA); region();
@@ -195,16 +197,17 @@ bool wifiNext(WifiHop& h,uint32_t ms,char* name){
     if(name) strlcpy(name,h.list[k].ssid,33); fastSave(f,h.list[k]); h.cur=k; const int q=knownAt(h.list[k].ssid); if(q>=0&&strcmp(known[q].ssid,h.list[k].ssid)){ strlcpy(known[q].ssid,h.list[k].ssid,33); knownSave(); } return h.any=true; };
   while(!wifiStop&&millis()-t0<TOTAL){ const int b=hopBest(h); if(b<0) break; if(attempt(b)) return true; }
   // Niet gezien: misschien verborgen, of net gemist. Zonder verborgen netwerk in de buurt is een poging met het nieuwste genoeg. Is er al een ander netwerk geprobeerd, dan alleen nog het gewenste.
+  RTC_DATA_ATTR static uint8_t turn; if(h.calm){ if(!h.hidden||h.any) return false; const int k=turn++%h.count; return !h.at[k].ch&&!(h.tried>>k&1)&&!wifiStop&&attempt(k); }   // er wacht niemand: alleen gokken als er iets verborgens is, en dan een per keer, om de beurt
   if(hopWish(h)&&!wifiStop&&millis()-t0<TOTAL){ if(attempt(h.wish)) return true; if(!h.hidden) return false; }
   for(int k=0;k<h.count&&!h.any&&!wifiStop&&millis()-t0<TOTAL;k++) if(!h.at[k].ch&&!(h.tried>>k&1)&&(!h.hot[k]||h.count==1)){ if(attempt(k)) return true; if(!h.hidden) break; }
   return false;
 }
 bool wifiConnectKnown(uint32_t ms,char* name){ WifiHop h; wifiHop(h,"",HOP_WEB,false); const bool ok=wifiNext(h,ms,name); memset(&h,0,sizeof h); return ok; }
-bool wifiOnline(bool (*work)()){
-  static WifiHop h; wifiHop(h,"",HOP_NET,false); uint8_t bad=0; bool ok=false; const uint32_t t0=millis();
+bool wifiOnline(bool (*work)(),bool calm){
+  static WifiHop h; wifiHop(h,"",HOP_NET,false); h.calm=calm; uint8_t bad=0; bool ok=false; const uint32_t t0=millis();
   while(!wifiStop&&(!bad||millis()-t0<30000)&&wifiNext(h,9000,nullptr)){ if(work()){ ok=true; break; } bad|=1<<h.cur; }   // na een halve minuut begint hij niet meer aan een volgend netwerk
   if(ok){ deadDel(h.list[h.cur].ssid); for(int k=0;k<h.count;k++) if(bad>>k&1) deadAdd(h.list[k].ssid); }   // werkte er geen een, dan ligt het vast niet aan het netwerk
-  else if(bad&&!wifiStop) fasts[HOP_NET].ch=0;
+  else if(bad&&!wifiStop&&h.count>1) fasts[HOP_NET].ch=0;
   memset(&h,0,sizeof h); return ok; }
 static void clockAsk(){ if(esp_sntp_enabled()) esp_sntp_stop(); sntp_set_sync_status(SNTP_SYNC_STATUS_RESET); configTzTime(gTz,"pool.ntp.org","time.cloudflare.com"); }
 static bool clockGot(){ if(sntp_get_sync_status()!=SNTP_SYNC_STATUS_COMPLETED) return false; esp_sntp_stop(); return true; }
@@ -219,19 +222,21 @@ struct Web:WebServer{ using WebServer::WebServer; void handleClient() override {
 static WebServer* web; static AsyncUDP dns; static String netJson; static uint32_t pairT0,connT0; static uint8_t pairSt; static char wantS[33],wantP[65],wantDrop[33]; static bool wantHot,cfgNew; static PairCfg pc;
 // Alle instellingen. De pagina tekent wat /set.json opsomt, dus een nieuwe instelling hoeft alleen in FLD te staan.
 struct Fld { const char* key; uint8_t PairCfg::*f; uint8_t n, set, grp; bool sw; };   // n = aantal standen, sw = aan/uit-schakelaar
-static constexpr uint8_t FLD_FACE=255,FLD_WX=254;       // de wijzerplaat en Weer bijwerken staan niet in het instellingenmenu van StickDesk
+static constexpr uint8_t FLD_FACE=255,FLD_WX=254,FLD_GUARD=253,FLD_CAST=252;   // deze staan niet in het instellingenmenu van StickDesk
 enum : uint8_t { G_LOOK, G_FACES, G_APPS, G_ALARM, G_KEYS, G_SCREEN, G_SYSTEM };   // de koppen op de pagina, van boven naar beneden; bij G_APPS zet de pagina de instelling onder haar app
 static const Fld FLD[]={
   {"theme",&PairCfg::theme,THEME_COUNT,SET_THEME,G_LOOK,false}, {"font",&PairCfg::font,0,SET_FONT,G_LOOK,false}, {"bg",&PairCfg::bg,BG_COUNT,SET_BG,G_LOOK,false}, {"motion",&PairCfg::motion,3,SET_MOTION,G_LOOK,false}, {"nred",&PairCfg::nred,2,SET_NRED,G_LOOK,true},
   {"face",&PairCfg::face,FACE_COUNT,FLD_FACE,G_FACES,false},
-  {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false}, {"fahr",&PairCfg::fahr,2,SET_TEMP,G_APPS,false}, {"wind",&PairCfg::wind,WU_COUNT,SET_WIND,G_APPS,false}, {"wx",&PairCfg::wxEvery,WX_EVERY,FLD_WX,G_APPS,false},
-  {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false},
+  {"guard",&PairCfg::guardStop,GUARD_STOPS,FLD_GUARD,G_APPS,false}, {"trackers",&PairCfg::trackers,2,SET_TRACK,G_APPS,true}, {"cast",&PairCfg::castStay,CAST_STAYS,FLD_CAST,G_APPS,false}, {"tv",&PairCfg::tv,TV_BRANDS,SET_TV,G_APPS,false}, {"fahr",&PairCfg::fahr,2,SET_TEMP,G_APPS,false}, {"wind",&PairCfg::wind,WU_COUNT,SET_WIND,G_APPS,false}, {"wx",&PairCfg::wxEvery,WX_EVERY,FLD_WX,G_APPS,false},
+  {"alarmOn",&PairCfg::alarmOn,2,SET_ALARM,G_ALARM,true}, {"sound",&PairCfg::sound,3,SET_SOUND,G_ALARM,false}, {"style",&PairCfg::style,2,SET_STYLE,G_ALARM,false},
   {"keys",&PairCfg::keys,KEYS_COUNT,SET_KEYS,G_KEYS,false}, {"hold",&PairCfg::hold,MENU_COUNT+1,SET_HOLD,G_KEYS,false}, {"click",&PairCfg::click,2,SET_CLICK,G_KEYS,true}, {"tips",&PairCfg::tips,2,SET_TIPS,G_KEYS,true},
   {"light",&PairCfg::light,4,SET_LIGHT,G_SCREEN,false}, {"off",&PairCfg::off,3,SET_OFF,G_SCREEN,false}, {"wrist",&PairCfg::wrist,4,SET_WRIST,G_SCREEN,false}, {"night",&PairCfg::night,2,SET_NIGHT,G_SCREEN,true}, {"auto",&PairCfg::autoRot,2,SET_AUTO,G_SCREEN,true}, {"rot",&PairCfg::rot,4,SET_ROT,G_SCREEN,false},
   {"lang",&PairCfg::lang,LANG_COUNT,SET_LANG,G_SYSTEM,false}, {"h12",&PairCfg::h12,2,SET_CLOCK,G_SYSTEM,false}, {"sync",&PairCfg::sync,2,SET_SYNC,G_SYSTEM,true} };
 static int fldN(const Fld& f){ return f.set==SET_FONT?fontCount():f.n; }
-static const char* fldName(const Fld& f){ return f.set==FLD_FACE?TR("Wijzerplaat","Clock face","Tarcza"):f.set==FLD_WX?TR("Weer bijwerken","Update weather","Aktualizacja pogody"):setName(f.set); }
-static const char* fldOpt(const Fld& f,int v){ static const char* const E[LANG_COUNT][WX_EVERY]={{"when opened","every 15 min","every 30 min","every hour","every 3 hours"},{"bij openen","elke 15 min","elke 30 min","elk uur","elke 3 uur"},{"po otwarciu","co 15 min","co 30 min","co godzinę","co 3 godziny"}}; return f.set==FLD_WX?E[gLang][v%WX_EVERY]:f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
+static const char* fldName(const Fld& f){ return f.set==FLD_FACE?TR("Wijzerplaat","Clock face","Tarcza"):f.set==FLD_WX?TR("Weer bijwerken","Update weather","Aktualizacja pogody"):f.set==FLD_GUARD?TR("Stoppen op de accu","Stop on battery","Zatrzymaj na baterii"):f.set==FLD_CAST?TR("Verbonden blijven","Stay connected","Utrzymuj połączenie"):setName(f.set); }
+static const char* fldOpt(const Fld& f,int v){ static const char* const E[LANG_COUNT][WX_EVERY]={{"when opened","every 15 min","every 30 min","every hour","every 3 hours"},{"bij openen","elke 15 min","elke 30 min","elk uur","elke 3 uur"},{"po otwarciu","co 15 min","co 30 min","co godzinę","co 3 godziny"}};
+  static const char* const G[LANG_COUNT][GUARD_STOPS]={{"never","after 30 min","after 1 hour","after 2 hours"},{"nooit","na 30 min","na 1 uur","na 2 uur"},{"nigdy","po 30 min","po 1 godzinie","po 2 godzinach"}}; static const char* const C[CAST_STAYS]={"1 min","3 min","10 min"};
+  return f.set==FLD_GUARD?G[gLang][v%GUARD_STOPS]:f.set==FLD_CAST?C[v%CAST_STAYS]:f.set==FLD_WX?E[gLang][v%WX_EVERY]:f.set==FLD_FACE?faceName(v):f.set==SET_TV?tvBrand(v):setOpt(f.set,v); }
 static void jstr(String& o,const char* s){ o+='"'; for(;*s;s++){ uint8_t c=*s; if(c=='"'||c=='\\'){ o+='\\'; o+=(char)c; } else if(c<0x20){ char b[8]; sprintf(b,"\\u%04x",c); o+=b; } else o+=(char)c; } o+='"'; }
 static bool ownLang,ownClock;                              // zelf gekozen op de instellingenpagina
 static bool num(const char* key,long lo,long hi,long& v){ String s=web->arg(key); if(!s.length()||s.length()>6) return false; for(char c:s) if(!isdigit((uint8_t)c)) return false; v=s.toInt(); return v>=lo&&v<=hi; }
@@ -242,7 +247,7 @@ static void common(){                                      // taal, klok, tijdzo
 static bool opened=false; static char added[33];           // de telefoon opende een pagina, en het netwerk dat er via die pagina bij kwam
 static bool home=false; static uint32_t lostT,homeMax;     // home: de pagina loopt via het eigen wifi-netwerk; homeMax: zo lang blijft hij aan zonder gebruik
 static void used(){ pairT0=millis(); homeMax=300000; }
-static bool clock_(PairCfg& c){ int h=-1,m=-1; sscanf(web->arg("t").c_str(),"%d:%d",&h,&m); if(h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
+static bool clock_(PairCfg& c){ const String s=web->arg("t"); const char* p=s.c_str(); char* e; const long h=strtol(p,&e,10); if(e==p||*e!=':') return false; p=e+1; const long m=strtol(p,&e,10); if(e==p||e!=s.c_str()+s.length()||h<0||h>23||m<0||m>59) return false; c.alarmH=h; c.alarmM=m; return true; }
 static bool deg(const char* key,float lim,float& v){ String s=web->arg(key); char* end; float x=strtof(s.c_str(),&end); if(!s.length()||*end||!(fabsf(x)<=lim)) return false; v=x; return true; }
 // Wijzerplaten met vakken: per vak de soort, de plek liggend en staand, en het standaardstukje; per stukje de naam in welke soorten het past, de groep en of het weer ervoor nodig is.
 const uint8_t* (*facePic)(uint8_t face,size_t& n);

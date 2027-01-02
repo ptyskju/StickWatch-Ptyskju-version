@@ -1,0 +1,37 @@
+name: Dependencies
+
+# Every week: is there something newer than what StickDesk is built with? The answer is an issue, so GitHub tells the owner.
+# One issue per change: while the table stays the same nothing happens, also after closing the issue.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deps
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Compare the versions
+        id: deps
+        run: |
+          code=0; python3 tools/deps.py > "$RUNNER_TEMP/table.txt" || code=$?
+          cat "$RUNNER_TEMP/table.txt"
+          [ "$code" -lt 2 ] || { echo "::error::A version could not be looked up, so this says nothing about being up to date"; exit 1; }
+          echo "newer=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Report it in an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEWER: ${{ steps.deps.outputs.newer }}
+        run: bash tools/deps-issue.sh "$RUNNER_TEMP/table.txt" "$NEWER"

@@ -7,7 +7,7 @@
 
 static const char NS_CONN[]="urn:x-cast:com.google.cast.tp.connection", NS_BEAT[]="urn:x-cast:com.google.cast.tp.heartbeat",
   NS_RECV[]="urn:x-cast:com.google.cast.receiver", NS_MEDIA[]="urn:x-cast:com.google.cast.media", ME[]="sender-stickdesk", RECV[]="receiver-0";
-static constexpr uint32_t PING_MS=5000, LOST_MS=15000, SEEK_MS=2000;
+static constexpr uint32_t PING_MS=5000, LOST_MS=15000, SEEK_MS=2000; static constexpr float POS_MAX=359999;   // POS_MAX: 99:59:59, meer past niet op het scherm
 
 // ---- Protobuf --------------------------------------------------------------
 // CastMessage: 1 versie, 2 afzender, 3 ontvanger, 4 namespace, 5 soort inhoud (0 = tekst), 6 tekst
@@ -56,19 +56,21 @@ bool CastLink::media(const void* root,uint32_t ms){
   if(num(s,"playbackRate",f)&&f>0) rate=f; if(num(s,"supportedMediaCommands",f)) cmds=(uint32_t)f;
   if(ps[0]){ buffering=!strcmp(ps,"BUFFERING")||!strcmp(ps,"LOADING"); st.playing=buffering||!strcmp(ps,"PLAYING"); }
   const cJSON* m=get(s,"media"); if(cJSON_IsObject(m)){                                            // ontbreekt als er niets aan veranderd is
-    st.dur=num(m,"duration",f)&&f>0&&strcmp(str(m,"streamType"),"LIVE")?f:0; const cJSON* d=get(m,"metadata"); if(cJSON_IsObject(d)) castFold(st.title,sizeof st.title,str(d,"title")); }
+    st.dur=num(m,"duration",f)&&f>0&&strcmp(str(m,"streamType"),"LIVE")?fmin(f,POS_MAX):0; const cJSON* d=get(m,"metadata"); if(cJSON_IsObject(d)) castFold(st.title,sizeof st.title,str(d,"title")); }
   return true; }
 
+// cJSON gaat voor elk haakje een functie dieper, tot 1000 keer, en zo groot is de stapel van de taak niet. Een echte Chromecast blijft onder de tien.
+static bool deep(const char* p,size_t n){ int lv=0; bool q=false; for(size_t i=0;i<n;i++){ const char c=p[i]; if(q){ if(c=='\\') i++; else if(c=='"') q=false; } else if(c=='"') q=true; else if(c=='{'||c=='['){ if(++lv>32) return true; } else if(c=='}'||c==']') lv--; } return false; }
 bool CastLink::message(const uint8_t* d,size_t n,uint32_t ms){
   Part f[7]={}; heard=ms; if(!pbRead(d,n,f)||!f[2].n||!f[4].n||!f[6].n) return false; const bool fromRecv=f[2].is(RECV),fromApp=joined&&f[2].is(transport.c_str());
-  if(!fromRecv&&!fromApp) return false; cJSON* j=cJSON_ParseWithLength(f[6].p,f[6].n); if(!j) return false; const char* t=str(j,"type"); bool draw=false;
+  if(!fromRecv&&!fromApp) return false; if(deep(f[6].p,f[6].n)) return false; cJSON* j=cJSON_ParseWithLength(f[6].p,f[6].n); if(!j) return false; const char* t=str(j,"type"); bool draw=false;
   if(f[4].is(NS_BEAT)){ if(!strcmp(t,"PING")) put(fromRecv?RECV:transport.c_str(),NS_BEAT,"{\"type\":\"PONG\"}"); }
   else if(f[4].is(NS_CONN)){ if(!strcmp(t,"CLOSE")){ if(fromRecv) closed=true; else { noMedia(); joined=false; } draw=true; } }
   else if(f[4].is(NS_RECV)&&fromRecv){ if(!strcmp(t,"RECEIVER_STATUS")) draw=receiver(j); }
   else if(f[4].is(NS_MEDIA)&&fromApp){ if(!strcmp(t,"MEDIA_STATUS")) draw=media(j,ms); }
   cJSON_Delete(j); return draw; }
 
-float CastLink::now(uint32_t ms) const { float p=st.pos; if(st.playing&&!buffering) p+=(ms-posT)/1000.f*rate; return st.dur>0&&p>st.dur?st.dur:p; }
+float CastLink::now(uint32_t ms) const { float p=st.pos; if(st.playing&&!buffering) p+=(ms-posT)/1000.f*rate; const float top=st.dur>0?st.dur:POS_MAX; return p>0?p<top?p:top:0; }   // een live-uitzending kan vanaf 1970 tellen
 CastInfo CastLink::info(uint32_t ms) const {
   CastInfo i=st; i.ready=ok; i.pos=now(ms); i.can=1<<CAST_DEVICE; if(st.app) i.can|=1<<CAST_STOP;
   if(st.media){ if(cmds&1||!st.playing) i.can|=1<<CAST_PLAY; if(cmds&2) i.can|=1<<CAST_BACK|1<<CAST_FWD; } return i; }   // cmds: 1 = pauzeren, 2 = spoelen

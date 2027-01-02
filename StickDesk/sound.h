@@ -17,6 +17,7 @@ void sndStop();                                          // stil, de speaker bli
 void sndOff();                                           // speaker uit: voor de microfoon, infrarood en slapen
 // Een opname afspelen, stuk voor stuk. Klinkt ook als Geluid uit staat, want daar is om gevraagd.
 void sndStream(const int16_t* s, size_t n, uint32_t hz); // s moet blijven staan tot het gespeeld is
+void sndRest();                                          // scherm uit: de versterker ook, zodra alles geklonken heeft
 int  sndLeft();                                          // stukken die nog klinken of wachten; onder de 2 is er plaats
 uint8_t sndLevel();                                      // staat in desk.cpp: 0 uit, 1 zacht, 2 normaal
 #ifndef SOUND_CPP

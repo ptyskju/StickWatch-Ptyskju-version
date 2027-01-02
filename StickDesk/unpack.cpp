@@ -1,7 +1,7 @@
 #include "unpack.h"
 #include <Arduino.h>
 #include <esp_heap_caps.h>
-#include <rom/miniz.h>          // zit in het ROM van de chip en kost dus geen flash
+#include <miniz.h>          // zit in het ROM van de chip en kost dus geen flash
 
 uint32_t unpackUs=0,unpackN=0;
 uint8_t* unpack(const uint8_t* z,size_t zn,size_t n){

@@ -14,20 +14,34 @@ static auto& bus=M5.In_I2C;
 void i2cStart(){ bus.begin(I2C_NUM_1,47,48); }
 static uint8_t rd(uint8_t r){ return bus.readRegister8(PM1,r,F1); }
 static void wr(uint8_t r,uint8_t v){ if(!bus.writeRegister8(PM1,r,v,F1)){ delay(5); bus.writeRegister8(PM1,r,v,F1); } }
-static void rmw(uint8_t r,uint8_t mask,uint8_t v){ wr(r,(rd(r)&~mask)|(v&mask)); }
+static void rmw(uint8_t r,uint8_t mask,uint8_t v){ uint8_t o; if(!bus.readRegister(PM1,r,&o,1,F1)){ delay(10); if(!bus.readRegister(PM1,r,&o,1,F1)) return; } wr(r,(o&~mask)|(v&mask)); }   // mislukt het lezen, dan niet schrijven: de andere bits zouden 0 worden
 void pm1ClearIrq(){ wr(0x40,0); wr(0x41,0); wr(0x42,0); }
 void pm1Wake(){ for(int i=0;i<5;i++){ uint8_t b; bool ok=bus.readRegister(PM1,0x00,&b,1,F1); delay(3); if(ok) break; } wr(0x09,0x00); }   // de eerste aanroep na slaap wekt de chip alleen
+// ---- Led -----------------------------------------------------------------
+// De groene led brandt alleen tijdens het laden. Hoog is aan (Q3 op het schema), en dat niveau staat in de chip al klaar. Schakelen gaat met de uitgang: push-pull is aan, en met open-drain kan de chip alleen naar laag trekken, dan houdt R28 de led donker.
+// Zo blijft hij ook uit als de chip er zelf mee wil knipperen, zie pwrWakes(). Bij een herstart en in de downloadstand zet de chip push-pull zelf terug, dus die signalen blijven werken.
+static bool led=false;
+// Aan zetten we elke keer opnieuw, ook als hij al aan hoort te zijn: na een start met de aan/uit-knop bleef hij donker tot de lader er opnieuw in ging, dus de chip verandert hem zelf ook.
+// 0x06 bit 4 is het niveau. Alleen schrijven na een geslaagde lezing: in dat register zit ook de voeding van de ESP32.
+void chargeLed(bool on){ if(!on&&!led) return; led=on; uint8_t v; rmw(0x13,0b00100000,0b00100000); if(!on) return; if(bus.readRegister(PM1,0x06,&v,1,F1)&&(v&2)&&!(v&16)) wr(0x06,v|16); rmw(0x13,0b00100000,0); }
+bool charging(){ uint8_t v; return bus.readRegister(PM1,0x12,&v,1,F1)&&!(v&1); }   // G0 komt van de lader: laag zolang hij laadt
 void pm1Setup(){
   pm1Wake();
   wr(0x09,0x00);
   rmw(0x16,0b00001100,0b00000100);          // G1: onderbreking naar ESP32 (GPIO13)
+  rmw(0x07,0b00000100,0);                   // alleen pwrOff() houdt G2 vast; zet de chip zichzelf uit, dan moet het scherm mee uit
   rmw(0x17,0b00000011,0);                   // G4: gewone ingang, komt van de bewegingssensor
   rmw(0x10,0b00010010,0b00000010);
-  rmw(0x13,0b00000010,0);
+  rmw(0x13,0b00100010,0b00100000); led=false;   // en de led uit
   rmw(0x15,0b00000011,0b00000001);
   wr(0x43,0x0F); wr(0x44,0x3F); wr(0x45,0x07); // alleen G4 mag melden
   pm1ClearIrq();
 }
+// Het scherm echt zonder stroom zetten. Alleen L3B uitschakelen is te weinig: de condensatoren houden een slapend scherm nog seconden half wakker, en via R41 voedt een hoge CS het ook. Dan start het daarna soms zwart.
+// Dus: niet laten slapen, de datalijnen laag, en de verlichting aan, want die hangt aan dezelfde voeding en trekt hem leeg. RST pas laag als hij leeg is, anders gaat het scherm zuinig doen.
+void lcdDrain(){ M5.Display.waitDisplay(); M5.Display.setBrightness(255); rmw(0x11,0b00000100,0); for(int p:{39,40,41,45}){ pinMode(p,OUTPUT); digitalWrite(p,LOW); } pinMode(21,INPUT); delay(150); pinMode(21,OUTPUT); digitalWrite(21,LOW); M5.Display.setBrightness(0); }
+// Wat het scherm zelf zegt: 9C is aan, wakker en onder spanning. M5GFX leest op 16 MHz en slaat eerst een bit over; dat is voor het geheugen van het scherm, en bij dit commando gaat het dan mis.
+uint8_t lcdState(){ auto* p=(lgfx::Panel_Device*)M5.Display.getPanel(); auto* b=p?(lgfx::Bus_SPI*)p->getBus():nullptr; if(!b||b->busType()!=lgfx::bus_type_t::bus_spi) return 0; const auto pc=p->config(); const auto bc=b->config(); auto q=pc; auto c=bc; q.dummy_read_bits=0; c.freq_read=5000000; M5.Display.waitDisplay(); p->config(q); b->config(c); const uint8_t v=p->readCommand(0x0A,0,1); p->config(pc); b->config(bc); return v; }
 void pm1BeforeSleep(){
   rmw(0x11,0b00001100,0);                   // versterker (G3) en L3B (G2: scherm, microfoon, speaker) uit
   pm1ClearIrq();
@@ -49,8 +63,9 @@ void pwrAwake(bool own){ uint8_t v; pwrOwn=own; pwrHw=rd(0x02); pwrSw=rd(0x03); 
   wr(0x49,0xBB); wr(0x4A,pwrOld?0x00:0x01); if(pwrOld) wr(0x42,0); else pwrRead(v); pwrDown=pwrLong=pwrFlag=false; pwrSkip=!pwrOld; pwrT0=millis(); }   // de druk die StickDesk aanzette telt niet mee
 const char* pwrInfo(){ static char b[64]; snprintf(b,sizeof b,"PM1 %u.%u %s cfg %02X btn %02X n %u",pwrHw,pwrSw,pwrOld?"irq":pwrFlag?"flag":"reg",rd(0x49),pwrLast,pwrN); return b; }   // voor de voettekst van de instellingenpagina
 void pwrAsleep(bool own){ wr(0x49,own?0xAA:0x2A); wr(0x4A,0x00); }
-void pwrWakes(bool wrist){ while(pwrOwn&&pwrN&&millis()-pwrT1<450) delay(5);   // de chip meldt een klik pas 250 ms na het loslaten; die van het uitzetten mag hem niet meteen weer wekken
-  wr(0x49,0xAB); wr(0x4A,0x01); wr(0x43,wrist?0x0F:0x1F); wr(0x45,0x06); }   // geen herstart en geen dubbelklik = uit; G1 trekt PIN_IRQ laag bij een klik (0x45 bit 0) en bij de bewegingssensor (0x43 bit 4)
+void pwrWakes(){ while(pwrOwn&&pwrN&&millis()-pwrT1<450) delay(5);   // de chip meldt een klik pas 250 ms na het loslaten; die van het uitzetten mag hem niet meteen weer wekken
+  wr(0x49,0xAB); wr(0x4A,0x01); wr(0x45,0x06); }   // geen herstart en geen dubbelklik = uit; G1 trekt PIN_IRQ laag bij een klik (0x45 bit 0). De chip knippert in deze stand de hele nacht met zijn led, tot 10 keer per seconde; chargeLed() houdt hem donker
+void pm1Wakes(bool wrist){ wr(0x43,wrist?0x0F:0x1F); wr(0x44,0x3E); }   // ook G4 (de bewegingssensor) en het insteken van de lader trekken PIN_IRQ laag
 int pwrPoll(){
   if(!pwrOwn) return PWR_NONE;
   static uint32_t last=0; uint32_t t=millis(); if(t-last<20) return PWR_NONE; last=t; uint8_t v;
@@ -61,10 +76,16 @@ int pwrPoll(){
   bool click=pwrDown?!pwrLong:(v&0x80)!=0; pwrDown=false; pwrN+=click; if(click) pwrT1=t; return click?PWR_CLICK:PWR_NONE; }   // bit 7 vangt een korte druk tussen twee keer lezen
 void pwrOff(){
   uint8_t v=1; for(int i=0;i<1500&&!pwrOld&&!pwrFlag;i++){ if(pwrRead(v)&&!(v&1)) break; delay(20); }   // pas uit na loslaten, anders zet dezelfde druk hem weer aan
-  delay(300); pwrAsleep(true); pm1ClearIrq(); wr(0x0C,0xA1); delay(1500); }
+  delay(300); chargeLed(false); pwrAsleep(true); pm1ClearIrq(); lcdDrain(); rmw(0x07,0b00000100,0b00000100); wr(0x0C,0xA1); delay(1500); }   // 0x07: G2 blijft laag als hij uit is
+uint8_t pwrCause(){ const uint8_t v=rd(0x05); wr(0x05,0); return v; }   // waarom de voedingschip aanging: 01 tijd, 02 kabel, 04 knop, 08 herstart met de knop, 10 pwrAgain()
+bool pwrNow(){ uint8_t v; return bus.readRegister(PM1,0x48,&v,1,F1)&&(v&1); }
+// Is de aan/uit-knop nog ingedrukt bij het opstarten, dan blijft het scherm zwart, ook na lcdDrain() en slapen; na een korte druk niet. Gezien op een echte StickS3, waardoor is niet bekend.
+// Dus: wachten tot hij los is, met de led en de verlichting aan zodat je weet dat je mag loslaten, en dan alles een keer echt zonder stroom. Dat is ook een nieuwe start van de ESP32, nu met de knop los. Blijft hij ingedrukt, dan gaat het starten gewoon door.
+void pwrAgain(){ chargeLed(true); M5.Display.setBrightness(90); bool p=true; for(int i=0;i<500&&(p=pwrNow());i++) delay(20); chargeLed(false); M5.Display.setBrightness(0); if(p) return; delay(300); lcdDrain(); wr(0x0C,0xA2); delay(1500); }
 static uint16_t rd16(uint8_t r){ uint8_t b[2]={0,0}; if(!bus.readRegister(PM1,r,b,2,F1)){ delay(3); bus.readRegister(PM1,r,b,2,F1);} return b[0]|(b[1]&0x3F)<<8; }
 uint16_t batteryMv(){ return rd16(0x22); }
-bool usbPower(){ return rd16(0x24)>4000; }
+uint16_t usbMv(){ return rd16(0x24); }
+bool usbPower(){ return usbMv()>4000; }
 uint8_t batteryPct(uint16_t mv){
   static const uint16_t v[]={3300,3500,3600,3680,3740,3770,3800,3850,3920,4000,4080,4150}; static const uint8_t p[]={0,4,8,15,25,35,45,57,70,82,93,100};
   if(mv<=v[0]) return 0; for(int i=1;i<12;i++) if(mv<v[i]) return p[i-1]+(p[i]-p[i-1])*(mv-v[i-1])/(v[i]-v[i-1]); return 100;
@@ -132,7 +153,7 @@ static void bits(uint64_t v,int n,uint16_t m1,uint16_t s1,uint16_t m0,uint16_t s
 bool irSendKey(uint8_t brand,uint8_t key){
   static const uint64_t code[TV_BRANDS][5]={{0xE0E040BF,0xE0E0E01F,0xE0E0D02F,0xE0E0F00F,0xE0E0807F},{0x20DF10EF,0x20DF40BF,0x20DFC03F,0x20DF906F,0x20DFD02F},{0xA90,0x490,0xC90,0x290,0xA50},{0x0C,0x10,0x11,0x0D,0x38},
     {0x40040100BCBDULL,0x400401000405ULL,0x400401008485ULL,0x400401004C4DULL,0x40040100A0A1ULL},{0x02FD48B7,0x02FD58A7,0x02FD7887,0x02FD08F7,0x02FDF00F},{0x00FDB04F,0x00FD22DD,0x00FDC23D,0x00FD708F,0x00FD48B7}};
-  if(brand>=TV_BRANDS||key>4) return false; uint64_t v=code[brand][key]; pn=0; uint32_t hz=38000; int rep=1,gap=40; static bool tog=false;
+  if(brand>=TV_BRANDS||key>4) return false; uint64_t v=code[brand][key]; pn=0; uint32_t hz=38000; int rep=1,gap=40; RTC_DATA_ATTR static bool tog=false;
   switch(brand){
     case 0: lev(true,4500); lev(false,4500); bits(v,32,560,1690,560,560); lev(true,560); rep=3; gap=46; break;
     case 2: hz=40000; lev(true,2400); lev(false,600); bits(v,12,1200,600,600,600); pn--; rep=3; gap=25; break;
@@ -145,7 +166,7 @@ bool irSendKey(uint8_t brand,uint8_t key){
 // Een echte code begint met een lange startpuls (NEC, Samsung, Sony, RC6, Panasonic) of is zuiver RC5. De rest is storing van lampen en voeding.
 // Leest een 32-bits code (Samsung, LG, NEC) vanaf het einde: het begin is vaak vervormd omdat de ontvanger nog op sterkte moet komen.
 bool irDecode32(const uint16_t* us,uint16_t n,uint32_t& code){
-  if(!(n&1)) n--; if(n<65) return false; uint32_t v=0; const uint16_t* p=us+n-65;           // 33 pulsen met 32 pauzes ertussen
+  if(n<65) return false; if(!(n&1)) n--; uint32_t v=0; const uint16_t* p=us+n-65;           // 33 pulsen met 32 pauzes ertussen
   for(int i=0;i<32;i++){ uint16_t m=p[2*i],sp=p[2*i+1]; if(m<150||m>1000||sp<200||sp>2400) return false; v=v<<1|(sp>1150); }
   if((((v>>8)^v)&0xFF)!=0xFF) return false; uint8_t a1=v>>24,a2=v>>16; if(a1!=a2&&(uint8_t)~a1!=a2&&a1==0&&a2==0) return false; code=v; return true; }
 bool irValid(const uint16_t* us,uint16_t n){ if(n<11) return false; if(us[0]>=1800&&us[1]>=400&&us[1]<=6000) return true; for(int i=0;i<n;i++) if(!((us[i]>680&&us[i]<1080)||(us[i]>1500&&us[i]<2050))) return false; return n>=15&&n<=28; }
@@ -159,9 +180,11 @@ bool irLearnPoll(uint16_t* us,uint16_t& n,uint16_t maxN){
   static uint16_t d[160]; int m=0,i=0; while(i<e&&laL[i]) i++;
   for(;i+1<e;i++){ uint32_t v=laT[i+1]-laT[i]; d[m++]=v>65000?65000:v; }
   laN=0; n=0; uint32_t code;
-  if(maxN>=67&&irDecode32(d,m,code)){ us[n++]=(code>>24)==(code>>16&0xFF)?4500:9000; us[n++]=4500; for(int k=31;k>=0;k--){ us[n++]=560; us[n++]=code>>k&1?1690:560; } us[n++]=560; return true; }
+  if(maxN>=67&&irDecode32(d,m,code)){ const uint8_t a=code>>24,b=code>>16; const int h=(m&1?m:m-1)-67; const uint16_t lead=h>=0?d[h]:0;   // de startpuls is 4500 (Samsung) of 9000 (NEC), maar de ontvanger kan er iets af halen. Dan beslist het adres
+    us[n++]=(uint8_t)~a==b||lead>6500?9000:lead>3500||a==b?4500:9000; us[n++]=4500; for(int k=31;k>=0;k--){ us[n++]=560; us[n++]=code>>k&1?1690:560; } us[n++]=560; return true; }
   int st=0; while(st+1<m&&!(d[st]>=1800&&d[st+1]>=400)) st+=2; if(st+1>=m) st=0;
-  while(st<m&&n<maxN) us[n++]=d[st++]; return irValid(us,n);
+  while(st<m&&n<maxN) us[n++]=d[st++]; if(st<m){ while(n&&!(n&1&&us[n]>5000)) n--; }   // te lang: alleen de hele herhalingen die passen, en anders niets, want een halve code doet niets
+  return irValid(us,n);
 }
 static volatile uint32_t irEdges, irE0, irE100; static void IRAM_ATTR irEdge(){ uint32_t n=irEdges+1; irEdges=n; if(n==1) irE0=esp_cpu_get_cycle_count(); else if(n==101) irE100=esp_cpu_get_cycle_count(); }
 static void laShow(const char* w){ int n=laN; Serial.printf("\n%s rust=%d n=%d:",w,digitalRead(PIN_IR_RX),n); for(int i=0;i+1<n&&i<44;i++) Serial.printf(" %c%u",laL[i]?'h':'L',(unsigned)(laT[i+1]-laT[i])); Serial.println(); }

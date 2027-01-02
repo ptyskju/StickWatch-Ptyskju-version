@@ -7,7 +7,7 @@ struct Spot { int x,y,w,h,r; };
 struct SetBox { int x,w,name,line,pitch,at; Al al; };      // name: hart van de naam, line: de lijn onder de standen, pitch: zover staat de volgende instelling eronder, dus ook haar naam; at en al: waar de naam staat
 static SetBox setBox(bool tall){ return tall?SetBox{PX,PT,50,207,174,PC,C_}:SetBox{45,187,18,108,103,45,L}; }
 static Spot setPill(bool tall){ return tall?Spot{PX,117,PT,40,6}:Spot{44,46,188,44,6}; }   // de knop van een instelling die iets opent, en van elke stap naar de telefoon
-#define FILL (th->m[4])                                   // de kleur van de balk vult ook de gekozen stand
+#define FILL full(th->m[4])                                   // de kleur van de balk vult ook de gekozen stand
 
 static int mid(const Fnt& f){ return &f==&F25?9:&f==&F20?7:6; }   // van het hart van de hoofdletters naar de grondlijn
 // Een regel met zijn hart op cy. Past hij in geen van de letters, dan iets smaller, en is dat nog te weinig, dan ingekort.
@@ -28,7 +28,7 @@ static const char* setNow(const Ui& u,int s){ return setCount(s)?setTxt(u,s,u.se
 struct Grid { int n,at,cols,all,vis,x,y,w,h,p; bool roll; Fnt* f; int H() const { return (vis-1)*p+h; } int X(int i) const { return x+i%cols*(w+4); } int top() const { return roll?at/cols-(cols==1):0; } };   // all: aantal rijen, vis: zoveel in beeld, p: van rij tot rij, top: bovenste rij in beeld
 static Grid gridOf(Cv& c,const Ui& u,int s){ const bool tall=c.height()>c.width(); Grid g; g.n=setCount(s); g.at=setIdx(s,u.setAt[s]); g.cols=tall?1:2; g.all=(g.n+g.cols-1)/g.cols; g.vis=std::min(g.all,tall?4:2); g.roll=g.all>g.vis; g.x=tall?PX:44; g.w=tall?PT:92;
   g.h=tall?g.vis==2?40:g.vis==3?34:28:g.vis==1?44:31; g.p=g.h+(tall&&g.vis==4?3:4); g.y=(tall?137:g.vis==1?68:69)-g.H()/2;
-  Fnt* const fs[]={&F25,&F20,&F18,&F16}; const int from=g.n==2&&!tall?0:1,room=g.w-(from?10:14); for(int i=from;i<4;i++){ g.f=fs[i]; int bad=0; for(int k=0;k<g.n;k++) if(W(c,setTxt(u,s,setNth(s,k)),*g.f)>room) bad++; if(bad<=(g.n>4?g.n/4:0)) break; } return g; }   // een lettermaat voor alle standen; bij een lange lijst mag een enkele uitschieter kleiner
+  Fnt* const fs[]={&F25,&F20,&F18,&F16}; const int from=g.n==2&&!tall&&!old()?0:1,room=g.w-(from?10:14); for(int i=from;i<4;i++){ g.f=fs[i]; int bad=0; for(int k=0;k<g.n;k++) if(W(c,setTxt(u,s,setNth(s,k)),*g.f)>room) bad++; if(bad<=(g.n>4?g.n/4:0)) break; } return g; }   // een lettermaat voor alle standen; bij een lange lijst mag een enkele uitschieter kleiner
 // Rijen r0 t/m r0+rows-1 vanaf hoogte y. lit: niet de vlakken maar de woorden in de kleur voor op de vulling; pick: deze stand is gevuld, -1 = geen.
 static void opts(Cv& c,const Ui& u,int s,const Grid& g,int r0,int rows,int y,bool lit,int pick){ const uint32_t ink=on(FILL); for(int r=0;r<rows;r++) for(int k=0;k<g.cols;k++){ const int i=((r0+r)%g.all+g.all)%g.all*g.cols+k; if(i>=g.n) continue; const int x=g.X(k),Y=y+r*g.p; const bool hot=i==pick; const uint32_t bg=lit||hot?FILL:BTN;
     if(!lit) c.fillSmoothRoundRect(x,Y,g.w,g.h,6,K(c,bg)); const char* t=setTxt(u,s,setNth(s,i)); Tmid(c,x+g.w/2,Y+g.h/2,t,g.w-10,{g.f,&F18,&F16},lit||hot?ink:MUT,C_,bg); } }

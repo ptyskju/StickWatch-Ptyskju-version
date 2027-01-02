@@ -9,7 +9,7 @@ Opensource firmware die van de **M5Stack StickS3** een klein bureaugadget maakt:
 
 [English](README.md) · [Polski](README.pl.md)
 
-![De elf wijzerplaten, rechtop](docs/img/faces-upright.png)
+![De twaalf wijzerplaten, rechtop](docs/img/faces-upright.png)
 
 **Waar het vandaan komt:** StickDesk begon als fork van [StickWatch van Badwordz](https://github.com/Badwordz/StickWatch). Dat project was er eerst, en veel van deze code komt daarvandaan. StickWatch maakt van dezelfde StickS3 een smartwatch. Wil je hem dragen, dan moet je daar zijn.
 
@@ -24,7 +24,7 @@ De pagina wordt door de GitHub Action gebouwd bij elke merge naar `main`, of met
 
 Dit vervangt de firmware op je StickS3. De fabrieksfirmware zet je terug via de website van M5Stack, [burner.m5stack.com](https://burner.m5stack.com/).
 
-Wordt de StickS3 niet gevonden? Maak hem bij de knoppensets `default` en `launcher` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die sets zetten de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `classic` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Blijft het scherm na het installeren zwart, druk dan één keer kort op de aan/uit-knop.
+Wordt de StickS3 niet gevonden? Maak hem bij de knoppensets `default` en `launcher` wakker met KEY1, of zet hem aan, terwijl hij aan de USB-kabel zit, en probeer het opnieuw. Die sets zetten de downloadstand via de knop op slot. Volgens M5Stack gaat dat slot pas open als de voedingschip helemaal zonder stroom zit, dus ook niet als je `classic` kiest of andere firmware installeert. Anders: houd de aan/uit-knop aan de zijkant ingedrukt tot de groene led knippert: ongeveer 2 seconden. Dat werkt als StickDesk uit staat of slaapt. Daarna blijft het scherm na het installeren zwart: druk dan één keer kort op de aan/uit-knop. De chip blijft namelijk in de downloadstand tot hij echt herstart, en de herstart die de installatiepagina via USB geeft is daar niet genoeg voor.
 
 ### Installeren met Launcher
 Met [Launcher](https://github.com/bmorcelli/Launcher) van bmorcelli zet je meerdere firmwares op één StickS3 en kies je bij het opstarten. StickDesk zo installeren en bijwerken werkt op een echte StickS3. Spraakmemo's zijn er nog niet mee geprobeerd.
@@ -59,7 +59,7 @@ Open op StickDesk **Instellingen, Wifi koppelen** en scan de QR-code. Tik op de 
 - **Uiterlijk:** de pagina en alle voorbeelden krijgen de kleuren van het gekozen thema.
 - **Wijzerplaten:** tik op een wijzerplaat om die op StickDesk te zetten. Wijzerplaten die uit staan, slaat StickDesk over bij het doorbladeren. Je zet ze aan of uit in het bewerkscherm, achter de pen, of meerdere tegelijk bij **Wijzerplaten aan- of uitzetten**. Er blijft er altijd minstens één aan.
 - **Stukjes:** elke wijzerplaat behalve Nixie heeft 2 tot 5 genummerde plekken, voor bijvoorbeeld stappen, accu, temperatuur, wind, datum of wekker. Tik op de pen naast een wijzerplaat voor het bewerkscherm, ook als die nu niet op StickDesk staat. Het plaatje daar komt van StickDesk zelf en toont de nummers; kies per nummer een stukje uit de lijst. De stukjes staan bij elkaar per bron: tijd en datum, weer en zon, apps en accu. In meters, ringen en balken passen alleen stukjes met een schaal. Rechtop geldt dezelfde keuze, op eigen plekken; Systemen heeft daar één extra plek in plaats van de datumbalk. Voor de weerstukjes is je plaats nodig.
-- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op StickDesk; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de keuzes van Pomodoro en Teller en de controle op trackers, die doorloopt als je de app Trackers uitzet.
+- **Apps:** zet functies uit die je niet gebruikt. Ze verdwijnen uit het menu op StickDesk; Instellingen blijft altijd staan. Wat bij een app hoort staat er direct onder: tv-merk, stappendoel, de keuzes van Pomodoro en Teller en de controle op trackers, die doorloopt als je de app Trackers uitzet. Die kijkt elk kwartier zolang je loopt of een tag nieuw is, en anders eens per uur.
 - **Voorbeelden** laadt je telefoon of computer van de GitHub Pages van dit project, niet StickDesk. Zonder internet, zoals vaak op het wifi van StickDesk zelf, zie je eenvoudige plaatjes in de kleuren van het thema. De rest werkt gewoon. Staat het scherm rechtop, dan staan de voorbeelden en de tekening van de knoppen dat ook.
 - De pagina werkt zolang het koppelscherm open staat. Dat sluit 5 minuten na je laatste wijziging.
 
@@ -89,7 +89,7 @@ KEY1 is de grote knop voorop. Houd je de StickS3 rechtop met KEY1 onder het sche
 - **Labels** naast de knoppen laten zien wat ze doen, in de kleuren van je thema. Ze blijven 12 seconden staan, of tot je iets indrukt. Bij `classic` en `launcher` zie je eerst wat een druk doet en daarna wat lang drukken doet.
 - **Een stip in een ring** betekent lang drukken. De ring loopt dicht zolang je vasthoudt, en is hij dicht, dan gebeurt het. Zie je geen ring, dan doet lang drukken met die knop daar niets bijzonders.
 - **KEY1 en KEY2 samen** toont een tekening van StickDesk, gedraaid zoals je hem vasthoudt, met alles wat de knoppen op dit scherm doen. Probeer ze daar gerust: ze lichten op en doen niets. Sluiten: weer beide knoppen, of lang KEY1 (`launcher`: lang KEY2, `classic`: een van beide).
-- **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) zet de labels uit. Zet ze weer aan om elk label opnieuw te zien. Elke knoppenset onthoudt wat je al kent, ook na een update. **Knopgeluid** zet de korte tikjes uit.
+- **Knoppenuitleg** bij Instellingen (of op de instellingenpagina) zet de labels uit. Zet ze weer aan om elk label opnieuw te zien. Elke knoppenset onthoudt wat je al kent, ook na een update. **Knopgeluid** zet de geluidjes bij een druk uit; hoe ze klinken kies je bij **Geluidsstijl**.
 
 Lang drukken duurt bij `classic` en `launcher` een halve seconde, en een hele om Teller te wissen. Laat je eerder los, dan telt het als een gewone druk.
 
@@ -152,7 +152,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 - Een grijze knop kan nu niet: er speelt niets, of de app staat het niet toe. Spoelen werkt bij de meeste live-uitzendingen niet.
 - **Stop casten** sluit de app op de Chromecast.
 - De eerste keer verbinden duurt een paar seconden. Daarna onthoudt StickDesk je router en de Chromecast, en hoeft hij die niet meer te zoeken.
-- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 10 minuten na je laatste druk staan, ook als je teruggaat naar de klok. Druk op een knop om verder te gaan. Dit kost extra batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
+- Na 45 seconden zonder knopdruk gaat het scherm uit, maar de verbinding blijft tot 1 minuut na je laatste druk staan, ook als je teruggaat naar de klok. Op de instellingenpagina kun je daar 3 of 10 minuten van maken. StickDesk slaapt dan niet, dus dat kost veel batterij. Schermen die de radio nodig hebben, zoals Wifi-scan, verbreken de verbinding.
 - Tot een uur nadat je een verbonden Chromecast hebt gebruikt, verbindt StickDesk alvast als je hem wekt. Een mislukte poging start dat uur niet, en lukt alvast verbinden niet, dan stopt het daarmee tot je Chromecast weer gebruikt.
 - Zolang StickDesk verbonden is, staat er linksboven in het menu een klein Chromecast-icoon, op de plek van de accu.
 - Onder 15% batterij blijft StickDesk niet verbonden en verbindt het ook niet alvast.
@@ -172,7 +172,7 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 
 - De kleur van die schermen zegt hoe erg het is: bij wind van groen naar rood, bij regen van droog naar zeer waarschijnlijk. De gevoelstemperatuur heeft de kleuren van de temperatuur. De kans op regen geldt voor dit uur; "weer droog" betekent minstens twee droge uren achter elkaar.
 - Onderaan het hoofdscherm staan de komende uren, elk in de eigen kleur.
-- StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
+- StickDesk ververst het weer elke 30 minuten, ook als het slaapt. Kijk je een tijd niet naar het weer, dan steeds minder vaak, tot elke 3 uur; zodra je kijkt, gaat het weer gewoon verder. Bij **Apps** op de instellingenpagina kies je elke 15 minuten, elk uur, elke 3 uur of alleen bij openen. Vaker kost meer accu.
 - Met **Nachtrust** aan ververst het niet van 23 tot 7 uur. **KEY1** in de app (`launcher`: **lang KEY1**) werkt het weer altijd meteen bij: het weer blijft in beeld en de hond toont puntjes zolang het bezig is, daarna een vinkje of een kruisje. Op de andere weerschermen staan die onderaan.
 - Zonder wifi gaat het verder met de laatste verwachting, tot ongeveer een dag. Staat er een tijd achter het weer, zoals "Regen · 14:05", dan is het sindsdien niet bijgewerkt. Is je wifi niet te vinden, dan probeert StickDesk het steeds minder vaak, tot elke 2 uur, totdat je de app opent.
 - Zet je de app uit in het menu, dan stopt ook het verversen, behalve als het je sneltoets is.
@@ -209,6 +209,8 @@ Bedient via wifi wat er gecast wordt, welke telefoon of app het ook startte: sta
 ## Uiterlijk
 - **Thema** en **Cijfers** kies je bij Instellingen, of met lang drukken op de klok. Het thema kleurt ook het menu en alle apps. Nixie en Horizon houden hun eigen kleuren.
 - **LCARS:** de wijzerplaten Dubbele console en Systemen lijken op de panelen uit Star Trek. Ze werken met elk thema; het thema LCARS geeft ze de kleuren uit de serie.
+- **Oldschool:** zwarte puntjes op een groen scherm, zoals een telefoon van rond 2000. Pictogrammen, letters, labels en knoppenuitleg doen mee, en menu en apps hebben een statusbalk met een pictogram, een nummer en een schuifbalk. De wijzerplaat Stand-by hoort erbij, maar werkt met elk thema.
+- **Geluidsstijl** (bij Instellingen) kiest hoe de knoppen klinken: Origineel of Oldschool. Oldschool geeft één toon voor elke knop, een langere als vasthouden gelukt is en een hogere als een knop nu niets kan doen. Dit staat los van het thema. Wissel je, dan hoor je de nieuwe toon meteen, behalve als **Geluid** of **Knopgeluid** uit staat. Timer, wekker en Pomodoro klinken altijd hetzelfde.
 - **Achtergrond:** Sterren, Golven, Sneeuw, Coderegen of Noorderlicht, op Toeren, Digitaal, Ringen en Woorden.
 - **Beweging** loopt alleen als het scherm aan is en kost iets extra accu. Je kunt het uitzetten of alleen aan de lader toestaan. Onder 20% stopt het vanzelf. De beperking tot de lader geldt niet voor de app Weer, de grens van 20% wel. De korte bewegingen tussen schermen en het licht dat langzaam aan- en uitgaat werken altijd, behalve met Beweging uit: dan wisselt alles in één keer, en zie je ook de lijn bij lang drukken en het gedimde scherm voor het slapen niet.
 - **Nachtrood** maakt het scherm van 23 tot 7 uur rood. Kies je 's nachts zelf een thema, dan blijft het uit tot de volgende nacht.
@@ -228,6 +230,7 @@ Na een nieuwe installatie staat het beeld rechtop, op 90°. Bij een update blijf
 | **270°** rechtop | boven het scherm | links | rechts |
 
 - Aan de USB-kabel blijft de klok aan; na een minuut zonder knopdruk wordt hij gedimd. Op de accu gaat het scherm gewoon uit.
+- De groene led brandt alleen tijdens het laden en gaat uit als de accu vol is. Leg je een slapende StickDesk aan de lader, dan blijft het scherm uit en gaat alleen de led aan.
 
 ## Optillen en stappen
 - **Optillen wekt** zet het scherm aan als je StickDesk optilt en draait. Het heeft drie standen: normaal, gevoelig en extra (standaard). Met Nachtrust aan staat het 's nachts uit, net als trackerscans en het verversen van het weer. Kies een lagere stand als StickDesk te vaak aangaat.

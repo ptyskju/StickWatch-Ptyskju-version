@@ -9,9 +9,10 @@ bool wxParse(const char* json, Wx& w);                       // false als er iet
 bool wxView(const Wx& w, uint32_t now, uint32_t oldAfter, WxNow& v);   // false als er voor nu geen verwachting meer is
 #ifndef HOST_TEST
 bool wxFetch(float lat, float lon, Wx& w);                   // via de verbinding die er al is
-void wxStart(float lat, float lon, bool shared, bool clock);   // in een eigen taak, zodat het scherm doorloopt; shared: wifi is al verbonden; clock: ook de tijd gelijkzetten
+enum : uint8_t { WX_OWN, WX_LENT, WX_TAKE };                  // wifi: zelf verbinden, geleend van een ander, of overgenomen van een ander (en dan ook zelf uitzetten)
+void wxStart(float lat, float lon, uint8_t shared, bool clock, bool weather = true, bool calm = false);   // in een eigen taak, zodat het scherm doorloopt; shared: WX_OWN enzovoort; clock: ook de tijd gelijkzetten; calm: er wacht niemand op, zie wifiOnline()
 enum { WXR_IDLE, WXR_BUSY, WXR_OK, WXR_FAIL, WXR_DEAD };                // DEAD: mislukt, en dit netwerk heeft geen internet
-extern bool wxClock;                                         // na wxPoll: de tijd is gelijkgezet
+enum : uint8_t { WXC_NO, WXC_ASKED, WXC_SET }; extern uint8_t wxClock;   // na wxPoll: is om de tijd gevraagd, en is hij gelijkgezet?
 uint8_t wxPoll(Wx& w);                                       // de uitslag komt een keer
 bool wxHalt();                                               // vraagt de taak op te houden, zonder te wachten; true: hij is klaar. Daarna wxStop()
 void wxStop();                                               // wacht tot de taak klaar is

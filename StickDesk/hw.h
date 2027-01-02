@@ -13,7 +13,8 @@ void     pm1Setup();                       // bewegingssignaal doorgeven aan GPI
 void     pm1ClearIrq();
 void     pm1BeforeSleep();                 // scherm- en geluidsvoeding uit, voedingschip laten slapen
 void     pwrAwake(bool own);               // wakker: aan/uit-knop zelf afhandelen, of (own=false) het fabrieksgedrag houden
-void     pwrWakes(bool wrist);              // na pwrAsleep() en pm1Setup(): een druk op de aan/uit-knop wekt StickDesk in plaats van hem te herstarten; wrist: de polsbeweging mag ook wekken
+void     pwrWakes();                       // na pm1Setup(): een druk op de aan/uit-knop wekt StickDesk in plaats van hem te herstarten
+void     pm1Wakes(bool wrist);             // na pm1Setup(): de lader insteken wekt StickDesk; wrist: de polsbeweging ook
 void     pwrAsleep(bool own);              // klik = herstart, dubbelklik = uit, 2 s = downloadstand; own: die laatste op slot
 enum { PWR_NONE, PWR_CLICK, PWR_HOLD };
 enum { PWR_HOLD_MS = 3000 };              // zo lang vasthouden = uit; staat ook in web/settings.html en de README's
@@ -23,7 +24,15 @@ bool     pwrHolds();                       // false: oude chip die vasthouden ni
 const char* pwrInfo();                     // chipversie en laatste knopstand, voor onderzoek
 void     pwrOff();                         // wacht op loslaten en schakelt de voeding uit
 uint16_t batteryMv();
+uint16_t usbMv();
+void     lcdDrain();
+uint8_t  pwrCause();
+bool     pwrNow();
+void     pwrAgain();
+uint8_t  lcdState();
 bool     usbPower();
+bool     charging();                       // de lader is bezig; false als de accu vol is of er geen lader aan zit
+void     chargeLed(bool on);               // de groene led
 uint8_t  batteryPct(uint16_t mv);
 
 bool     imuSetup(uint8_t wristWake, uint8_t rot);

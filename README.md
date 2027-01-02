@@ -9,9 +9,9 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 **[Install it from your browser](https://ptyskju.github.io/StickDesk/)** · [Changelog](CHANGELOG.md) · [Nederlandse uitleg](README.nl.md) · [Instrukcja po polsku](README.pl.md)
 
-![The eleven clock faces, upright](docs/img/faces-upright.png)
+![The twelve clock faces, upright](docs/img/faces-upright.png)
 
-- **Eleven clock faces** in nine colour themes. [You choose what each one shows](#settings-in-your-browser).
+- **Twelve clock faces** in ten colour themes. [You choose what each one shows](#settings-in-your-browser).
 - **Eighteen apps:** weather with a dog that dresses for it, Pomodoro, timers, voice memos, steps and more.
 - **Three TV remotes:** Google TV over Bluetooth, Chromecast over Wi-Fi, and infrared.
 - **Defensive Wi-Fi and Bluetooth tools:** they warn about deauth floods and about trackers that travel with you. They only listen and scan.
@@ -24,7 +24,7 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 | | |
 |---|---|
-| **Clock faces** | Rev counter, Block, Analog, Nixie, Horizon, Digital, Rings, Sunset, Words, Twin console and Systems, with moving backgrounds and eight digit styles |
+| **Clock faces** | Rev counter, Block, Analog, Nixie, Horizon, Digital, Rings, Sunset, Words, Twin console, Systems and Standby, with moving backgrounds and eight digit styles |
 | **Time** | Pomodoro, stopwatch, timer, and an alarm for the days you choose |
 | **Weather** | Now and the next hours, high and low, feels-like, wind and rain |
 | **Remotes** | Google TV and Android TV, Chromecast, and infrared for seven TV brands. It learns other codes |
@@ -34,7 +34,9 @@ Open-source firmware that turns the **M5Stack StickS3** into a small desk gadget
 
 ![Moving backgrounds, sideways](docs/img/motion.gif)
 
-![Nine colour themes](docs/img/themes.png)
+![Ten colour themes](docs/img/themes.png)
+
+**Oldschool** is black pixels on a green screen, like a phone of around 2000, down to the icons, the letters and the button labels. The key tones of back then are under **Settings, Sound style**, and work with every theme.
 
 ## Install
 
@@ -44,7 +46,7 @@ This replaces the firmware on your StickS3. You can always put the factory firmw
 
 **StickS3 not found?** If it runs StickDesk, wake it with KEY1 while it is on the USB cable and try again. With other firmware, or the button set `classic`, hold the power button for about 2 seconds until the green LED blinks.
 
-**Screen black after installing?** Press the power button once.
+**Screen black after installing?** Press the power button once. That is normal if you held the power button to install: the chip then stays in download mode until a real restart, and the installer's restart over USB isn't one.
 
 <details>
 <summary><b>If it no longer starts and USB doesn't find it</b></summary>
@@ -119,6 +121,7 @@ There is no password: while the page is on, anyone on your Wi-Fi can change the 
 - **Wi-Fi** is 2.4 GHz only, and login pages, as in a hotel, don't work.
 - **Your Wi-Fi password** is stored on StickDesk, unencrypted. Use Erase in the web flasher before you give StickDesk away.
 - **Your phone** is only needed for the setup. StickDesk doesn't show notifications.
+- **The green LED** is on while the battery charges, and off when it is full or unplugged. Plug in a sleeping StickDesk and only the LED comes on; the screen stays off.
 
 ## Build it yourself
 
